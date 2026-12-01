@@ -72,7 +72,7 @@ API.interceptors.response.use(
       window.location.href = "/login";
       return Promise.reject(error);
     }
-    if (status === 403) {
+    if (status === 403 && !error.config?.silentForbidden && !error.config?._silentForbidden) {
       const msg = data?.message || "You do not have permission to perform this action.";
       customAlert.showUnauthorized(msg);
     }

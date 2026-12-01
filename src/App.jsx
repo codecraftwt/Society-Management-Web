@@ -275,7 +275,7 @@ function App() {
             <Route element={<PermissionRoute module="property" />}>
               <Route path="property" element={<ManageProperty />} />
             </Route>
-            <Route element={<PermissionRoute module="assign_flat" />}>
+            <Route element={<PermissionRoute module="resident" action="create" />}>
               <Route path="assign-flat" element={<AssignFlat />} />
             </Route>
             <Route element={<PermissionRoute module="parking_slots" />}>
@@ -292,7 +292,6 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="events" />}>
               <Route path="events" element={<EventManagement />} />
-            <Route path="meeting-minutes" element={<MeetingMinutes />} />
             </Route>
             <Route element={<PermissionRoute module="rules" />}>
               <Route path="rules" element={<AdminRules />} />

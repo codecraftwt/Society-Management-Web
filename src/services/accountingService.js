@@ -6,7 +6,7 @@ export const getBalance = (params = {}) => API.get("/account/balance", { params 
 
 export const getLedger = (params = {}) => API.get("/account/ledger", { params }).then((res) => res.data);
 
-export const getChartData = (params = {}) => API.get("/account/chart", { params }).then(unwrapData);
+export const getChartData = (params = {}, config = {}) => API.get("/account/chart", { params, ...config }).then(unwrapData);
 
 export const setOpeningBalance = (payload) =>
   API.put("/account/opening-balance", payload).then((res) => res.data);

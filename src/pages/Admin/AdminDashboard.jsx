@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLang } from "../../context/LanguageContext";
 import { AuthContext } from "../../context/AuthContext";
-import { isCommitteeMember } from "../../utils/permissions";
+import { hasPermission, isCommitteeMember } from "../../utils/permissions";
 import API from "../../services/api";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -207,6 +207,19 @@ export default function AdminDashboard() {
 
   const { user } = useContext(AuthContext);
   const isCommittee = isCommitteeMember(user);
+  const quickLinkModuleMap = {
+    residents: "resident",
+    complaints: "complaints",
+    accounting: "accounting",
+    parking: "parking_slots",
+    notices: "notice",
+    emergency: "emergency",
+  };
+  const visibleQuickLinks = quickLinks.filter((item) => {
+    const mod = quickLinkModuleMap[item.id];
+    return !mod || hasPermission(user, mod);
+  });
+  const canViewAccounting = hasPermission(user, "accounting");
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -243,7 +256,7 @@ export default function AdminDashboard() {
           icon={FaUsers}
           value={residents}
           label={t("dashResidents") || "Residents"}
-          onClick={() => navigate("/admin/resident")}
+          onClick={hasPermission(user, "resident") ? () => navigate("/admin/resident") : undefined}
         />
 
         <StatCard
@@ -252,7 +265,7 @@ export default function AdminDashboard() {
           icon={FaShieldAlt}
           value={guards}
           label={t("dashGuards") || "Guards"}
-          onClick={() => navigate("/admin/guard")}
+          onClick={hasPermission(user, "guard") ? () => navigate("/admin/guard") : undefined}
         />
 
         <StatCard
@@ -261,7 +274,7 @@ export default function AdminDashboard() {
           icon={MdReportProblem}
           value={openComplaints}
           label={t("dashOpenComplaints") || "Open Complaints"}
-          onClick={() => navigate("/admin/complaints")}
+          onClick={hasPermission(user, "complaints") ? () => navigate("/admin/complaints") : undefined}
         />
 
         <StatCard
@@ -270,7 +283,7 @@ export default function AdminDashboard() {
           icon={MdApartment}
           value={totalFlats}
           label={t("dashTotalFlats") || "Total Flats"}
-          onClick={() => navigate("/admin/property")}
+          onClick={hasPermission(user, "property") ? () => navigate("/admin/property") : undefined}
         />
       </div>
 
@@ -292,7 +305,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          {quickLinks.slice(0, 4).map((action, idx) => (
+          {visibleQuickLinks.slice(0, 4).map((action, idx) => (
             <QuickLink
               key={action.id}
               title={action.title}

@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../../services/api";
+import { AuthContext } from "../../context/AuthContext";
+import { hasPermission } from "../../utils/permissions";
 import {
   MdArrowForward,
   MdArrowUpward,
@@ -35,22 +37,18 @@ const formatDate = (value) => {
 export default function AccountDashboard() {
   const { t } = useLang();
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const { user } = useContext(AuthContext);
   const [stats, setStats] = useState(null);
   const [ledger, setLedger] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) setUser(JSON.parse(storedUser));
-  }, []);
+  const canViewAccounting = hasPermission(user, "accounting");
 
   useEffect(() => {
     const load = async () => {
       try {
         const [statsRes, ledgerRes] = await Promise.allSettled([
           API.get("/accountant/dashboard-stats"),
-          getLedger({ page: 1, limit: 5, order: "DESC" }),
+          canViewAccounting ? getLedger({ page: 1, limit: 5, order: "DESC" }) : Promise.resolve(null),
         ]);
 
         if (statsRes.status === "fulfilled") {
@@ -72,7 +70,7 @@ export default function AccountDashboard() {
       }
     };
     load();
-  }, []);
+  }, [canViewAccounting]);
 
   if (loading || !user) {
     return (
@@ -137,6 +135,17 @@ export default function AccountDashboard() {
     },
   ];
 
+  const quickLinkModuleMap = {
+    payments: "payments",
+    accounting: "accounting",
+    bills: "manage_bills",
+    maintenance: "maintenance",
+  };
+  const visibleQuickLinks = quickLinks.filter((item) => {
+    const mod = quickLinkModuleMap[item.id];
+    return !mod || hasPermission(user, mod);
+  });
+
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* === HEADER === */}
@@ -147,14 +156,16 @@ export default function AccountDashboard() {
           </h2>
           <p className="text-sm text-secondary">{t("acctDashSubtitle")}</p>
         </div>
-        <button
-          onClick={() => navigate("/accountant/payments")}
-          className="btn-primary inline-flex items-center gap-2"
-        >
-          <MdOutlinePayments size={18} />
-          {t("acctMenuPaymentsShort") || "Payments"}
-          <MdArrowForward size={18} />
-        </button>
+        {hasPermission(user, "payments") && (
+          <button
+            onClick={() => navigate("/accountant/payments")}
+            className="btn-primary inline-flex items-center gap-2"
+          >
+            <MdOutlinePayments size={18} />
+            {t("acctMenuPaymentsShort") || "Payments"}
+            <MdArrowForward size={18} />
+          </button>
+        )}
       </div>
 
       {/* === STAT CARDS === */}
@@ -212,7 +223,7 @@ export default function AccountDashboard() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          {quickLinks.map((action, idx) => (
+          {visibleQuickLinks.map((action, idx) => (
             <QuickLink
               key={action.id}
               title={action.title}
@@ -242,12 +253,14 @@ export default function AccountDashboard() {
                 <p className="text-xs text-secondary mt-0.5">{t("accLedgerSubtitle")}</p>
               </div>
             </div>
-            <button
-              onClick={() => navigate("/accountant/accounting")}
-              className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              {t("rrViewReport")} <MdArrowForward size={14} />
-            </button>
+            {canViewAccounting && (
+              <button
+                onClick={() => navigate("/accountant/accounting")}
+                className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 shrink-0"
+              >
+                {t("rrViewReport")} <MdArrowForward size={14} />
+              </button>
+            )}
           </div>
 
           <div className="p-4 sm:p-5">

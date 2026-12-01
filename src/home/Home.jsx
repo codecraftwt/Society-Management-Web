@@ -355,8 +355,8 @@ const Home = () => {
               <span className="home-contact-separator" aria-hidden="true" />
               <a href="mailto:codecraftwt@gmail.com" className="home-contact-item"><FaEnvelope aria-hidden="true" /><span>codecraftwt@gmail.com</span></a>
             </div>
-            <div className="home-social-items" aria-label="Connect with Us">
-              <span className="home-connect-label">Connect with Us</span>
+            <div className="home-social-items" aria-label={t("homeConnectWithUs") || "Connect with Us"}>
+              <span className="home-connect-label">{t("homeConnectWithUs") || "Connect with Us"}</span>
               <div className="home-social-icons">
                 <a href="https://wa.me/919000000001" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="WhatsApp">
                   <FaWhatsapp />
@@ -593,13 +593,23 @@ const Home = () => {
             >
               <div className="home-features-eyebrow">
                 <HiOutlineShieldCheck className="home-features-eyebrow-icon" />
-                <span>POWERFUL FEATURES</span>
+                <span>{t("homeFeaturesEyebrow") || "POWERFUL FEATURES"}</span>
               </div>
               <h2 className="home-features-title">
-                Everything Your Community <span>Needs.</span>
+                {(() => {
+                  const fullTitle = t("homeFeaturesTitle") || "Everything Your Community Needs.";
+                  const parts = fullTitle.trim().split(" ");
+                  if (parts.length <= 1) return fullTitle;
+                  const lastWord = parts.pop();
+                  return (
+                    <>
+                      {parts.join(" ")} <span>{lastWord}</span>
+                    </>
+                  );
+                })()}
               </h2>
               <p className="home-features-subtitle">
-                Everything you need to manage your society, all in one place.
+                {t("homeFeaturesSubtitle") || "Everything you need to manage your society, all in one place."}
               </p>
             </motion.div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart,
@@ -10,10 +10,11 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { MdOutlineReceiptLong, MdRefresh, MdArrowForward } from "react-icons/md";
-import API from "../../services/api";
+import { MdOutlineReceiptLong, MdRefresh, MdArrowForward, MdLockOutline } from "react-icons/md";
 import { getChartData } from "../../services/accountingService";
 import { useLang } from "../../context/LanguageContext";
+import { AuthContext } from "../../context/AuthContext";
+import { hasPermission } from "../../utils/permissions";
 import Select from "../common/Select";
 
 const MONTH_KEYS = {
@@ -28,27 +29,40 @@ const CURRENCY = (v) =>
 export default function CreditedDebitedChart({ linkTo, fullWidth }) {
   const navigate = useNavigate();
   const { t } = useLang();
+  const { user } = useContext(AuthContext);
+  const canViewAccounting = hasPermission(user, "accounting");
   const [data, setData] = useState(null);
   const [year, setYear] = useState(new Date().getFullYear());
   const [error, setError] = useState("");
+  const [forbidden, setForbidden] = useState(false);
+
+  const loadChart = useCallback(async () => {
+    if (!canViewAccounting) {
+      setForbidden(true);
+      setError("");
+      setData(null);
+      return;
+    }
+
+    try {
+      setForbidden(false);
+      setError("");
+      const res = await getChartData({ year }, { silentForbidden: true });
+      setData(res);
+    } catch (e) {
+      if (e?.response?.status === 403 || e?.response?.data?.code === "PERMISSION_DENIED") {
+        setForbidden(true);
+        setError("");
+        return;
+      }
+      console.error("Failed to load financial chart", e);
+      setError(t("chartLoadError"));
+    }
+  }, [year, t, canViewAccounting]);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        setError("");
-        const res = await getChartData({ year });
-        if (!cancelled) setData(res);
-      } catch (e) {
-        console.error("Failed to load financial chart", e);
-        if (!cancelled) setError(t("chartLoadError"));
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [year, t]);
+    loadChart();
+  }, [loadChart]);
 
   const months = data?.months || [];
   const chartData = months.map((m) => ({
@@ -97,7 +111,7 @@ export default function CreditedDebitedChart({ linkTo, fullWidth }) {
               ].map((y) => ({ value: y, label: String(y) }))}
             />
           </div>
-          {linkTo && (
+          {linkTo && !forbidden && (
             <button
               onClick={() => navigate(linkTo)}
               className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
@@ -108,13 +122,28 @@ export default function CreditedDebitedChart({ linkTo, fullWidth }) {
         </div>
       </div>
 
-      {error ? (
+      {forbidden ? (
+        <div
+          className="h-64 flex flex-col items-center justify-center text-center gap-2 px-4 rounded-xl border"
+          style={{ background: "var(--card-inner-bg)", borderColor: "var(--glass-border)" }}
+        >
+          <div className="w-10 h-10 rounded-full flex items-center justify-center bg-rose-500/15 text-rose-500">
+            <MdLockOutline size={20} />
+          </div>
+          <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+            {t("accessDeniedTitle", "Access Denied")}
+          </p>
+          <p className="text-xs text-secondary max-w-sm">
+            {t("chartAccessDeniedDesc", "You don't have permission to view this financial chart.")}
+          </p>
+        </div>
+      ) : error ? (
         <div className="flex items-center justify-between gap-3 py-10 px-4 rounded-xl" style={{ background: "var(--card-inner-bg)" }}>
           <p className="text-sm" style={{ color: "var(--danger)" }}>
             {error}
           </p>
           <button
-            onClick={() => API.get(`/account/chart?year=${year}`).then((r) => setData(r.data?.data || r.data)).catch(() => {})}
+            onClick={loadChart}
             className="inline-flex items-center gap-1.5 text-xs font-semibold btn-primary px-3 py-1.5 rounded-lg"
           >
             <MdRefresh size={13} /> {t("chartRetry")}
