@@ -12,6 +12,7 @@ import {
   MdPerson,
 } from "react-icons/md";
 import { toast } from "react-toastify";
+import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { hasPermission } from "../../utils/permissions";
 import GlobalButton from "../../components/common/GlobalButton";
@@ -27,10 +28,17 @@ import { meetingMinutesService } from "../../services/meetingMinutesService";
 
 export default function MeetingMinutes() {
   const { user } = useContext(AuthContext);
+  const isSuperAdmin =
+    String(user?.activeRole || user?.role || "").toUpperCase() === "SUPER_ADMIN";
 
-  const canCreate = hasPermission(user, "meeting_minutes", "create");
-  const canEdit = hasPermission(user, "meeting_minutes", "edit");
-  const canDelete = hasPermission(user, "meeting_minutes", "delete");
+  const canCreate = isSuperAdmin || hasPermission(user, "meeting_minutes", "create");
+  const canEdit = isSuperAdmin || hasPermission(user, "meeting_minutes", "edit");
+  const canDelete = isSuperAdmin || hasPermission(user, "meeting_minutes", "delete");
+
+  const [societies, setSocieties] = useState([]);
+  const [societyId, setSocietyId] = useState(
+    () => localStorage.getItem("superadmin_society_filter") || "ALL"
+  );
 
   const [meetings, setMeetings] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -68,14 +76,26 @@ export default function MeetingMinutes() {
     return () => clearTimeout(t);
   }, [search]);
 
+  useEffect(() => {
+    if (isSuperAdmin) {
+      API.get("/societies")
+        .then((res) => setSocieties(Array.isArray(res.data) ? res.data : res.data?.data || []))
+        .catch(() => { });
+    }
+  }, [isSuperAdmin]);
+
   const fetchCategories = useCallback(async () => {
     try {
-      const res = await meetingMinutesService.listCategories();
+      const params = {};
+      if (isSuperAdmin && societyId !== "ALL") {
+        params.society_id = societyId;
+      }
+      const res = await meetingMinutesService.listCategories(params);
       setCategories(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Failed to fetch meeting categories:", err);
     }
-  }, []);
+  }, [isSuperAdmin, societyId]);
 
   const fetchMeetings = useCallback(async () => {
     try {
@@ -87,6 +107,7 @@ export default function MeetingMinutes() {
         category_id: categoryFilter || undefined,
         from_date: fromDate || undefined,
         to_date: toDate || undefined,
+        ...(isSuperAdmin && societyId !== "ALL" ? { society_id: societyId } : {}),
       });
       setMeetings(Array.isArray(res.data) ? res.data : []);
       setTotal(res.total || 0);
@@ -98,17 +119,21 @@ export default function MeetingMinutes() {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, categoryFilter, fromDate, toDate]);
+  }, [page, debouncedSearch, categoryFilter, fromDate, toDate, isSuperAdmin, societyId]);
 
   useEffect(() => {
-    fetchCategories();
+    Promise.resolve().then(() => fetchCategories());
   }, [fetchCategories]);
 
   useEffect(() => {
-    fetchMeetings();
+    Promise.resolve().then(() => fetchMeetings());
   }, [fetchMeetings]);
 
   const handleOpenCreate = () => {
+    if (isSuperAdmin && societyId === "ALL") {
+      toast.info("Please select a specific society before creating a meeting.");
+      return;
+    }
     setEditingMeeting(null);
     setFormOpen(true);
   };
@@ -156,10 +181,15 @@ export default function MeetingMinutes() {
   const handleCreateCategory = async (e) => {
     e.preventDefault();
     if (!newCatName.trim()) return;
+    if (isSuperAdmin && societyId === "ALL") {
+      toast.info("Please select a specific society before creating a category.");
+      return;
+    }
     try {
       setCatSaving(true);
       await meetingMinutesService.createCategory({
         name: newCatName.trim(),
+        ...(isSuperAdmin && societyId !== "ALL" ? { society_id: societyId } : {}),
       });
       toast.success("Category created.");
       setNewCatName("");
@@ -205,6 +235,26 @@ export default function MeetingMinutes() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {isSuperAdmin && (
+            <Select
+              className="input h-10 text-xs sm:w-52"
+              value={societyId}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSocietyId(val);
+                localStorage.setItem("superadmin_society_filter", val);
+                setCategoryFilter("");
+                setPage(1);
+              }}
+            >
+              <option value="ALL">All Societies</option>
+              {societies.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          )}
           {canCreate && (
             <GlobalButton
               variant="secondary"

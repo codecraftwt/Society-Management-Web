@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import XLSX from "xlsx-js-style";
 
 /* CSV export with metadata header rows, mirroring the mobile exportCSVFile format. */
 const csvCell = (value) => {
@@ -54,5 +54,339 @@ export const exportToExcel = ({
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+  XLSX.writeFile(workbook, `${fileName}.xlsx`);
+};
+
+/**
+ * Multi-sheet styled Excel workbook for the Finance & Expense Report.
+ * Sheet 1: Executive Summary (Overview KPIs + Bank-Wise & Cash Summary)
+ * Sheet 2: Bank-Wise Report (Dedicated bank/cash breakdown)
+ * Sheet 3: Transaction Records (All ledger entries with Bank Name & numeric amounts)
+ */
+/**
+ * Clean single-sheet Excel workbook for the Finance & Expense Report.
+ * Bold centered title, clean section headers, monochrome borders, and ₹ formatting.
+ */
+export const exportFinanceReportExcel = ({
+  societyName = "Society",
+  filterSummary = "",
+  summary = {},
+  bankBreakdown = [],
+  records = [],
+  fileName = "Finance_Expense_Report",
+  meta = {},
+}) => {
+  const workbook = XLSX.utils.book_new();
+  const exportedAt =
+    meta.exportedAt ||
+    new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+  const CURRENCY_FMT = '"₹"#,##0.00';
+
+  const thinBorder = {
+    top: { style: "thin", color: { rgb: "CBD5E1" } },
+    bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+    left: { style: "thin", color: { rgb: "CBD5E1" } },
+    right: { style: "thin", color: { rgb: "CBD5E1" } },
+  };
+
+  const sectionBorder = {
+    bottom: { style: "medium", color: { rgb: "334155" } },
+  };
+
+  const totalBorder = {
+    top: { style: "thin", color: { rgb: "334155" } },
+    bottom: { style: "double", color: { rgb: "334155" } },
+    left: { style: "thin", color: { rgb: "CBD5E1" } },
+    right: { style: "thin", color: { rgb: "CBD5E1" } },
+  };
+
+  const titleStyle = {
+    font: { name: "Calibri", sz: 15, bold: true, color: { rgb: "0F172A" } },
+    alignment: { vertical: "center", horizontal: "center" },
+    border: { bottom: { style: "medium", color: { rgb: "334155" } } },
+  };
+
+  const metaStyle = {
+    font: { name: "Calibri", sz: 10, italic: true, color: { rgb: "475569" } },
+    alignment: { vertical: "center", horizontal: "center" },
+  };
+
+  const sectionTitleStyle = {
+    font: { name: "Calibri", sz: 11.5, bold: true, color: { rgb: "0F172A" } },
+    alignment: { vertical: "center", horizontal: "left" },
+    border: sectionBorder,
+  };
+
+  const thStyle = (align = "left") => ({
+    font: { name: "Calibri", sz: 10.5, bold: true, color: { rgb: "0F172A" } },
+    fill: { fgColor: { rgb: "F1F5F9" } },
+    alignment: { vertical: "center", horizontal: align },
+    border: thinBorder,
+  });
+
+  const dataStyle = ({ align = "left", bold = false, numFmt = null, isTotal = false } = {}) => ({
+    font: { name: "Calibri", sz: 10.5, bold, color: { rgb: "1E293B" } },
+    fill: { fgColor: { rgb: isTotal ? "F8FAFC" : "FFFFFF" } },
+    alignment: { vertical: "center", horizontal: align },
+    border: isTotal ? totalBorder : thinBorder,
+    ...(numFmt ? { numFmt } : {}),
+  });
+
+  const setCellStyle = (ws, r, c, s) => {
+    const addr = XLSX.utils.encode_cell({ r, c });
+    if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+    ws[addr].s = s;
+  };
+
+  const setRangeStyle = (ws, r, cStart, cEnd, s) => {
+    for (let c = cStart; c <= cEnd; c += 1) {
+      setCellStyle(ws, r, c, s);
+    }
+  };
+
+  const normalizedBanks = bankBreakdown.map((b) => ({
+    ...b,
+    displayName: b.displayName === "All Accounts" ? "Opening Balance" : b.displayName,
+    accountTypeLabel: b.accountTypeLabel === "Summary" ? "Opening" : b.accountTypeLabel,
+  }));
+
+  const bankTotalIncome = normalizedBanks.reduce((s, b) => s + Number(b.income || 0), 0);
+  const bankTotalExpense = normalizedBanks.reduce((s, b) => s + Number(b.expense || 0), 0);
+  const bankTotalBalance = normalizedBanks.reduce((s, b) => s + Number(b.balance || 0), 0);
+  const bankTotalCount = normalizedBanks.reduce((s, b) => s + Number(b.count || 0), 0);
+
+  const totalCredit = records.reduce(
+    (s, r) => s + (r.direction === "CREDIT" ? Number(r.amount || 0) : 0),
+    0
+  );
+  const totalDebit = records.reduce(
+    (s, r) => s + (r.direction === "DEBIT" ? Number(r.amount || 0) : 0),
+    0
+  );
+
+  // Build rows dynamically while capturing exact row indices
+  const rows = [];
+  const titleRow = rows.length;
+  rows.push([`${societyName} — Finance & Expense Report`]);
+
+  const metaRow = rows.length;
+  rows.push([
+    `Prepared By: ${meta.generatedBy || "Admin"} (${meta.roleLabel || "Society Admin"})   |   Exported: ${exportedAt}`,
+  ]);
+
+  let filterRow = null;
+  if (filterSummary) {
+    filterRow = rows.length;
+    rows.push([`Filters: ${filterSummary}`]);
+  }
+
+  rows.push([]);
+
+  const overviewSectionRow = rows.length;
+  rows.push(["FINANCIAL OVERVIEW"]);
+
+  const overviewHeaderRow = rows.length;
+  rows.push(["Particulars", "Amount (₹)", "Notes"]);
+
+  const overviewDataStart = rows.length;
+  rows.push(["Total Income (Money to Society)", Number(summary.totalIncome || 0), "Sum of all credit entries"]);
+  rows.push(["Total Expense", Number(summary.totalExpense || 0), "Sum of all debit entries"]);
+  rows.push(["Net Balance (Income - Expense)", Number(summary.netBalance || 0), "Overall net movement"]);
+  rows.push(["Total Cash in Hand", Number(summary.cashInHand || 0), "Available cash balance"]);
+  rows.push(["Total Cash Expense", Number(summary.cashExpense || 0), "Total debits paid via cash"]);
+
+  rows.push([]);
+
+  const bankSectionRow = rows.length;
+  rows.push(["BANK-WISE & CASH SUMMARY"]);
+
+  const bankHeaderRow = rows.length;
+  rows.push([
+    "Bank / Account",
+    "Account Type",
+    "Account No.",
+    "Total Income (₹)",
+    "Total Expense (₹)",
+    "Net / Balance (₹)",
+    "Entries",
+  ]);
+
+  const bankDataStart = rows.length;
+  normalizedBanks.forEach((b) => {
+    rows.push([
+      b.displayName,
+      b.accountTypeLabel,
+      b.maskedNumber || "—",
+      Number(b.income || 0),
+      Number(b.expense || 0),
+      Number(b.balance || 0),
+      Number(b.count || 0),
+    ]);
+  });
+
+  const bankTotalRow = rows.length;
+  rows.push([
+    "TOTAL",
+    "",
+    "",
+    bankTotalIncome,
+    bankTotalExpense,
+    bankTotalBalance,
+    bankTotalCount,
+  ]);
+
+  rows.push([]);
+
+  const txSectionRow = rows.length;
+  rows.push([`TRANSACTION RECORDS (${records.length} entries)`]);
+
+  const txHeaderRow = rows.length;
+  rows.push([
+    "#",
+    "Date",
+    "Type",
+    "Bank / Account",
+    "Account No.",
+    "Source",
+    "Particulars",
+    "Party",
+    "Income (₹)",
+    "Expense (₹)",
+    "Balance (₹)",
+  ]);
+
+  const txDataStart = rows.length;
+  records.forEach((r, i) => {
+    rows.push([
+      i + 1,
+      r.formattedDate,
+      r.direction === "CREDIT" ? "Credit" : "Debit",
+      r.bankLabel === "All Accounts" ? "Opening Balance" : r.bankLabel,
+      r.masked_account_number || "—",
+      r.source || "—",
+      r.label,
+      r.party,
+      r.direction === "CREDIT" ? Number(r.amount || 0) : 0,
+      r.direction === "DEBIT" ? Number(r.amount || 0) : 0,
+      Number(r.running_balance || 0),
+    ]);
+  });
+
+  const txTotalRow = rows.length;
+  rows.push([
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "TOTAL",
+    `${records.length} records`,
+    totalCredit,
+    totalDebit,
+    "",
+  ]);
+
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+
+  sheet["!merges"] = [
+    { s: { r: titleRow, c: 0 }, e: { r: titleRow, c: 10 } },
+    { s: { r: metaRow, c: 0 }, e: { r: metaRow, c: 10 } },
+    ...(filterRow !== null ? [{ s: { r: filterRow, c: 0 }, e: { r: filterRow, c: 10 } }] : []),
+    { s: { r: overviewSectionRow, c: 0 }, e: { r: overviewSectionRow, c: 2 } },
+    { s: { r: bankSectionRow, c: 0 }, e: { r: bankSectionRow, c: 6 } },
+    { s: { r: txSectionRow, c: 0 }, e: { r: txSectionRow, c: 10 } },
+  ];
+
+  sheet["!cols"] = [
+    { wch: 30 },
+    { wch: 16 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 38 },
+    { wch: 22 },
+    { wch: 16 },
+    { wch: 16 },
+    { wch: 18 },
+  ];
+
+  const rowHeights = [];
+  rowHeights[titleRow] = { hpt: 30 };
+  rowHeights[metaRow] = { hpt: 20 };
+  if (filterRow !== null) rowHeights[filterRow] = { hpt: 18 };
+  rowHeights[overviewSectionRow] = { hpt: 24 };
+  rowHeights[overviewHeaderRow] = { hpt: 22 };
+  rowHeights[bankSectionRow] = { hpt: 24 };
+  rowHeights[bankHeaderRow] = { hpt: 22 };
+  rowHeights[txSectionRow] = { hpt: 24 };
+  rowHeights[txHeaderRow] = { hpt: 22 };
+  sheet["!rows"] = rowHeights;
+
+  // Apply styles
+  setRangeStyle(sheet, titleRow, 0, 10, titleStyle);
+  setRangeStyle(sheet, metaRow, 0, 10, metaStyle);
+  if (filterRow !== null) setRangeStyle(sheet, filterRow, 0, 10, metaStyle);
+
+  // Overview section
+  setRangeStyle(sheet, overviewSectionRow, 0, 2, sectionTitleStyle);
+  setCellStyle(sheet, overviewHeaderRow, 0, thStyle("left"));
+  setCellStyle(sheet, overviewHeaderRow, 1, thStyle("right"));
+  setCellStyle(sheet, overviewHeaderRow, 2, thStyle("left"));
+  for (let i = 0; i < 5; i += 1) {
+    const r = overviewDataStart + i;
+    setCellStyle(sheet, r, 0, dataStyle({ bold: true }));
+    setCellStyle(sheet, r, 1, dataStyle({ align: "right", bold: true, numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 2, dataStyle());
+  }
+
+  // Bank section
+  setRangeStyle(sheet, bankSectionRow, 0, 6, sectionTitleStyle);
+  [0, 1, 2].forEach((c) => setCellStyle(sheet, bankHeaderRow, c, thStyle("left")));
+  [3, 4, 5].forEach((c) => setCellStyle(sheet, bankHeaderRow, c, thStyle("right")));
+  setCellStyle(sheet, bankHeaderRow, 6, thStyle("center"));
+  normalizedBanks.forEach((_, i) => {
+    const r = bankDataStart + i;
+    setCellStyle(sheet, r, 0, dataStyle({ bold: true }));
+    setCellStyle(sheet, r, 1, dataStyle());
+    setCellStyle(sheet, r, 2, dataStyle());
+    setCellStyle(sheet, r, 3, dataStyle({ align: "right", numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 4, dataStyle({ align: "right", numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 5, dataStyle({ align: "right", bold: true, numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 6, dataStyle({ align: "center" }));
+  });
+  [0, 1, 2].forEach((c) => setCellStyle(sheet, bankTotalRow, c, dataStyle({ isTotal: true, bold: c === 0 })));
+  [3, 4, 5].forEach((c) => setCellStyle(sheet, bankTotalRow, c, dataStyle({ isTotal: true, align: "right", bold: true, numFmt: CURRENCY_FMT })));
+  setCellStyle(sheet, bankTotalRow, 6, dataStyle({ isTotal: true, align: "center", bold: true }));
+
+  // Transaction records section
+  setRangeStyle(sheet, txSectionRow, 0, 10, sectionTitleStyle);
+  setCellStyle(sheet, txHeaderRow, 0, thStyle("center"));
+  [1, 3, 4, 5, 6, 7].forEach((c) => setCellStyle(sheet, txHeaderRow, c, thStyle("left")));
+  setCellStyle(sheet, txHeaderRow, 2, thStyle("center"));
+  [8, 9, 10].forEach((c) => setCellStyle(sheet, txHeaderRow, c, thStyle("right")));
+  records.forEach((_, i) => {
+    const r = txDataStart + i;
+    setCellStyle(sheet, r, 0, dataStyle({ align: "center" }));
+    setCellStyle(sheet, r, 1, dataStyle());
+    setCellStyle(sheet, r, 2, dataStyle({ align: "center", bold: true }));
+    setCellStyle(sheet, r, 3, dataStyle({ bold: true }));
+    setCellStyle(sheet, r, 4, dataStyle());
+    setCellStyle(sheet, r, 5, dataStyle());
+    setCellStyle(sheet, r, 6, dataStyle());
+    setCellStyle(sheet, r, 7, dataStyle());
+    setCellStyle(sheet, r, 8, dataStyle({ align: "right", numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 9, dataStyle({ align: "right", numFmt: CURRENCY_FMT }));
+    setCellStyle(sheet, r, 10, dataStyle({ align: "right", bold: true, numFmt: CURRENCY_FMT }));
+  });
+  for (let c = 0; c <= 7; c += 1) {
+    setCellStyle(sheet, txTotalRow, c, dataStyle({ isTotal: true, bold: c === 6 }));
+  }
+  [8, 9].forEach((c) => setCellStyle(sheet, txTotalRow, c, dataStyle({ isTotal: true, align: "right", bold: true, numFmt: CURRENCY_FMT })));
+  setCellStyle(sheet, txTotalRow, 10, dataStyle({ isTotal: true }));
+
+  XLSX.utils.book_append_sheet(workbook, sheet, "Finance Report");
   XLSX.writeFile(workbook, `${fileName}.xlsx`);
 };

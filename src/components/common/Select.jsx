@@ -97,9 +97,11 @@ export default function Select({
     const el = (anchorRef && anchorRef.current) || triggerRef.current;
     if (!el) return null;
     const r = el.getBoundingClientRect();
-    const targetW = menuWidth !== undefined ? menuWidth : Math.max(r.width, 160);
-    const menuW = Math.min(targetW, window.innerWidth - 16);
-    const left = Math.max(8, Math.min(r.left, window.innerWidth - menuW - 8));
+    const minW = Math.max(r.width, 160);
+    const maxW = Math.min(420, window.innerWidth - 16);
+    const explicitW = menuWidth !== undefined ? Math.min(menuWidth, window.innerWidth - 16) : null;
+    const approxW = explicitW ?? minW;
+    const left = Math.max(8, Math.min(r.left, window.innerWidth - approxW - 8));
 
     const spaceBelow = window.innerHeight - r.bottom - 12;
     const spaceAbove = r.top - 12;
@@ -108,13 +110,33 @@ export default function Select({
     const availableHeight = Math.max(100, openUp ? spaceAbove : spaceBelow);
     const maxHeight = Math.max(120, Math.min(availableHeight - (showSearch ? 50 : 0) - 16, 300));
 
+    const base = {
+      left,
+      minWidth: explicitW ?? minW,
+      maxWidth: explicitW ?? maxW,
+      width: explicitW ?? "max-content",
+      maxHeight,
+      openUp,
+    };
+
     if (openUp) {
       const bottom = Math.max(8, window.innerHeight - r.top + 6);
-      return { bottom, top: "auto", left, width: menuW, maxHeight, openUp };
+      return { ...base, bottom, top: "auto" };
     }
     const top = r.bottom + 6;
-    return { top, bottom: "auto", left, width: menuW, maxHeight, openUp };
+    return { ...base, top, bottom: "auto" };
   }, [showSearch, anchorRef, menuWidth]);
+
+  useEffect(() => {
+    if (!open || !menuRef.current) return;
+    const rect = menuRef.current.getBoundingClientRect();
+    const overflowRight = rect.right - (window.innerWidth - 8);
+    if (overflowRight > 0) {
+      setPos((prev) =>
+        prev ? { ...prev, left: Math.max(8, prev.left - overflowRight) } : prev
+      );
+    }
+  }, [open, filtered.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -277,6 +299,8 @@ export default function Select({
               bottom: pos?.bottom !== undefined ? pos.bottom : "auto",
               left: pos ? pos.left : 0,
               width: pos ? pos.width : "auto",
+              minWidth: pos?.minWidth,
+              maxWidth: pos?.maxWidth,
               background: "var(--modal-bg)",
               backdropFilter: "blur(18px)",
               border: "1px solid var(--glass-border)",
@@ -359,9 +383,9 @@ export default function Select({
                       fontWeight: isSel ? 600 : 400,
                       borderLeft: isSel ? "3px solid var(--accent)" : "3px solid transparent",
                       paddingLeft: isSel ? "11px" : "14px",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
+                      whiteSpace: "normal",
+                      wordBreak: "break-word",
+                      lineHeight: 1.35,
                       cursor: o.disabled ? "not-allowed" : "pointer",
                       opacity: o.disabled ? 0.4 : 1,
                     }}
