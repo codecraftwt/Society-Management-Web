@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
 const GRADIENTS = [
   "linear-gradient(135deg, #3B82F6, #2563EB)",
@@ -41,7 +42,8 @@ export default function UserAvatar({
 }) {
   const [failed, setFailed] = useState(false);
 
-  const resolvedSrc = typeof src === "string" ? src.trim() : (src?.url || src?.uri || null);
+  const rawSrc = typeof src === "string" ? src.trim() : (src?.url || src?.uri || null);
+  const resolvedSrc = resolveMediaUrl(rawSrc) || null;
 
   useEffect(() => {
     setFailed(false);

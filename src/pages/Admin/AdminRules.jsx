@@ -22,6 +22,8 @@ import GlobalModal from "../../components/common/GlobalModal";
 import GlobalBadge from "../../components/common/GlobalBadge";
 import PdfViewer from "../../components/common/PdfViewer";
 import Select from "../../components/common/Select";
+import { toast } from "react-toastify";
+import { validateUploadFile } from "../../utils/validators";
 
 const RULE_CATEGORIES = [
   "General",
@@ -823,11 +825,17 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
               type="file"
               accept="application/pdf,image/png,image/jpeg,image/jpg,image/webp,image/gif"
               required
-              onChange={(e) => setFormData({ ...formData, file: e.target.files[0] })}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const err = validateUploadFile(f, { kind: "auto", label: "Rule document" });
+                if (err) { toast.error(err); e.target.value = ""; return; }
+                setFormData({ ...formData, file: f });
+              }}
               className="w-full px-3.5 py-2 rounded-xl bg-[var(--bg-main)] border border-[var(--divider)] text-sm text-[var(--text-primary)] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 cursor-pointer"
             />
             <span className="text-[11px] text-[var(--text-secondary)] mt-1 block">
-              Supports PDF or Image documents (PNG, JPG, JPEG, WEBP, GIF) up to 10MB.
+              Supports PDF (up to 10MB) or Image documents (PNG, JPG, JPEG, WEBP, GIF, up to 2MB).
             </span>
           </div>
 
@@ -977,11 +985,17 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
               type="file"
               accept="application/pdf,image/png,image/jpeg,image/jpg,image/webp,image/gif"
               required
-              onChange={(e) => setFormData({ ...formData, file: e.target.files[0] })}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const err = validateUploadFile(f, { kind: "auto", label: "Rule document" });
+                if (err) { toast.error(err); e.target.value = ""; return; }
+                setFormData({ ...formData, file: f });
+              }}
               className="w-full px-3.5 py-2 rounded-xl bg-[var(--bg-main)] border border-[var(--divider)] text-sm text-[var(--text-primary)] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 cursor-pointer"
             />
             <span className="text-[11px] text-[var(--text-secondary)] mt-1 block">
-              Supports PDF or Image documents (PNG, JPG, JPEG, WEBP, GIF) up to 10MB.
+              Supports PDF (up to 10MB) or Image documents (PNG, JPG, JPEG, WEBP, GIF, up to 2MB).
             </span>
           </div>
 

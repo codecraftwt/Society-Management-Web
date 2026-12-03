@@ -9,6 +9,7 @@ import { getTitleError } from "../../../utils/validators";
 import Select from "../../../components/common/Select";
 import GlobalButton from "../../../components/common/GlobalButton";
 import GlobalModal from "../../../components/common/GlobalModal";
+import { UPLOAD_LIMITS } from "../../../config/uploadLimits";
 
 const FORM_CATS = ["Legal", "Meetings", "Guidelines", "Finance", "Security"];
 
@@ -22,6 +23,14 @@ export default function Create({ isOpen, onClose, onCreated, onToast, catLabel }
   const [dragOver, setDragOver] = useState(false);
   const [file, setFile] = useState(null);
   const [form, setForm] = useState(() => ({ title: "", category: "Legal", desc: "" }));
+
+  const setSelectedFile = (candidate) => {
+    if (candidate && candidate.size > UPLOAD_LIMITS.document) {
+      onToast("Document exceeds the maximum allowed size of 10 MB.", "error");
+      return;
+    }
+    setFile(candidate || null);
+  };
 
   const handleUpload = async (e) => {
     e.preventDefault();
@@ -61,7 +70,7 @@ export default function Create({ isOpen, onClose, onCreated, onToast, catLabel }
     e.preventDefault();
     setDragOver(false);
     const f = e.dataTransfer.files[0];
-    if (f) setFile(f);
+    if (f) setSelectedFile(f);
   };
 
   return (
@@ -143,7 +152,7 @@ export default function Create({ isOpen, onClose, onCreated, onToast, catLabel }
               type="file"
               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
               style={{ display: "none" }}
-              onChange={(e) => setFile(e.target.files[0] || null)}
+              onChange={(e) => setSelectedFile(e.target.files[0] || null)}
             />
             {file ? (
               <div className="ad-dz-filled">

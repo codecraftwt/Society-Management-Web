@@ -8,6 +8,7 @@ import {
   normalizeCardStyle,
   normalizeQuickLinkStyle,
 } from "../../utils/themeUtils";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import {
   MdCheckCircle,
   MdAutoAwesome,
@@ -88,7 +89,7 @@ export default function ThemeBrandingEditor({
         <div className="flex items-center gap-2.5">
           {logoUrl ? (
             <div className="w-8 h-8 rounded-lg border border-[var(--glass-border)] bg-[var(--card-inner-bg)] p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
-              <img src={logoUrl} alt={societyName} className="w-full h-full object-contain" />
+              <img src={resolveMediaUrl(logoUrl)} alt={societyName} className="w-full h-full object-contain" />
             </div>
           ) : (
             <div

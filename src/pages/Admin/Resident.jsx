@@ -40,7 +40,7 @@ import ExpandableSearch from "../../components/common/ExpandableSearch";
 
 import { hasPermission } from "../../utils/permissions";
 
-import { getTitleError, getEmailError, getMobileError } from "../../utils/validators";
+import { getTitleError, getEmailError, getMobileError, validateUploadFile } from "../../utils/validators";
 
 import useUnsavedDirty from "../../hooks/useUnsavedDirty";
 
@@ -173,8 +173,8 @@ function getResidentDisplayType(r) {
   const roles = Array.isArray(r.roles)
     ? r.roles.map((x) => String(x).toUpperCase())
     : typeof r.roles === "string"
-    ? [r.roles.toUpperCase()]
-    : [];
+      ? [r.roles.toUpperCase()]
+      : [];
 
   if (roles.includes("OWNER")) return "OWNER";
   if (roles.includes("TENANT")) return "TENANT";
@@ -803,7 +803,15 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange, requir
 
         onDragLeave={() => setDragging(false)}
 
-        onDrop={(e) => { e.preventDefault(); setDragging(false); const dropped = e.dataTransfer.files?.[0]; if (dropped) onChange(dropped); }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          const dropped = e.dataTransfer.files?.[0];
+          if (!dropped) return;
+          const err = validateUploadFile(dropped, { kind: "auto", label: label || "Document" });
+          if (err) { toast.error(err); return; }
+          onChange(dropped);
+        }}
 
         style={{
 
@@ -893,7 +901,20 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange, requir
 
         ) : null}
 
-        <input ref={inputRef} type="file" accept={accept} style={{ display: "none" }} onChange={(e) => onChange(e.target.files?.[0] || null)} />
+        <input
+          ref={inputRef}
+          type="file"
+          accept={accept}
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const picked = e.target.files?.[0] || null;
+            e.target.value = "";
+            if (!picked) { onChange(null); return; }
+            const err = validateUploadFile(picked, { kind: "auto", label: label || "Document" });
+            if (err) { toast.error(err); return; }
+            onChange(picked);
+          }}
+        />
 
       </div>
 
@@ -6763,7 +6784,7 @@ export default function Resident() {
 
   limitRef.current = limit;
 
-const [totalPages, setTotalPages] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const [totalItems, setTotalItems] = useState(0);
 
@@ -7313,11 +7334,11 @@ const [totalPages, setTotalPages] = useState(1);
 
         ? {
 
-            name: existingUser.emergency_contact.name || "",
+          name: existingUser.emergency_contact.name || "",
 
-            phone: existingUser.emergency_contact.phone || "",
+          phone: existingUser.emergency_contact.phone || "",
 
-          }
+        }
 
         : prev.emergency_contact,
 
@@ -7387,10 +7408,10 @@ const [totalPages, setTotalPages] = useState(1);
         const data = Array.isArray(res.data)
           ? res.data
           : Array.isArray(res.data?.data)
-          ? res.data.data
-          : Array.isArray(res.data?.residents)
-          ? res.data.residents
-          : [];
+            ? res.data.data
+            : Array.isArray(res.data?.residents)
+              ? res.data.residents
+              : [];
         setResidents(data);
         setTotalAll(res.data.totalAll ?? res.data.pagination?.totalItems ?? 0);
         setRoleCounts(res.data?.roleCounts || null);
@@ -7539,9 +7560,9 @@ const [totalPages, setTotalPages] = useState(1);
 
         : typeof r.roles === "string"
 
-        ? [r.roles.toUpperCase()]
+          ? [r.roles.toUpperCase()]
 
-        : [];
+          : [];
 
 
 
@@ -9091,17 +9112,17 @@ const [totalPages, setTotalPages] = useState(1);
 
                           : formStep === 2
 
-                          ? t("rcaStepPersonal", "Personal & Account Details")
+                            ? t("rcaStepPersonal", "Personal & Account Details")
 
-                          : formStep === 3
+                            : formStep === 3
 
-                          ? t("rcaStepHousehold", "Household & Vehicles")
+                              ? t("rcaStepHousehold", "Household & Vehicles")
 
-                          : formStep === 4
+                              : formStep === 4
 
-                          ? t("rcaStepKyc", "KYC Verification")
+                                ? t("rcaStepKyc", "KYC Verification")
 
-                          : t("rcaStepFlat", "Unit Assignment & Review"),
+                                : t("rcaStepFlat", "Unit Assignment & Review"),
 
                     })}
 
@@ -10886,89 +10907,89 @@ const [totalPages, setTotalPages] = useState(1);
 
                     return (
 
-                    <tr
+                      <tr
 
-                      key={r.id}
+                        key={r.id}
 
-                      style={{
+                        style={{
 
-                        borderBottom: "1px solid var(--divider)",
+                          borderBottom: "1px solid var(--divider)",
 
-                        verticalAlign: "top",
+                          verticalAlign: "top",
 
-                        background: isInactive ? "rgba(239,68,68,0.03)" : "transparent",
+                          background: isInactive ? "rgba(239,68,68,0.03)" : "transparent",
 
-                        opacity: isInactive ? 0.8 : 1,
+                          opacity: isInactive ? 0.8 : 1,
 
-                      }}
+                        }}
 
-                    >
+                      >
 
-                      <td style={{ padding: "14px 16px", fontSize: 12, color: "var(--text-secondary)", fontWeight: 600, width: 40 }}>{(page - 1) * limit + idx + 1}</td>
+                        <td style={{ padding: "14px 16px", fontSize: 12, color: "var(--text-secondary)", fontWeight: 600, width: 40 }}>{(page - 1) * limit + idx + 1}</td>
 
-                      <td style={{ padding: "14px 16px", minWidth: 160 }}>
+                        <td style={{ padding: "14px 16px", minWidth: 160 }}>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 
-                          <div style={{ position: "relative", display: "inline-flex" }}>
+                            <div style={{ position: "relative", display: "inline-flex" }}>
 
-                            <UserAvatar name={r.name} src={r.profile_picture} size={36} radius="50%" />
+                              <UserAvatar name={r.name} src={r.profile_picture} size={36} radius="50%" />
 
-                            
 
-                          </div>
 
-                          <div>
+                            </div>
 
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <div>
 
-                              <div
+                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
 
-                                onClick={() => setViewDetailsModal(r)}
+                                <div
 
-                                style={{ fontWeight: 700, fontSize: 13, color: isInactive ? "var(--text-secondary)" : "var(--text-primary)", cursor: "pointer" }}
+                                  onClick={() => setViewDetailsModal(r)}
 
-                                title="Click to view full resident details"
+                                  style={{ fontWeight: 700, fontSize: 13, color: isInactive ? "var(--text-secondary)" : "var(--text-primary)", cursor: "pointer" }}
 
-                                className="hover:underline"
+                                  title="Click to view full resident details"
 
-                              >
+                                  className="hover:underline"
 
-                                {r.name}
+                                >
+
+                                  {r.name}
+
+                                </div>
+
+
 
                               </div>
 
-                              
+                              <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 3 }}>
 
-                            </div>
+                                {r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN") && <span className="res-socadmin-badge" style={{ display: "inline-flex" }}>★ {t("roleSocietyAdmin")}</span>}
 
-                            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 3 }}>
+                                {r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER") && <span className="res-committee-badge" style={{ display: "inline-flex" }}>★ {t("colCommittee") || "Committee"}</span>}
 
-                              {r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN") && <span className="res-socadmin-badge" style={{ display: "inline-flex" }}>★ {t("roleSocietyAdmin")}</span>}
+                                {r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT") && <span className="res-accountant-badge" style={{ display: "inline-flex" }}>★ {t("resAccountantBadge")}</span>}
 
-                              {r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER") && <span className="res-committee-badge" style={{ display: "inline-flex" }}>★ {t("colCommittee") || "Committee"}</span>}
-
-                              {r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT") && <span className="res-accountant-badge" style={{ display: "inline-flex" }}>★ {t("resAccountantBadge")}</span>}
+                              </div>
 
                             </div>
 
                           </div>
 
-                        </div>
+                        </td>
 
-                      </td>
+                        <td style={{ padding: "14px 16px", minWidth: 170 }}>
 
-                      <td style={{ padding: "14px 16px", minWidth: 170 }}>
+                          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{r.email}</div>
 
-                        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{r.email}</div>
+                          {r.phone && <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><MdPhone size={11} style={{ opacity: 0.5 }} /> {r.phone}</div>}
 
-                        {r.phone && <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><MdPhone size={11} style={{ opacity: 0.5 }} /> {r.phone}</div>}
+                        </td>
 
-                      </td>
+                        <td style={{ padding: "14px 16px" }}>
 
-                      <td style={{ padding: "14px 16px" }}>
-
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
 
                             {(r.is_vacated || r.occupancy_status === "VACATED") ? (
 
@@ -11020,97 +11041,147 @@ const [totalPages, setTotalPages] = useState(1);
                               <ResidentStatusBadge status={r.status} />
                             ) : null}
 
-                        </div>
+                          </div>
 
-                      </td>
+                        </td>
 
-                      <td style={{ padding: "14px 16px", minWidth: 140 }}>
+                        <td style={{ padding: "14px 16px", minWidth: 140 }}>
 
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
 
-                          {r.flats && r.flats.length > 0 ? r.flats.map((flat, fIdx) => (
+                            {r.flats && r.flats.length > 0 ? r.flats.map((flat, fIdx) => (
 
-                            <div
+                              <div
 
-                              key={flat.id || fIdx}
+                                key={flat.id || fIdx}
 
-                              onClick={() => setFlatDetailModal({ flat, resident: r })}
+                                onClick={() => setFlatDetailModal({ flat, resident: r })}
 
-                              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: "rgba(34,197,94,0.10)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.22)", cursor: "pointer", transition: "all 0.15s", whiteSpace: "nowrap" }}
+                                style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: "rgba(34,197,94,0.10)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.22)", cursor: "pointer", transition: "all 0.15s", whiteSpace: "nowrap" }}
 
-                              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(34,197,94,0.18)"; }}
+                                onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(34,197,94,0.18)"; }}
 
-                              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(34,197,94,0.10)"; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(34,197,94,0.10)"; }}
 
-                              title={`Flat ${flat.flat_number}`}
+                                title={`Flat ${flat.flat_number}`}
 
-                            >
+                              >
 
-                              {flat.flat_number}
+                                {flat.flat_number}
 
-                            </div>
+                              </div>
 
-                          )) : (r.is_vacated || r.occupancy_status === "VACATED" || r.previous_flat) ? (
+                            )) : (r.is_vacated || r.occupancy_status === "VACATED" || r.previous_flat) ? (
 
-                            <div
+                              <div
 
-                              onClick={() => setViewDetailsModal(r)}
+                                onClick={() => setViewDetailsModal(r)}
 
-                              style={{
+                                style={{
 
-                                display: "inline-flex",
+                                  display: "inline-flex",
 
-                                alignItems: "center",
+                                  alignItems: "center",
 
-                                justifyContent: "center",
+                                  justifyContent: "center",
 
-                                fontSize: 11,
+                                  fontSize: 11,
 
-                                fontWeight: 700,
+                                  fontWeight: 700,
 
-                                padding: "3px 8px",
+                                  padding: "3px 8px",
 
-                                borderRadius: 999,
+                                  borderRadius: 999,
 
-                                background: "rgba(245,158,11,0.12)",
+                                  background: "rgba(245,158,11,0.12)",
 
-                                color: "#f59e0b",
+                                  color: "#f59e0b",
 
-                                border: "1px solid rgba(245,158,11,0.3)",
+                                  border: "1px solid rgba(245,158,11,0.3)",
 
-                                cursor: "pointer",
+                                  cursor: "pointer",
 
-                                transition: "all 0.15s",
+                                  transition: "all 0.15s",
 
-                                whiteSpace: "nowrap",
+                                  whiteSpace: "nowrap",
 
-                              }}
+                                }}
 
-                              title={`Left Flat ${r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number || ""}`}
+                                title={`Left Flat ${r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number || ""}`}
 
-                            >
+                              >
 
-                              Left Flat {r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number}
+                                Left Flat {r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number}
 
-                            </div>
+                              </div>
 
-                          ) : <span style={{ fontSize: 12, color: "var(--text-secondary)", opacity: 0.45 }}>{t("colNoUnit") || "No unit assigned"}</span>}
+                            ) : <span style={{ fontSize: 12, color: "var(--text-secondary)", opacity: 0.45 }}>{t("colNoUnit") || "No unit assigned"}</span>}
 
-                        </div>
+                          </div>
 
-                      </td>
+                        </td>
 
-                      <td style={{ padding: "14px 16px", minWidth: 160 }}>
+                        <td style={{ padding: "14px 16px", minWidth: 160 }}>
 
-                        <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-start" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-start" }}>
 
-                          {r.societies && r.societies.length > 0 ? (
+                            {r.societies && r.societies.length > 0 ? (
 
-                            r.societies.map((soc, sIdx) => (
+                              r.societies.map((soc, sIdx) => (
+
+                                <span
+
+                                  key={soc.id || sIdx}
+
+                                  onClick={() => setViewDetailsModal(r)}
+
+                                  style={{
+
+                                    display: "inline-flex",
+
+                                    alignItems: "center",
+
+                                    gap: 5,
+
+                                    fontSize: 11,
+
+                                    fontWeight: 600,
+
+                                    padding: "3px 9px",
+
+                                    borderRadius: 8,
+
+                                    background: sIdx === 0 ? "rgba(107,70,193,0.12)" : "rgba(59,130,246,0.10)",
+
+                                    color: sIdx === 0 ? "var(--accent)" : "#60a5fa",
+
+                                    border: `1px solid ${sIdx === 0 ? "rgba(107,70,193,0.25)" : "rgba(59,130,246,0.22)"}`,
+
+                                    cursor: "pointer",
+
+                                    whiteSpace: "nowrap",
+
+                                  }}
+
+                                  title={`${soc.name}${soc.flats?.length ? ` · ${soc.flats.length} flat(s)` : ""}`}
+
+                                >
+
+                                  <MdApartment size={13} style={{ flexShrink: 0 }} />
+
+                                  <span style={{ maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis" }}>
+
+                                    {soc.name}
+
+                                  </span>
+
+                                </span>
+
+                              ))
+
+                            ) : r.society_name ? (
 
                               <span
-
-                                key={soc.id || sIdx}
 
                                 onClick={() => setViewDetailsModal(r)}
 
@@ -11130,39 +11201,157 @@ const [totalPages, setTotalPages] = useState(1);
 
                                   borderRadius: 8,
 
-                                  background: sIdx === 0 ? "rgba(107,70,193,0.12)" : "rgba(59,130,246,0.10)",
+                                  background: "rgba(107,70,193,0.12)",
 
-                                  color: sIdx === 0 ? "var(--accent)" : "#60a5fa",
+                                  color: "var(--accent)",
 
-                                  border: `1px solid ${sIdx === 0 ? "rgba(107,70,193,0.25)" : "rgba(59,130,246,0.22)"}`,
+                                  border: "1px solid rgba(107,70,193,0.25)",
 
                                   cursor: "pointer",
 
-                                  whiteSpace: "nowrap",
-
                                 }}
-
-                                title={`${soc.name}${soc.flats?.length ? ` · ${soc.flats.length} flat(s)` : ""}`}
 
                               >
 
-                                <MdApartment size={13} style={{ flexShrink: 0 }} />
+                                <MdApartment size={13} />
 
-                                <span style={{ maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis" }}>
-
-                                  {soc.name}
-
-                                </span>
+                                {r.society_name}
 
                               </span>
 
-                            ))
+                            ) : (
 
-                          ) : r.society_name ? (
+                              <span style={{ fontSize: 12, color: "var(--text-secondary)", opacity: 0.5 }}>—</span>
+
+                            )}
+
+                          </div>
+
+                        </td>
+
+                        {canManageResidents && (
+
+                          <td style={{ padding: "14px 16px" }}>
+
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+
+                              <ResidentActionMenu
+
+                                t={t}
+
+                                onViewDetails={() => setViewDetailsModal(r)}
+
+                                onAssignFlat={() => handleOpenAssignModal(r)}
+
+                                onEdit={() => handleEdit(r)}
+
+                                isCommittee={!!r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER")}
+
+                                isAccountant={!!r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT")}
+
+                                isSocietyAdmin={!!r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN")}
+
+                                isTenant={getResidentDisplayType(r) === "TENANT"}
+
+                                isOwner={getResidentDisplayType(r) === "OWNER"}
+
+                                isPendingApproval={isResidentPending(r)}
+
+                                isRejected={String(r.approval_status || "").toUpperCase() === "REJECTED"}
+
+                                onApprove={() => handleApproveResident(r)}
+
+                                onReject={() => setRejectTarget(r)}
+
+                                onPromote={() => {
+                                  if (getResidentDisplayType(r) !== "OWNER") {
+                                    toast.error("Only flat owners can become committee members. Tenants and family members are not eligible.");
+                                    return;
+                                  }
+
+                                  const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
+
+                                  setCommitteeConfirm({ type: "promote", id: r.id, name: r.name, societies: socList, selectedSocietyId: socList[0]?.id || r.society_id || null });
+
+                                }}
+
+                                onRemoveCommittee={() => {
+
+                                  const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
+
+                                  const committeeSocs = socList.filter((s) => s.roles?.includes("COMMITTEE_MEMBER"));
+
+                                  setCommitteeConfirm({ type: "remove", id: r.id, name: r.name, societies: committeeSocs.length > 0 ? committeeSocs : socList, selectedSocietyId: (committeeSocs[0] || socList[0])?.id || r.society_id || null });
+
+                                }}
+
+                                isInactive={String(r.status || "").toUpperCase() === "INACTIVE"}
+
+                                onToggleStatus={() => setStatusTarget(r)}
+
+                              />
+
+                            </div>
+
+                          </td>
+
+                        )}
+
+                      </tr>
+
+                    );
+
+                  })}
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+
+
+            <div className="md:hidden">
+
+              {displayedResidents.map((r) => {
+
+                const isPending = isResidentPending(r);
+                const isRejected = String(r.approval_status || "").toUpperCase() === "REJECTED";
+                const isInactive = !isPending && !isRejected && String(r.status || "").toUpperCase() === "INACTIVE";
+
+                return (
+
+                  <div key={r.id} className="animate-fadeIn" style={{ padding: "14px 16px", borderBottom: "1px solid var(--divider)", background: isInactive ? "rgba(239,68,68,0.03)" : "transparent", opacity: isInactive ? 0.8 : 1 }}>
+
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+
+                      <div style={{ flex: 1, minWidth: 0 }}>
+
+                        <p
+
+                          onClick={() => setViewDetailsModal(r)}
+
+                          style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", margin: 0, cursor: "pointer" }}
+
+                          className="hover:underline"
+
+                        >
+
+                          {r.name}
+
+                        </p>
+
+                        <p style={{ fontSize: 11, color: "var(--text-secondary)", margin: "2px 0 0" }}>{r.email}</p>
+
+                        {r.phone && <p style={{ fontSize: 11, color: "var(--text-secondary)", margin: "1px 0 0", display: "flex", alignItems: "center", gap: 3 }}><MdPhone size={10} style={{ opacity: 0.5 }} /> {r.phone}</p>}
+
+                        <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 6 }}>
+
+
+
+                          {(r.is_vacated || r.occupancy_status === "VACATED") ? (
 
                             <span
-
-                              onClick={() => setViewDetailsModal(r)}
 
                               style={{
 
@@ -11170,207 +11359,39 @@ const [totalPages, setTotalPages] = useState(1);
 
                                 alignItems: "center",
 
-                                gap: 5,
+                                gap: 3,
 
-                                fontSize: 11,
+                                fontSize: 10,
 
-                                fontWeight: 600,
+                                fontWeight: 700,
 
-                                padding: "3px 9px",
+                                padding: "2px 8px",
 
-                                borderRadius: 8,
+                                borderRadius: 6,
 
-                                background: "rgba(107,70,193,0.12)",
+                                background: "rgba(245,158,11,0.16)",
 
-                                color: "var(--accent)",
+                                color: "#f59e0b",
 
-                                border: "1px solid rgba(107,70,193,0.25)",
+                                border: "1px solid rgba(245,158,11,0.35)",
 
-                                cursor: "pointer",
+                                textTransform: "uppercase",
 
                               }}
 
                             >
 
-                              <MdApartment size={13} />
-
-                              {r.society_name}
+                              Left / Vacated
 
                             </span>
 
                           ) : (
 
-                            <span style={{ fontSize: 12, color: "var(--text-secondary)", opacity: 0.5 }}>—</span>
+                            <ResidentTypeBadge type={getResidentDisplayType(r)} />
 
                           )}
 
-                        </div>
-
-                      </td>
-
-                      {canManageResidents && (
-
-                        <td style={{ padding: "14px 16px" }}>
-
-                          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-
-                        <ResidentActionMenu
-
-                          t={t}
-
-                          onViewDetails={() => setViewDetailsModal(r)}
-
-                          onAssignFlat={() => handleOpenAssignModal(r)}
-
-                          onEdit={() => handleEdit(r)}
-
-                          isCommittee={!!r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER")}
-
-                          isAccountant={!!r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT")}
-
-                          isSocietyAdmin={!!r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN")}
-
-                          isTenant={getResidentDisplayType(r) === "TENANT"}
-
-                          isOwner={getResidentDisplayType(r) === "OWNER"}
-
-                          isPendingApproval={isResidentPending(r)}
-
-                          isRejected={String(r.approval_status || "").toUpperCase() === "REJECTED"}
-
-                          onApprove={() => handleApproveResident(r)}
-
-                          onReject={() => setRejectTarget(r)}
-
-                          onPromote={() => {
-if (getResidentDisplayType(r) !== "OWNER") {
-  toast.error("Only flat owners can become committee members. Tenants and family members are not eligible.");
-  return;
-}
-
-                            const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
-
-                            setCommitteeConfirm({ type: "promote", id: r.id, name: r.name, societies: socList, selectedSocietyId: socList[0]?.id || r.society_id || null });
-
-                          }}
-
-                          onRemoveCommittee={() => {
-
-                            const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
-
-                            const committeeSocs = socList.filter((s) => s.roles?.includes("COMMITTEE_MEMBER"));
-
-                            setCommitteeConfirm({ type: "remove", id: r.id, name: r.name, societies: committeeSocs.length > 0 ? committeeSocs : socList, selectedSocietyId: (committeeSocs[0] || socList[0])?.id || r.society_id || null });
-
-                          }}
-
-                          isInactive={String(r.status || "").toUpperCase() === "INACTIVE"}
-
-                          onToggleStatus={() => setStatusTarget(r)}
-
-                        />
-
-                      </div>
-
-                         </td>
-
-                       )}
-
-                     </tr>
-
-                    );
-
-                   })}
-
-                 </tbody>
-
-               </table>
-
-             </div>
-
-
-
-             <div className="md:hidden">
-
-               {displayedResidents.map((r) => {
-
-                 const isPending = isResidentPending(r);
-                 const isRejected = String(r.approval_status || "").toUpperCase() === "REJECTED";
-                 const isInactive = !isPending && !isRejected && String(r.status || "").toUpperCase() === "INACTIVE";
-
-                 return (
-
-                 <div key={r.id} className="animate-fadeIn" style={{ padding: "14px 16px", borderBottom: "1px solid var(--divider)", background: isInactive ? "rgba(239,68,68,0.03)" : "transparent", opacity: isInactive ? 0.8 : 1 }}>
-
-                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-
-                     <div style={{ flex: 1, minWidth: 0 }}>
-
-                       <p
-
-                         onClick={() => setViewDetailsModal(r)}
-
-                         style={{ fontSize: 14, fontWeight: 700, color: "var(--text-primary)", margin: 0, cursor: "pointer" }}
-
-                         className="hover:underline"
-
-                       >
-
-                         {r.name}
-
-                       </p>
-
-                       <p style={{ fontSize: 11, color: "var(--text-secondary)", margin: "2px 0 0" }}>{r.email}</p>
-
-                       {r.phone && <p style={{ fontSize: 11, color: "var(--text-secondary)", margin: "1px 0 0", display: "flex", alignItems: "center", gap: 3 }}><MdPhone size={10} style={{ opacity: 0.5 }} /> {r.phone}</p>}
-
-                       <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 6 }}>
-
-                         
-
-                         {(r.is_vacated || r.occupancy_status === "VACATED") ? (
-
-                           <span
-
-                             style={{
-
-                               display: "inline-flex",
-
-                               alignItems: "center",
-
-                               gap: 3,
-
-                               fontSize: 10,
-
-                               fontWeight: 700,
-
-                               padding: "2px 8px",
-
-                               borderRadius: 6,
-
-                               background: "rgba(245,158,11,0.16)",
-
-                               color: "#f59e0b",
-
-                               border: "1px solid rgba(245,158,11,0.35)",
-
-                               textTransform: "uppercase",
-
-                             }}
-
-                           >
-
-                             Left / Vacated
-
-                           </span>
-
-                         ) : (
-
-                           <ResidentTypeBadge type={getResidentDisplayType(r)} />
-
-                         )}
-
-                         {isPending ? (
+                          {isPending ? (
                             <PendingApprovalBadge />
                           ) : isRejected ? (
                             <RejectedApprovalBadge />
@@ -11378,127 +11399,127 @@ if (getResidentDisplayType(r) !== "OWNER") {
                             <ResidentStatusBadge status={r.status} />
                           ) : null}
 
-                         {r.flats && r.flats.length > 0 ? (
+                          {r.flats && r.flats.length > 0 ? (
 
-                           r.flats.map((flat, fIdx) => (
+                            r.flats.map((flat, fIdx) => (
 
-                             <span key={flat.id || fIdx} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(34,197,94,0.10)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.22)" }}>
+                              <span key={flat.id || fIdx} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(34,197,94,0.10)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.22)" }}>
 
-                               {flat.flat_number}
+                                {flat.flat_number}
 
-                             </span>
+                              </span>
 
-                           ))
+                            ))
 
-                         ) : (r.is_vacated || r.occupancy_status === "VACATED" || r.previous_flat) ? (
+                          ) : (r.is_vacated || r.occupancy_status === "VACATED" || r.previous_flat) ? (
 
-                           <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.12)", color: "#f59e0b", border: "1px solid rgba(245,158,11,0.3)" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.12)", color: "#f59e0b", border: "1px solid rgba(245,158,11,0.3)" }}>
 
-                             Left Flat {r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number}
+                              Left Flat {r.previous_flat?.flat_number || r.occupancy_history?.[0]?.flat_number}
 
-                           </span>
+                            </span>
 
-                         ) : null}
+                          ) : null}
 
-                         {r.societies && r.societies.length > 0 ? (
+                          {r.societies && r.societies.length > 0 ? (
 
-                           r.societies.map((soc, sIdx) => (
+                            r.societies.map((soc, sIdx) => (
 
-                             <span key={soc.id || sIdx} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)" }}>
+                              <span key={soc.id || sIdx} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)" }}>
 
-                               <MdApartment size={11} /> {soc.name}
+                                <MdApartment size={11} /> {soc.name}
 
-                             </span>
+                              </span>
 
-                           ))
+                            ))
 
-                         ) : r.society_name ? (
+                          ) : r.society_name ? (
 
-                           <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)" }}>
 
-                             <MdApartment size={11} /> {r.society_name}
+                              <MdApartment size={11} /> {r.society_name}
 
-                           </span>
+                            </span>
 
-                         ) : null}
+                          ) : null}
 
-                         {r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN") && <span className="res-socadmin-badge">★ {t("roleSocietyAdmin")}</span>}
+                          {r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN") && <span className="res-socadmin-badge">★ {t("roleSocietyAdmin")}</span>}
 
-                         {r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER") && <span className="res-committee-badge">★ {t("colCommittee") || "Committee"}</span>}
+                          {r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER") && <span className="res-committee-badge">★ {t("colCommittee") || "Committee"}</span>}
 
-                         {r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT") && <span className="res-accountant-badge">★ {t("resAccountantBadge")}</span>}
+                          {r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT") && <span className="res-accountant-badge">★ {t("resAccountantBadge")}</span>}
 
-                       </div>
+                        </div>
 
-                       <button
+                        <button
 
-                         type="button"
+                          type="button"
 
-                         onClick={() => setViewDetailsModal(r)}
+                          onClick={() => setViewDetailsModal(r)}
 
-                         style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 8, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)", cursor: "pointer", marginTop: 6 }}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 8, background: "rgba(107,70,193,0.12)", color: "var(--accent)", border: "1px solid rgba(107,70,193,0.25)", cursor: "pointer", marginTop: 6 }}
 
-                       >
+                        >
 
-                         <MdVisibility size={13} /> {t("resViewDetails", "View Details")}
+                          <MdVisibility size={13} /> {t("resViewDetails", "View Details")}
 
-                       </button>
+                        </button>
 
-                     </div>
+                      </div>
 
-                     {canManageResidents && (
+                      {canManageResidents && (
 
-                       <div style={{ flexShrink: 0 }}>
+                        <div style={{ flexShrink: 0 }}>
 
-                         <ResidentActionMenu
+                          <ResidentActionMenu
 
-                           t={t}
+                            t={t}
 
-                           onViewDetails={() => setViewDetailsModal(r)}
+                            onViewDetails={() => setViewDetailsModal(r)}
 
-                           onAssignFlat={() => handleOpenAssignModal(r)}
+                            onAssignFlat={() => handleOpenAssignModal(r)}
 
-                           onEdit={() => handleEdit(r)}
+                            onEdit={() => handleEdit(r)}
 
-                           isCommittee={!!r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER")}
+                            isCommittee={!!r.roles?.some((role) => String(role).toUpperCase() === "COMMITTEE_MEMBER")}
 
-                           isAccountant={!!r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT")}
+                            isAccountant={!!r.roles?.some((role) => String(role).toUpperCase() === "ACCOUNTANT")}
 
-                           isSocietyAdmin={!!r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN")}
+                            isSocietyAdmin={!!r.roles?.some((role) => String(role).toUpperCase() === "SOCIETY_ADMIN")}
 
-                           isTenant={getResidentDisplayType(r) === "TENANT"}
+                            isTenant={getResidentDisplayType(r) === "TENANT"}
 
-                           isOwner={getResidentDisplayType(r) === "OWNER"}
+                            isOwner={getResidentDisplayType(r) === "OWNER"}
 
-                           isPendingApproval={isResidentPending(r)}
+                            isPendingApproval={isResidentPending(r)}
 
-                           isRejected={String(r.approval_status || "").toUpperCase() === "REJECTED"}
+                            isRejected={String(r.approval_status || "").toUpperCase() === "REJECTED"}
 
-                           onApprove={() => handleApproveResident(r)}
+                            onApprove={() => handleApproveResident(r)}
 
-                           onReject={() => setRejectTarget(r)}
+                            onReject={() => setRejectTarget(r)}
 
-                           onPromote={() => {
-if (getResidentDisplayType(r) !== "OWNER") {
-  toast.error("Only flat owners can become committee members. Tenants and family members are not eligible.");
-  return;
-}
+                            onPromote={() => {
+                              if (getResidentDisplayType(r) !== "OWNER") {
+                                toast.error("Only flat owners can become committee members. Tenants and family members are not eligible.");
+                                return;
+                              }
 
-                             const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
+                              const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
 
-                             setCommitteeConfirm({ type: "promote", id: r.id, name: r.name, societies: socList, selectedSocietyId: socList[0]?.id || r.society_id || null });
+                              setCommitteeConfirm({ type: "promote", id: r.id, name: r.name, societies: socList, selectedSocietyId: socList[0]?.id || r.society_id || null });
 
-                           }}
+                            }}
 
-                           onRemoveCommittee={() => {
+                            onRemoveCommittee={() => {
 
-                             const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
+                              const socList = r.societies && r.societies.length > 0 ? r.societies : (r.society_id ? [{ id: r.society_id, name: r.society_name }] : []);
 
-                             const committeeSocs = socList.filter((s) => s.roles?.includes("COMMITTEE_MEMBER"));
+                              const committeeSocs = socList.filter((s) => s.roles?.includes("COMMITTEE_MEMBER"));
 
-                             setCommitteeConfirm({ type: "remove", id: r.id, name: r.name, societies: committeeSocs.length > 0 ? committeeSocs : socList, selectedSocietyId: (committeeSocs[0] || socList[0])?.id || r.society_id || null });
+                              setCommitteeConfirm({ type: "remove", id: r.id, name: r.name, societies: committeeSocs.length > 0 ? committeeSocs : socList, selectedSocietyId: (committeeSocs[0] || socList[0])?.id || r.society_id || null });
 
-                           }}
+                            }}
 
                             onDeactivateAccountant={() => setAccountantConfirm({ id: r.id, name: r.name })}
 
@@ -11508,19 +11529,19 @@ if (getResidentDisplayType(r) !== "OWNER") {
 
                           />
 
-                       </div>
+                        </div>
 
-                     )}
+                      )}
 
-                   </div>
+                    </div>
 
-                 </div>
+                  </div>
 
-                 );
+                );
 
-               })}
+              })}
 
-             </div>
+            </div>
 
 
 

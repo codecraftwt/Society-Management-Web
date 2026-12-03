@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { BASE_URL, getAuthHeaders, isPrivateMediaUrl, resolveMediaUrl } from "../config/apiConfig";
 
 const EXT_FALLBACK = {
   image: "jpg",
@@ -25,7 +26,13 @@ export function buildMediaFileName(item, index) {
 }
 
 async function fetchAsBlob(url) {
-  const res = await fetch(url, { mode: "cors" });
+  const resolved = resolveMediaUrl(url);
+  const sameOriginOrPrivate =
+    isPrivateMediaUrl(resolved) || (BASE_URL && resolved.startsWith(BASE_URL));
+  const res = await fetch(resolved, {
+    mode: "cors",
+    headers: sameOriginOrPrivate ? getAuthHeaders() : undefined,
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return await res.blob();
 }

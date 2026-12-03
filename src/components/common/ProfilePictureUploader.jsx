@@ -6,7 +6,7 @@ import { uploadMyProfilePicture, removeMyProfilePicture } from "../../services/u
 import UserAvatar from "./UserAvatar";
 import ProfilePictureCropModal from "./ProfilePictureCropModal";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED = [
   "image/jpeg",
   "image/png",
@@ -70,7 +70,7 @@ const ProfilePictureUploader = forwardRef(function ProfilePictureUploader(
     toast.error(
       key === "ppErrType"
         ? t("ppErrType", "Please choose a JPEG, PNG, WEBP, GIF, HEIC or HEIF image.")
-        : t("ppErrSize", "Image is too large. Maximum size is 5MB.")
+        : t("ppErrSize", "Image is too large. Maximum size is 2MB.")
     );
   };
 
@@ -231,7 +231,7 @@ const ProfilePictureUploader = forwardRef(function ProfilePictureUploader(
       </div>
 
       <p className="pp-uploader__hint">
-        {t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC. Max 5MB.")}
+          {t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC. Max 2MB.")}
       </p>
 
       <input

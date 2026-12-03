@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import {
   MdSettings,
   MdPerson,
@@ -48,7 +49,7 @@ import "./AdminSetting.css";
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
 const PHONE_RE = /^[+\d][\d\s()-]{5,19}$/;
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 const SECTIONS = ["profile", "password", "roles", "theme", "location"];
 const ACCEPTED_TYPES = [
   "image/jpeg",
@@ -1129,9 +1130,14 @@ export default function AdminSetting() {
             >
               {themeLogoUrl ? (
                 <img
-                  src={themeLogoUrl}
+                  key={themeLogoUrl}
+                  src={resolveMediaUrl(themeLogoUrl)}
                   alt={societyLabel || user?.society_name || "Society Logo"}
                   className="w-full h-full object-contain p-1.5"
+                  onLoad={(e) => {
+                    e.currentTarget.style.display = "";
+                    if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "none";
+                  }}
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                     if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "flex";
@@ -1443,7 +1449,7 @@ export default function AdminSetting() {
                   {photo ? t("ppChange", "Change Photo") : t("ppUpload", "Upload Photo")}
                 </span>
                 <span className="set-photomenu__tile-sub">
-                  {t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC up to 5MB")}
+                  {t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC up to 2MB")}
                 </span>
               </div>
               <MdChevronRight size={18} className="set-photomenu__tile-arrow" />
@@ -1551,7 +1557,7 @@ export default function AdminSetting() {
           <p className="set-drop__sub">
             {t("asUploadSub2", "Your photo appears on your profile and in admin lists.")}
           </p>
-          <p className="set-drop__formats">{t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC. Max 5MB.")}</p>
+                  <p className="set-drop__formats">{t("ppHint", "JPEG, PNG, WEBP, GIF or HEIC. Max 2MB.")}</p>
         </div>
 
         {photoError && (

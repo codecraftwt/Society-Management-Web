@@ -17,6 +17,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { BASE_URL } from "../../config/apiConfig";
 import API from "../../services/api";
 import Select from "../../components/common/Select";
+import { validateUploadFile } from "../../utils/validators";
 
 const IMAGE_EXTS = ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"];
 
@@ -140,8 +141,9 @@ export default function NoticeForm({
       toast.error(t("noticeInvalidFileType", "Invalid file type. Only PDF, JPG, PNG, WEBP, GIF and SVG are allowed."));
       return;
     }
-    if (selected.size > MAX_FILE_SIZE) {
-      toast.error(t("noticeFileTooLarge", "File size exceeds the 10 MB limit."));
+    const err = validateUploadFile(selected, { kind: "auto", label: "Notice attachment" });
+    if (err) {
+      toast.error(err);
       return;
     }
     setFile(selected);

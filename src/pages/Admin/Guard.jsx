@@ -16,6 +16,7 @@ import GlobalButton from "../../components/common/GlobalButton";
 import GlobalModal from "../../components/common/GlobalModal";
 import GlobalTable from "../../components/common/GlobalTable";
 import UserAvatar from "../../components/common/UserAvatar";
+import { AuthImage } from "../../components/common/AuthMedia";
 import ProfilePictureUploader from "../../components/common/ProfilePictureUploader";
 import GlobalBadge from "../../components/common/GlobalBadge";
 import GlobalConfirmDialog from "../../components/common/GlobalConfirmDialog";
@@ -998,7 +999,7 @@ export default function Guard() {
               transition: "transform 0.2s, box-shadow 0.2s",
             }}
           >
-            <img
+            <AuthImage
               src={selfieUrl}
               alt="Guard Punch In Selfie"
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -2469,7 +2470,7 @@ export default function Guard() {
               boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
             }}>
               {selectedSelfie.punch_in_selfie_url ? (
-                <img
+                <AuthImage
                   src={selectedSelfie.punch_in_selfie_url}
                   alt="Punch-in Verification Selfie"
                   style={{ width: "100%", height: "100%", maxHeight: 360, objectFit: "contain" }}

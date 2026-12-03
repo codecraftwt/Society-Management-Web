@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaCloudUploadAlt, FaTrash, FaImage, FaVideo, FaTimes, FaPlay } from "react-icons/fa";
+import { UPLOAD_LIMITS } from "../../config/uploadLimits";
+import { toast } from "react-toastify";
 
 export default function MultiMediaUploader({
   existingMedia = [],
@@ -31,7 +33,14 @@ export default function MultiMediaUploader({
     const availableSlots = maxPhotos - existingPhotoCount - photos.length;
     if (availableSlots <= 0) return;
 
-    const validFiles = files.filter((f) => f.type.startsWith("image/")).slice(0, availableSlots);
+    const validFiles = files.filter((f) => {
+      if (!f.type.startsWith("image/")) return false;
+      if (f.size > UPLOAD_LIMITS.image) {
+        toast.error(`${f.name || "Photo"} must be 2 MB or less.`);
+        return false;
+      }
+      return true;
+    }).slice(0, availableSlots);
     onPhotosChange([...photos, ...validFiles]);
   };
 
@@ -47,7 +56,14 @@ export default function MultiMediaUploader({
     const availableSlots = maxVideos - existingVideoCount - videos.length;
     if (availableSlots <= 0) return;
 
-    const validFiles = files.filter((f) => f.type.startsWith("video/")).slice(0, availableSlots);
+    const validFiles = files.filter((f) => {
+      if (!f.type.startsWith("video/")) return false;
+      if (f.size > UPLOAD_LIMITS.video) {
+        toast.error(`${f.name || "Video"} must be 30 MB or less.`);
+        return false;
+      }
+      return true;
+    }).slice(0, availableSlots);
     onVideosChange([...videos, ...validFiles]);
   };
 

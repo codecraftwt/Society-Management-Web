@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MdApartment, MdHomeWork } from "react-icons/md";
 import { FaBuilding } from "react-icons/fa";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import "./SocietyLogo.css";
 
 /**
@@ -51,7 +52,8 @@ export default function SocietyLogo({
     setFailed(false);
   }, [src]);
 
-  const hasLogo = Boolean(src) && !failed;
+  const resolvedSrc = resolveMediaUrl(src);
+  const hasLogo = Boolean(resolvedSrc) && !failed;
   const Glyph = TYPE_GLYPH[propertyType] || MdApartment;
   const iconSize = Math.max(16, Math.round(size * 0.42));
   const plateRadius = radius ?? Math.round(size * 0.28);
@@ -69,7 +71,7 @@ export default function SocietyLogo({
       {hasLogo ? (
         <img
           className="soc-logo__img"
-          src={src}
+          src={resolvedSrc}
           alt={`${name || "Society"} logo`}
           loading="lazy"
           decoding="async"

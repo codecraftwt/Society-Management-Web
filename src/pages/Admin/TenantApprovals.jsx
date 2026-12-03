@@ -13,6 +13,20 @@ import {
 } from "react-icons/md";
 import Select from "../../components/common/Select";
 import { useLang } from "../../context/LanguageContext";
+import { AuthImage, useAuthorizedMediaUrl } from "../../components/common/AuthMedia";
+
+function TenantPdfIframe({ url, title }) {
+  const effectiveUrl = useAuthorizedMediaUrl(url);
+  if (!effectiveUrl) return null;
+  return (
+    <iframe
+      src={effectiveUrl}
+      className="w-full border-0"
+      style={{ minHeight: "70vh" }}
+      title={title}
+    />
+  );
+}
 
 /* ─────────────────────────────────────────────
    HELPERS
@@ -93,15 +107,10 @@ function DocViewerModal({ doc, onClose }) {
         <div className="flex-1 overflow-hidden rounded-b-2xl" style={{ background: "var(--card-inner-bg)", minHeight: "70vh" }}>
           {doc.type === "image" ? (
             <div className="w-full h-full flex items-center justify-center p-6">
-              <img src={doc.url} alt={doc.title} className="max-w-full max-h-full object-contain rounded-xl shadow-2xl" />
+              <AuthImage src={doc.url} alt={doc.title} className="max-w-full max-h-full object-contain rounded-xl shadow-2xl" />
             </div>
           ) : (
-            <object data={doc.url} type="application/pdf" className="w-full h-full" style={{ minHeight: "70vh" }}>
-              <iframe
-                src={`https://docs.google.com/viewer?url=${encodeURIComponent(doc.url)}&embedded=true`}
-                className="w-full border-0" style={{ minHeight: "70vh" }} title={doc.title}
-              />
-            </object>
+            <TenantPdfIframe url={doc.url} title={doc.title} />
           )}
         </div>
       </div>

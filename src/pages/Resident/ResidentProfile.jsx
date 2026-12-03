@@ -135,7 +135,7 @@ export default function ResidentProfile() {
         householdRes,
         parcelsRes,
       ] = await Promise.allSettled([
-        Promise.resolve({ data: user }),
+        API.get("/users/me").catch(() => ({ data: user })),
         API.get("/users/get-flat"),
          API.get("/bills/resident?limit=20"),
         API.get("/notices?limit=5"),
@@ -261,10 +261,12 @@ export default function ResidentProfile() {
     return pendingBills.reduce((acc, b) => acc + Number(b.amount || 0), 0);
   }, [pendingBills]);
 
-  // Family members count
+  // Family members count (uses declared occupant_count when higher than listed household rows)
   const familyMembersCount = useMemo(() => {
-    return Math.max(0, household.length - dailyHelpList.length);
-  }, [household, dailyHelpList]);
+    const listedFamily = Math.max(0, household.length - dailyHelpList.length);
+    const declaredOccupants = Number(profile?.occupant_count ?? user?.occupant_count ?? 0);
+    return Math.max(listedFamily, Number.isFinite(declaredOccupants) ? declaredOccupants : 0);
+  }, [household, dailyHelpList, profile?.occupant_count, user?.occupant_count]);
 
   // Inside visitors count
   const insideVisitorsCount = useMemo(() => {
@@ -585,7 +587,7 @@ export default function ResidentProfile() {
         />
         <StatCard
           label={t("rpHouseholdStaffLabel") || "Household & Staff"}
-          value={household.length}
+          value={familyMembersCount + dailyHelpList.length}
           description={
             t("rpHouseholdStaffDesc", {
               staff: dailyHelpList.length,

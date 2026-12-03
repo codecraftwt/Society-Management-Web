@@ -8,7 +8,9 @@ import ConfirmDiscard from "../../components/common/ConfirmDiscard";
 import { useLang } from "../../context/LanguageContext";
 import API from "../../services/api";
 import { BASE_URL } from "../../config/apiConfig";
+import { AuthIframe, AuthImage, downloadAuthorizedMedia, openAuthorizedMedia } from "../../components/common/AuthMedia";
 import StatCard from "../../components/common/StatCard";
+import { validateUploadFile } from "../../utils/validators";
 
 const CATEGORY_MAP = {
   aadhar: {
@@ -187,11 +189,23 @@ function UploadModal({ docType, existingDoc, onClose, onSuccess }) {
     };
   }, [onClose, dirtyRef]);
 
+  const pickFile = (f) => {
+    if (!f) return;
+    const err = validateUploadFile(f, { kind: "auto", label: "Document" });
+    if (err) {
+      setError(err);
+      return;
+    }
+    setError(null);
+    setFile(f);
+    dirtyRef.current = true;
+  };
+
   const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
     const f = e.dataTransfer.files?.[0];
-    if (f) { setFile(f); dirtyRef.current = true; }
+    if (f) pickFile(f);
   };
 
   const handleSubmit = async () => {
@@ -277,7 +291,11 @@ function UploadModal({ docType, existingDoc, onClose, onSuccess }) {
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               style={{ display: "none" }}
-              onChange={(e) => { if (e.target.files?.[0]) { setFile(e.target.files[0]); dirtyRef.current = true; } }}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) pickFile(f);
+              }}
             />
             {!file ? (
               <div className="ad-dz-empty">

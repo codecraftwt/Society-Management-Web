@@ -424,6 +424,7 @@ export default function ProfilePictureCropModal({
       subtitle={t("ppCropSubtitle", "Choose full image or position your photo inside the crop circle")}
       icon={MdPhotoCamera}
       size="md"
+      className="profile-crop-modal"
     >
       <div className="pp-modal-wrap">
         {/* Mode & Shape Segmented Controls */}

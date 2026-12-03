@@ -8,7 +8,8 @@ import SlidingTabs from "../../components/common/SlidingTabs";
 import ExpandableSearch from "../../components/common/ExpandableSearch";
 import DateRangeFilter from "../../components/common/DateRangeFilter";
 import FieldError from "../../components/common/FieldError";
-import { getTitleError, getDescriptionError } from "../../utils/validators";
+import { AuthImage, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
+import { getTitleError, getDescriptionError, validateUploadFile } from "../../utils/validators";
 import {
   MdAdd, MdFilterList, MdOutlineInbox, MdSearch,
   MdClose, MdCameraAlt, MdPhotoLibrary, MdDelete,
@@ -46,9 +47,9 @@ function useIsMobile() {
 
 function dataURLtoFile(dataUrl, filename = "camera-photo.jpg") {
   const [header, base64] = dataUrl.split(",");
-  const mime   = header.match(/:(.*?);/)[1];
+  const mime = header.match(/:(.*?);/)[1];
   const binary = atob(base64);
-  const arr    = new Uint8Array(binary.length);
+  const arr = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
   return new File([arr], filename, { type: mime });
 }
@@ -85,8 +86,10 @@ function MobileComplaintSkeleton() {
           <SkeletonBlock width="90%" height={12} />
           <SkeletonBlock width="70%" height={12} />
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center",
-          paddingTop: 8, borderTop: "1px solid var(--glass-border)" }}>
+        <div style={{
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          paddingTop: 8, borderTop: "1px solid var(--glass-border)"
+        }}>
           <SkeletonBlock width={90} height={12} />
           <SkeletonBlock width={100} height={28} radius={10} />
         </div>
@@ -139,20 +142,20 @@ const getDot = (s) => ({
 // ─── ChatPanel ────────────────────────────────────────────────────────────────
 function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
   const { t } = useLang();
-  const [comments,     setComments]     = useState([]);
-  const [message,      setMessage]      = useState("");
-  const [loading,      setLoading]      = useState(true);
-  const [sending,      setSending]      = useState(false);
-  const [deletingId,   setDeletingId]   = useState(null);
+  const [comments, setComments] = useState([]);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [clearing,     setClearing]     = useState(false);
-  const [attachment,   setAttachment]   = useState(null);
-  const [attachPrev,   setAttachPrev]   = useState(null);
-  const [lightbox,     setLightbox]     = useState(null);
-  const [filePreview,  setFilePreview]  = useState(null);
+  const [clearing, setClearing] = useState(false);
+  const [attachment, setAttachment] = useState(null);
+  const [attachPrev, setAttachPrev] = useState(null);
+  const [lightbox, setLightbox] = useState(null);
+  const [filePreview, setFilePreview] = useState(null);
 
-  const bottomRef    = useRef(null);
-  const inputRef     = useRef(null);
+  const bottomRef = useRef(null);
+  const inputRef = useRef(null);
   const fileInputRef = useRef(null);
 
   const loadComments = useCallback(async () => {
@@ -185,12 +188,12 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
       if (String(complaint_id) === String(complaintId)) setComments([]);
     };
 
-    socket.on("new_complaint_comment",      onNew);
-    socket.on("complaint_comment_deleted",  onDeleted);
+    socket.on("new_complaint_comment", onNew);
+    socket.on("complaint_comment_deleted", onDeleted);
     socket.on("complaint_comments_cleared", onCleared);
     return () => {
-      socket.off("new_complaint_comment",      onNew);
-      socket.off("complaint_comment_deleted",  onDeleted);
+      socket.off("new_complaint_comment", onNew);
+      socket.off("complaint_comment_deleted", onDeleted);
       socket.off("complaint_comments_cleared", onCleared);
     };
   }, [complaintId, currentUser?.id, onIncomingMessage, loadComments]);
@@ -202,7 +205,8 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
   const pickFile = (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) { alert("Max file size is 10 MB"); return; }
+    const err = validateUploadFile(f, { kind: "auto", label: "Attachment" });
+    if (err) { alert(err); e.target.value = ""; return; }
     setAttachment(f);
     setAttachPrev(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
     e.target.value = "";
@@ -220,14 +224,14 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
     if (sending) return;
     const optimisticId = `opt_${Date.now()}`;
     const optimistic = {
-      id:              optimisticId,
-      complaint_id:    complaintId,
-      user_id:         currentUser.id,
-      message:         trimmed || null,
-      attachment_url:  attachPrev,
+      id: optimisticId,
+      complaint_id: complaintId,
+      user_id: currentUser.id,
+      message: trimmed || null,
+      attachment_url: attachPrev,
       attachment_type: attachment ? (attachment.type.startsWith("image/") ? "image" : "file") : null,
       attachment_name: attachment?.name || null,
-      created_at:      new Date().toISOString(),
+      created_at: new Date().toISOString(),
       User: { id: currentUser.id, name: currentUser.name, role: currentUser.role },
     };
     setComments(prev => [...prev, optimistic]);
@@ -237,7 +241,7 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
     try {
       setSending(true);
       const form = new FormData();
-      if (trimmed)    form.append("message",    trimmed);
+      if (trimmed) form.append("message", trimmed);
       if (attachment) form.append("attachment", attachment);
       await API.post(`/complaints/${complaintId}/comments`, form, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -273,10 +277,10 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
-  const isMe            = (c) => c.user_id === currentUser?.id;
+  const isMe = (c) => c.user_id === currentUser?.id;
   const isMsgPrivileged = (c) => ["SOCIETY_ADMIN", "COMMITTEE_MEMBER"].includes(c.User?.role);
-  const getSenderBadge  = (c) => {
-    if (c.User?.role === "SOCIETY_ADMIN")    return t("chatAdminBadge");
+  const getSenderBadge = (c) => {
+    if (c.User?.role === "SOCIETY_ADMIN") return t("chatAdminBadge");
     if (c.User?.role === "COMMITTEE_MEMBER") return t("chatCommitteeBadge");
     return null;
   };
@@ -314,11 +318,13 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
     if (attachment_type === "image") {
       return (
         <div
-          style={{ marginTop: 6, borderRadius: 10, overflow: "hidden", cursor: "pointer",
-            border: "1.5px solid rgba(255,255,255,0.15)", maxWidth: 220 }}
+          style={{
+            marginTop: 6, borderRadius: 10, overflow: "hidden", cursor: "pointer",
+            border: "1.5px solid rgba(255,255,255,0.15)", maxWidth: 220
+          }}
           onClick={() => setLightbox(attachment_url)}
         >
-          <img src={attachment_url} alt="attachment"
+          <AuthImage src={attachment_url} alt="attachment"
             style={{ width: "100%", display: "block", objectFit: "cover", maxHeight: 160 }} />
         </div>
       );
@@ -327,25 +333,33 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
     const dlUrl = getDownloadUrl(attachment_url, attachment_name, "download");
 
     return (
-      <div style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6,
+      <div style={{
+        marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6,
         padding: "6px 10px", borderRadius: 8, fontSize: 12, fontWeight: 500,
         background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)",
-        maxWidth: 220, overflow: "hidden" }}>
+        maxWidth: 220, overflow: "hidden"
+      }}>
         <span style={{ fontSize: 16, flexShrink: 0 }}>📄</span>
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-          flex: 1, color: "inherit", fontSize: 11 }}>
+        <span style={{
+          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+          flex: 1, color: "inherit", fontSize: 11
+        }}>
           {attachment_name || "Attachment"}
         </span>
         <button
           onClick={() => setFilePreview({ url: attachment_url, name: attachment_name, dlUrl })}
           title={t("docView")}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "inherit",
-            fontSize: 13, opacity: 0.85, display: "flex", alignItems: "center", flexShrink: 0, padding: 0 }}>
+          style={{
+            background: "none", border: "none", cursor: "pointer", color: "inherit",
+            fontSize: 13, opacity: 0.85, display: "flex", alignItems: "center", flexShrink: 0, padding: 0
+          }}>
           👁
         </button>
         <a href={dlUrl} download={attachment_name || "attachment"} title={t("docDownload")}
-          style={{ color: "inherit", fontSize: 14, opacity: 0.8, display: "flex",
-            alignItems: "center", flexShrink: 0, textDecoration: "none" }}>
+          style={{
+            color: "inherit", fontSize: 14, opacity: 0.8, display: "flex",
+            alignItems: "center", flexShrink: 0, textDecoration: "none"
+          }}>
           ↓
         </a>
       </div>
@@ -388,13 +402,15 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
                 <button onClick={handleClear} disabled={clearing} style={{
                   padding: "3px 9px", borderRadius: 7, fontSize: 10, fontWeight: 700,
                   background: "#dc2626", color: "#fff", border: "none", cursor: "pointer",
-                  display: "flex", alignItems: "center", gap: 4 }}>
+                  display: "flex", alignItems: "center", gap: 4
+                }}>
                   {clearing ? <Spinner small /> : t("chatClearYes")}
                 </button>
                 <button onClick={() => setConfirmClear(false)} style={{
                   padding: "3px 7px", borderRadius: 7, fontSize: 10, fontWeight: 600,
                   background: "var(--card-inner-bg)", color: "var(--text-secondary)",
-                  border: "1px solid var(--glass-border)", cursor: "pointer" }}>
+                  border: "1px solid var(--glass-border)", cursor: "pointer"
+                }}>
                   {t("chatClearNo")}
                 </button>
               </div>
@@ -422,11 +438,11 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
           </div>
         ) : (
           comments.map(comment => {
-            const mine  = isMe(comment);
-            const priv  = isMsgPrivileged(comment);
+            const mine = isMe(comment);
+            const priv = isMsgPrivileged(comment);
             const badge = getSenderBadge(comment);
             const isOpt = String(comment.id).startsWith("opt_");
-            const busy  = deletingId === comment.id;
+            const busy = deletingId === comment.id;
             return (
               <div key={comment.id}
                 className={mine ? "chat-panel__bubble-wrap--mine" : "chat-panel__bubble-wrap--theirs"}>
@@ -436,8 +452,10 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
                     {badge && <span className="chat-panel__admin-badge">{badge}</span>}
                   </span>
                 )}
-                <div style={{ display: "flex", alignItems: "flex-end", gap: 5,
-                  flexDirection: mine ? "row-reverse" : "row" }}>
+                <div style={{
+                  display: "flex", alignItems: "flex-end", gap: 5,
+                  flexDirection: mine ? "row-reverse" : "row"
+                }}>
                   <div className={`chat-panel__bubble ${mine ? "chat-panel__bubble--mine" : "chat-panel__bubble--theirs"} ${isOpt ? "chat-panel__bubble--optimistic" : ""}`}
                     style={{ maxWidth: 260 }}>
                     {comment.message && <span>{comment.message}</span>}
@@ -459,8 +477,10 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
       </div>
 
       {attachment && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px",
-          borderTop: "1px solid var(--glass-border)", background: "var(--card-inner-bg)", fontSize: 12 }}
+        <div style={{
+          display: "flex", alignItems: "center", gap: 8, padding: "6px 12px",
+          borderTop: "1px solid var(--glass-border)", background: "var(--card-inner-bg)", fontSize: 12
+        }}
           className="animate-fadeIn">
           {attachPrev ? (
             <img src={attachPrev} alt="preview"
@@ -468,12 +488,16 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
           ) : (
             <span style={{ fontSize: 22 }}>📄</span>
           )}
-          <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-            color: "var(--text-primary)", fontSize: 11 }}>
+          <span style={{
+            flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+            color: "var(--text-primary)", fontSize: 11
+          }}>
             {attachment.name}
           </span>
-          <button onClick={clearAttachment} style={{ background: "none", border: "none", cursor: "pointer",
-            color: "var(--text-secondary)", display: "flex", alignItems: "center" }}>
+          <button onClick={clearAttachment} style={{
+            background: "none", border: "none", cursor: "pointer",
+            color: "var(--text-secondary)", display: "flex", alignItems: "center"
+          }}>
             <MdClose size={14} />
           </button>
         </div>
@@ -484,12 +508,14 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
           accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.zip,.txt"
           onChange={pickFile} />
         <button onClick={() => fileInputRef.current?.click()} title={t("compPhotoLabel")}
-          style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0,
+          style={{
+            width: 34, height: 34, borderRadius: "50%", flexShrink: 0,
             background: attachment ? "var(--accent)" : "var(--card-inner-bg)",
             border: "1px solid var(--glass-border)",
             color: attachment ? "#fff" : "var(--text-secondary)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            cursor: "pointer", transition: "all 0.15s" }}>
+            cursor: "pointer", transition: "all 0.15s"
+          }}>
           <span style={{ fontSize: 15 }}>📎</span>
         </button>
         <textarea ref={inputRef} rows={1} className="chat-panel__textarea"
@@ -504,15 +530,19 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
       </div>
 
       {lightbox && createPortal(
-        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.92)",
-          display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+        <div style={{
+          position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.92)",
+          display: "flex", alignItems: "center", justifyContent: "center", padding: 20
+        }}
           onClick={() => setLightbox(null)}>
           <div style={{ width: "100%", maxWidth: 680 }} onClick={e => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
               <button onClick={() => setLightbox(null)}
-                style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
+                style={{
+                  width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
                   border: "none", cursor: "pointer", color: "white",
-                  display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  display: "flex", alignItems: "center", justifyContent: "center"
+                }}>
                 <MdClose size={17} />
               </button>
             </div>
@@ -527,29 +557,39 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
       )}
 
       {filePreview && createPortal(
-        <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.92)",
-          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20 }}
+        <div style={{
+          position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.92)",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20
+        }}
           onClick={() => setFilePreview(null)}>
-          <div style={{ width: "100%", maxWidth: 860, height: "82vh",
-            display: "flex", flexDirection: "column", gap: 10 }}
+          <div style={{
+            width: "100%", maxWidth: 860, height: "82vh",
+            display: "flex", flexDirection: "column", gap: 10
+          }}
             onClick={e => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ color: "white", fontSize: 13, fontWeight: 600,
+              <span style={{
+                color: "white", fontSize: 13, fontWeight: 600,
                 display: "flex", alignItems: "center", gap: 6,
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "60%" }}>
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "60%"
+              }}>
                 📄 {filePreview.name}
               </span>
               <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
                 <a href={filePreview.dlUrl} download={filePreview.name}
-                  style={{ padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 600,
+                  style={{
+                    padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 600,
                     color: "white", background: "rgba(255,255,255,0.12)", textDecoration: "none",
-                    display: "flex", alignItems: "center", gap: 5 }}>
+                    display: "flex", alignItems: "center", gap: 5
+                  }}>
                   ↓ {t("docDownload")}
                 </a>
                 <button onClick={() => setFilePreview(null)}
-                  style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
+                  style={{
+                    width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
                     border: "none", cursor: "pointer", color: "white",
-                    display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    display: "flex", alignItems: "center", justifyContent: "center"
+                  }}>
                   <MdClose size={17} />
                 </button>
               </div>
@@ -557,16 +597,20 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
             {(() => {
               if (!canPreviewInBrowser(filePreview.name)) {
                 return (
-                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
+                  <div style={{
+                    flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
                     justifyContent: "center", gap: 14, background: "rgba(255,255,255,0.04)",
-                    borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)" }}>
+                    borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)"
+                  }}>
                     <span style={{ fontSize: 48 }}>📦</span>
                     <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 13, margin: 0 }}>
                       Preview not available for this file type
                     </p>
                     <a href={filePreview.dlUrl} download={filePreview.name}
-                      style={{ padding: "8px 20px", borderRadius: 999, background: "var(--accent)",
-                        color: "white", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+                      style={{
+                        padding: "8px 20px", borderRadius: 999, background: "var(--accent)",
+                        color: "white", fontSize: 13, fontWeight: 600, textDecoration: "none"
+                      }}>
                       ↓ Download file
                     </a>
                   </div>
@@ -589,7 +633,7 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
 // ─── ComplaintDrawer ──────────────────────────────────────────────────────────
 function ComplaintDrawer({ complaint, onClose, currentUser, t, defaultTab = "details", onMarkRead, unreadCount = 0 }) {
   const isMobile = useIsMobile();
-  const [drawerTab,     setDrawerTab]     = useState(defaultTab);
+  const [drawerTab, setDrawerTab] = useState(defaultTab);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
   useEffect(() => { setDrawerTab(defaultTab); }, [defaultTab]);
@@ -601,25 +645,25 @@ function ComplaintDrawer({ complaint, onClose, currentUser, t, defaultTab = "det
   const handleTabChange = (tab) => setDrawerTab(tab);
 
   const statusCfg = {
-    RESOLVED:    { pill: "status-pill--resolved",   Icon: MdCheckCircle },
-    IN_PROGRESS: { pill: "status-pill--inprogress", Icon: MdSchedule    },
-    PENDING:     { pill: "status-pill--pending",    Icon: MdPending      },
-    OPEN:        { pill: "status-pill--pending",    Icon: MdPending      },
+    RESOLVED: { pill: "status-pill--resolved", Icon: MdCheckCircle },
+    IN_PROGRESS: { pill: "status-pill--inprogress", Icon: MdSchedule },
+    PENDING: { pill: "status-pill--pending", Icon: MdPending },
+    OPEN: { pill: "status-pill--pending", Icon: MdPending },
   };
   const sc = statusCfg[complaint.status] || statusCfg.PENDING;
 
   const statusLabel = (s) =>
     s === "IN_PROGRESS" ? t("compStatusInProgress")
-    : s === "RESOLVED"  ? t("compStatusResolved")
-    :                     t("compStatusPending");
+      : s === "RESOLVED" ? t("compStatusResolved")
+        : t("compStatusPending");
 
   const tabBtn = (key) => ({
     flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
     padding: "8px 12px", borderRadius: 8, border: "none", cursor: "pointer",
     fontSize: 12, fontWeight: 600, transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
     background: drawerTab === key ? "var(--accent)" : "transparent",
-    color:      drawerTab === key ? "#fff" : "var(--text-secondary)",
-    boxShadow:  drawerTab === key ? "0 2px 8px rgba(var(--accent-rgb, 99, 102, 241), 0.3)" : "none",
+    color: drawerTab === key ? "#fff" : "var(--text-secondary)",
+    boxShadow: drawerTab === key ? "0 2px 8px rgba(var(--accent-rgb, 99, 102, 241), 0.3)" : "none",
   });
 
   return createPortal(
@@ -839,13 +883,17 @@ function ComplaintDrawer({ complaint, onClose, currentUser, t, defaultTab = "det
               {complaint.photo_url && (
                 <div style={{ margin: 0 }}>
                   <div className="detail-drawer__label">{t("adminCompAttachedPhoto")}</div>
-                  <div style={{ borderRadius: 14, border: "1.5px solid var(--glass-border)",
-                    background: "var(--chip-bg)", overflow: "hidden", cursor: "pointer", position: "relative" }}
+                  <div style={{
+                    borderRadius: 14, border: "1.5px solid var(--glass-border)",
+                    background: "var(--chip-bg)", overflow: "hidden", cursor: "pointer", position: "relative"
+                  }}
                     onClick={() => setLightboxPhoto(complaint.photo_url)}>
-                    <img src={complaint.photo_url} alt="complaint"
+                    <AuthImage src={complaint.photo_url} alt="complaint"
                       style={{ width: "100%", display: "block", objectFit: "contain", maxHeight: 200 }} />
-                    <div style={{ position: "absolute", bottom: 8, right: 10, display: "flex", alignItems: "center", gap: 4,
-                      background: "rgba(0,0,0,0.55)", borderRadius: 6, padding: "3px 8px", backdropFilter: "blur(4px)" }}>
+                    <div style={{
+                      position: "absolute", bottom: 8, right: 10, display: "flex", alignItems: "center", gap: 4,
+                      background: "rgba(0,0,0,0.55)", borderRadius: 6, padding: "3px 8px", backdropFilter: "blur(4px)"
+                    }}>
                       <MdOpenInNew size={11} style={{ color: "#fff" }} />
                       <span style={{ fontSize: 10, color: "#fff", fontWeight: 600 }}>{t("drawerEnlargePhoto")}</span>
                     </div>
@@ -855,8 +903,10 @@ function ComplaintDrawer({ complaint, onClose, currentUser, t, defaultTab = "det
                   </p>
                 </div>
               )}
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12,
-                color: "var(--text-secondary)", margin: 0, paddingTop: 12, borderTop: "1px solid var(--glass-border)" }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 6, fontSize: 12,
+                color: "var(--text-secondary)", margin: 0, paddingTop: 12, borderTop: "1px solid var(--glass-border)"
+              }}>
                 <MdCalendarToday size={12} /> {t("drawerFiledOn")} {formatDate(complaint.created_at)}
               </div>
             </>
@@ -875,13 +925,15 @@ function ComplaintDrawer({ complaint, onClose, currentUser, t, defaultTab = "det
                 <MdImage size={15} style={{ color: "var(--accent)" }} /> {complaint.title}
               </p>
               <button onClick={() => setLightboxPhoto(null)}
-                style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
-                  border: "none", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                style={{
+                  width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
+                  border: "none", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center"
+                }}>
                 <MdClose size={17} />
               </button>
             </div>
             <div style={{ borderRadius: 16, border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden" }}>
-              <img src={lightboxPhoto} alt="complaint"
+              <AuthImage src={lightboxPhoto} alt="complaint"
                 style={{ width: "100%", display: "block", objectFit: "contain", maxHeight: "65vh" }} />
             </div>
             <p style={{ textAlign: "center", fontSize: 11, marginTop: 12, color: "rgba(255,255,255,0.3)" }}>
@@ -966,12 +1018,14 @@ function CameraPortal({ cameraError, cameraReady, cameraMode, videoRef, onFlip, 
 }
 
 function MobileComplaintCard({ c, authUser, unreadMap, confirmDeleteId, deletingId, onOpen, onPhotoOpen, onDelete, onCancelDelete, statusLabel, statusCfg, t }) {
-  const sc     = statusCfg[c.status] || statusCfg.PENDING;
+  const sc = statusCfg[c.status] || statusCfg.PENDING;
   const unread = unreadMap[c.id] || 0;
   return (
-    <div onClick={() => onOpen(c, "details")} style={{ background: "var(--card-bg)",
+    <div onClick={() => onOpen(c, "details")} style={{
+      background: "var(--card-bg)",
       border: "1.5px solid var(--glass-border)", borderRadius: 18, overflow: "hidden", cursor: "pointer",
-      boxShadow: "var(--shadow-sm)", transition: "box-shadow 0.2s, border-color 0.2s" }}>
+      boxShadow: "var(--shadow-sm)", transition: "box-shadow 0.2s, border-color 0.2s"
+    }}>
       <div style={{ height: 3, background: getDot(c.status) }} />
       <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -984,22 +1038,28 @@ function MobileComplaintCard({ c, authUser, unreadMap, confirmDeleteId, deleting
               confirmDeleteId === c.id ? (
                 <div style={{ display: "flex", gap: 5, alignItems: "center" }} className="animate-fadeIn">
                   <button onClick={() => onDelete(c.id)} disabled={deletingId === c.id}
-                    style={{ padding: "4px 10px", borderRadius: 8, fontSize: 11, fontWeight: 700,
-                      background: "#dc2626", color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}>
+                    style={{
+                      padding: "4px 10px", borderRadius: 8, fontSize: 11, fontWeight: 700,
+                      background: "#dc2626", color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center"
+                    }}>
                     {deletingId === c.id ? <Spinner small /> : t("compConfirmYes")}
                   </button>
                   <button onClick={() => onCancelDelete()}
-                    style={{ padding: "4px 8px", borderRadius: 8, fontSize: 11, fontWeight: 600,
+                    style={{
+                      padding: "4px 8px", borderRadius: 8, fontSize: 11, fontWeight: 600,
                       background: "var(--card-inner-bg)", color: "var(--text-secondary)",
-                      border: "1px solid var(--glass-border)", cursor: "pointer" }}>
+                      border: "1px solid var(--glass-border)", cursor: "pointer"
+                    }}>
                     {t("compConfirmNo")}
                   </button>
                 </div>
               ) : (
                 <button onClick={() => onDelete(c.id, true)}
-                  style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--stat-red-bg)",
+                  style={{
+                    width: 28, height: 28, borderRadius: "50%", background: "var(--stat-red-bg)",
                     border: "1px solid var(--stat-red-border)", color: "var(--stat-red-color)",
-                    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0
+                  }}>
                   <MdDelete size={14} />
                 </button>
               )
@@ -1007,17 +1067,21 @@ function MobileComplaintCard({ c, authUser, unreadMap, confirmDeleteId, deleting
           </div>
         </div>
         {c.description && (
-          <p style={{ fontSize: 12, color: "var(--text-secondary)", margin: 0, lineHeight: 1.5,
-            overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
-          {c.description}
+          <p style={{
+            fontSize: 12, color: "var(--text-secondary)", margin: 0, lineHeight: 1.5,
+            overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical"
+          }}>
+            {c.description}
           </p>
         )}
         {c.photo_url && (
           <button type="button" onClick={e => { e.stopPropagation(); onPhotoOpen(c.photo_url); }}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "100%",
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "100%",
               padding: "9px 12px", borderRadius: 10, border: "1.5px solid var(--glass-border)",
               background: "var(--card-inner-bg)", color: "var(--accent)", fontSize: 12, fontWeight: 600,
-              cursor: "pointer" }}>
+              cursor: "pointer"
+            }}>
             <MdAttachFile size={14} />
             <span>{t("noticesViewAttachment") || "View Attachment"}</span>
             <MdOpenInNew size={12} />
@@ -1065,11 +1129,15 @@ function MobileComplaintCard({ c, authUser, unreadMap, confirmDeleteId, deleting
             </span>
           )}
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-          paddingTop: 6, borderTop: "1px solid var(--glass-border)" }} onClick={e => e.stopPropagation()}>
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          paddingTop: 6, borderTop: "1px solid var(--glass-border)"
+        }} onClick={e => e.stopPropagation()}>
           {c.created_at && (
-            <p style={{ fontSize: 11, color: "var(--text-secondary)", display: "flex", alignItems: "center",
-              gap: 4, margin: 0, opacity: 0.7 }}>
+            <p style={{
+              fontSize: 11, color: "var(--text-secondary)", display: "flex", alignItems: "center",
+              gap: 4, margin: 0, opacity: 0.7
+            }}>
               <MdCalendarToday size={11} /> {formatDate(c.created_at)}
             </p>
           )}
@@ -1101,17 +1169,17 @@ export default function ResidentComplaints() {
   const [limit, setLimit] = useState(10);
   const limitRef = useRef(limit);
   limitRef.current = limit;
-const { t }              = useLang();
+  const { t } = useLang();
   const { user: authUser } = useContext(AuthContext);
-  const isMobile           = useIsMobile();
+  const isMobile = useIsMobile();
 
-  const [showForm,      setShowForm]      = useState(false);
-  const [hasFlat,       setHasFlat]       = useState(false);
-  const [checkingFlat,  setCheckingFlat]  = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [hasFlat, setHasFlat] = useState(false);
+  const [checkingFlat, setCheckingFlat] = useState(true);
   const [submitLoading, setSubmitLoading] = useState(false);
-  const [successMsg,    setSuccessMsg]    = useState("");
-  const [errorMsg,      setErrorMsg]      = useState("");
-  const [formData,      setFormData]      = useState({ title: "", description: "" });
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [formData, setFormData] = useState({ title: "", description: "" });
   // NEW: state for editing a complaint
   const [editingComplaint, setEditingComplaint] = useState(null);
   // NEW: open edit handler
@@ -1122,7 +1190,7 @@ const { t }              = useLang();
 
 
   // -- MULTI-FLAT SUPPORT --
-  const [myFlats,        setMyFlats]        = useState([]);
+  const [myFlats, setMyFlats] = useState([]);
   const [selectedFlatId, setSelectedFlatId] = useState("");
   const isOwner = authUser?.resident_type === "OWNER";
   const isFlatRented = (item) => {
@@ -1146,62 +1214,62 @@ const { t }              = useLang();
     return null;
   };
 
-  const [complaints,  setComplaints]  = useState([]);
-  const [counts,      setCounts]      = useState({ ALL: 0, PENDING: 0, IN_PROGRESS: 0, RESOLVED: 0 });
+  const [complaints, setComplaints] = useState([]);
+  const [counts, setCounts] = useState({ ALL: 0, PENDING: 0, IN_PROGRESS: 0, RESOLVED: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
-  const [fetching,    setFetching]    = useState(false);
+  const [fetching, setFetching] = useState(false);
 
-  const [search,       setSearch]       = useState("");
+  const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL");
-  const [dateFrom,     setDateFrom]     = useState("");
-  const [dateTo,       setDateTo]       = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
-  const debouncedSearch   = useDebounce(search,   500);
+  const debouncedSearch = useDebounce(search, 500);
   const debouncedDateFrom = useDebounce(dateFrom, 600);
-  const debouncedDateTo   = useDebounce(dateTo,   600);
+  const debouncedDateTo = useDebounce(dateTo, 600);
 
-  const [page,       setPage]       = useState(1);
+  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
 
-  const [showCamera,    setShowCamera]    = useState(false);
-  const [cameraMode,    setCameraMode]    = useState("environment");
+  const [showCamera, setShowCamera] = useState(false);
+  const [cameraMode, setCameraMode] = useState("environment");
   const [capturedPhoto, setCapturedPhoto] = useState(null);
-  const [photoFile,     setPhotoFile]     = useState(null);
-  const [cameraError,   setCameraError]   = useState("");
-  const [cameraReady,   setCameraReady]   = useState(false);
-  const videoRef     = useRef(null);
-  const canvasRef    = useRef(null);
-  const streamRef    = useRef(null);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [cameraError, setCameraError] = useState("");
+  const [cameraReady, setCameraReady] = useState(false);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  const [deletingId,        setDeletingId]       = useState(null);
-  const [confirmDeleteId,   setConfirmDeleteId]  = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
-  const [drawerDefaultTab,  setDrawerDefaultTab] = useState("details");
-  const [lightboxUrl,       setLightboxUrl]       = useState(null);
+  const [drawerDefaultTab, setDrawerDefaultTab] = useState("details");
+  const [lightboxUrl, setLightboxUrl] = useState(null);
 
   const [unreadMap, setUnreadMap] = useState({});
 
-  const selectedRef         = useRef(selectedComplaint);
+  const selectedRef = useRef(selectedComplaint);
   const drawerDefaultTabRef = useRef(drawerDefaultTab);
-  useEffect(() => { selectedRef.current         = selectedComplaint; }, [selectedComplaint]);
-  useEffect(() => { drawerDefaultTabRef.current = drawerDefaultTab;  }, [drawerDefaultTab]);
+  useEffect(() => { selectedRef.current = selectedComplaint; }, [selectedComplaint]);
+  useEffect(() => { drawerDefaultTabRef.current = drawerDefaultTab; }, [drawerDefaultTab]);
 
   const complaintIdsRef = useRef([]);
 
   // --- STATUS CONFIGURATION ---
   const statusCfg = {
-    RESOLVED:    { pill: "status-pill--resolved",   Icon: MdCheckCircle },
-    IN_PROGRESS: { pill: "status-pill--inprogress", Icon: MdSchedule    },
-    PENDING:     { pill: "status-pill--pending",    Icon: MdPending      },
-    OPEN:        { pill: "status-pill--pending",    Icon: MdPending      },
+    RESOLVED: { pill: "status-pill--resolved", Icon: MdCheckCircle },
+    IN_PROGRESS: { pill: "status-pill--inprogress", Icon: MdSchedule },
+    PENDING: { pill: "status-pill--pending", Icon: MdPending },
+    OPEN: { pill: "status-pill--pending", Icon: MdPending },
   };
 
   const statusLabel = (s) =>
     s === "IN_PROGRESS" ? t("compStatusInProgress")
-    : s === "RESOLVED"  ? t("compStatusResolved")
-    :                     t("compStatusPending");
+      : s === "RESOLVED" ? t("compStatusResolved")
+        : t("compStatusPending");
 
   // NOTE: the society room is joined by the shared socket (services/socket.js)
   // when the authenticated session connects. Leaving it on unmount used to
@@ -1212,7 +1280,7 @@ const { t }              = useLang();
     if (!socket || !authUser) return;
     const handler = (comment) => {
       if (comment.user_id === authUser.id) return;
-      const openedComplaint     = selectedRef.current;
+      const openedComplaint = selectedRef.current;
       const isThisComplaintOpen = openedComplaint &&
         String(openedComplaint.id) === String(comment.complaint_id);
       const isOnChatTab = drawerDefaultTabRef.current === "chat";
@@ -1229,11 +1297,11 @@ const { t }              = useLang();
   useEffect(() => {
     const socket = getSocket();
     if (!socket) return;
-    const newIds  = complaints.map(c => c.id);
-    const added   = newIds.filter(id => !complaintIdsRef.current.includes(id));
+    const newIds = complaints.map(c => c.id);
+    const added = newIds.filter(id => !complaintIdsRef.current.includes(id));
     const removed = complaintIdsRef.current.filter(id => !newIds.includes(id));
     removed.forEach(id => socket.emit("leave_complaint", id));
-    added.forEach(id   => socket.emit("join_complaint",  id));
+    added.forEach(id => socket.emit("join_complaint", id));
     complaintIdsRef.current = newIds;
     return () => {
       complaintIdsRef.current.forEach(id => socket.emit("leave_complaint", id));
@@ -1352,9 +1420,9 @@ const { t }              = useLang();
     try {
       const params = new URLSearchParams({
         page: pageNum, limit: limitRef.current, filter: currentFilter,
-        ...(currentSearch   ? { search:   currentSearch   } : {}),
+        ...(currentSearch ? { search: currentSearch } : {}),
         ...(currentDateFrom ? { dateFrom: currentDateFrom } : {}),
-        ...(currentDateTo   ? { dateTo:   currentDateTo   } : {}),
+        ...(currentDateTo ? { dateTo: currentDateTo } : {}),
       });
       const res = await API.get(`/complaints/my?${params}`);
       const data = res.data.data || [];
@@ -1375,9 +1443,9 @@ const { t }              = useLang();
   }, [debouncedSearch, filterStatus, debouncedDateFrom, debouncedDateTo, initialLoad, loadComplaints]);
 
   const handleFilterChange = (f) => setFilterStatus(f);
-  const handlePageChange   = (p) => loadComplaints(p, filterStatus, debouncedSearch, debouncedDateFrom, debouncedDateTo);
-  const clearDateFilter    = () => { setDateFrom(""); setDateTo(""); };
-  const handleClearAll     = () => { setSearch(""); setFilterStatus("ALL"); setDateFrom(""); setDateTo(""); };
+  const handlePageChange = (p) => loadComplaints(p, filterStatus, debouncedSearch, debouncedDateFrom, debouncedDateTo);
+  const clearDateFilter = () => { setDateFrom(""); setDateTo(""); };
+  const handleClearAll = () => { setSearch(""); setFilterStatus("ALL"); setDateFrom(""); setDateTo(""); };
 
   const stopStream = () => { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; };
   const startCamera = async (mode = cameraMode) => {
@@ -1390,14 +1458,14 @@ const { t }              = useLang();
         videoRef.current.onloadedmetadata = () => { videoRef.current.play(); setCameraReady(true); };
       }
     } catch (err) {
-      if (err.name === "NotAllowedError")    setCameraError(t("camErrPermission"));
+      if (err.name === "NotAllowedError") setCameraError(t("camErrPermission"));
       else if (err.name === "NotFoundError") setCameraError(t("camErrNotFound"));
-      else                                   setCameraError(t("camErrGeneral"));
+      else setCameraError(t("camErrGeneral"));
     }
   };
-  const openCamera   = () => { setCapturedPhoto(null); setPhotoFile(null); setShowCamera(true); setTimeout(() => startCamera(cameraMode), 150); };
-  const closeCamera  = () => { stopStream(); setShowCamera(false); setCameraReady(false); setCameraError(""); };
-  const flipCamera   = () => { const next = cameraMode === "environment" ? "user" : "environment"; setCameraMode(next); startCamera(next); };
+  const openCamera = () => { setCapturedPhoto(null); setPhotoFile(null); setShowCamera(true); setTimeout(() => startCamera(cameraMode), 150); };
+  const closeCamera = () => { stopStream(); setShowCamera(false); setCameraReady(false); setCameraError(""); };
+  const flipCamera = () => { const next = cameraMode === "environment" ? "user" : "environment"; setCameraMode(next); startCamera(next); };
   const capturePhoto = () => {
     if (!videoRef.current || !canvasRef.current) return;
     const v = videoRef.current, c = canvasRef.current;
@@ -1406,7 +1474,7 @@ const { t }              = useLang();
     if (cameraMode === "user") { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
     ctx.drawImage(v, 0, 0);
     const dataUrl = c.toDataURL("image/jpeg", 0.85);
-    const file    = dataURLtoFile(dataUrl, "camera-photo.jpg");
+    const file = dataURLtoFile(dataUrl, "camera-photo.jpg");
     setPhotoFile(file);
     setCapturedPhoto(URL.createObjectURL(file));
     stopStream(); setShowCamera(false); setCameraReady(false);
@@ -1416,8 +1484,8 @@ const { t }              = useLang();
   const handleFileUpload = (e) => {
     const sel = e.target.files?.[0];
     if (!sel) return;
-    if (!sel.type.startsWith("image/"))  { setErrorMsg(t("compErrInvalidImage")); return; }
-    if (sel.size > 5 * 1024 * 1024)      { setErrorMsg(t("compErrImageSize"));    return; }
+    if (!sel.type.startsWith("image/")) { setErrorMsg(t("compErrInvalidImage")); return; }
+    if (sel.size > 2 * 1024 * 1024) { setErrorMsg(t("compErrImageSize", "Image must be under 2 MB.")); return; }
     setPhotoFile(sel);
     setCapturedPhoto(URL.createObjectURL(sel));
     e.target.value = "";
@@ -1502,10 +1570,10 @@ const { t }              = useLang();
 
   const hasDateFilter = dateFrom || dateTo;
   const filterTabs = [
-    { key: "ALL",         label: t("compTabAll"),         count: counts.ALL         },
-    { key: "PENDING",     label: t("compStatusPending"),  count: counts.PENDING     },
-    { key: "IN_PROGRESS", label: t("compTabInProgress"),  count: counts.IN_PROGRESS },
-    { key: "RESOLVED",    label: t("compStatusResolved"), count: counts.RESOLVED    },
+    { key: "ALL", label: t("compTabAll"), count: counts.ALL },
+    { key: "PENDING", label: t("compStatusPending"), count: counts.PENDING },
+    { key: "IN_PROGRESS", label: t("compTabInProgress"), count: counts.IN_PROGRESS },
+    { key: "RESOLVED", label: t("compStatusResolved"), count: counts.RESOLVED },
   ];
   const pillVariant = {
     ALL: "complaint-filter-pill--all", PENDING: "complaint-filter-pill--pending",
@@ -1516,8 +1584,8 @@ const { t }              = useLang();
     gallery: t("camGallery"), cancel: t("cancel"), errorGallery: t("camErrorGallery"),
   };
 
-  const isEmpty    = !initialLoad && counts.ALL === 0;
-  const noMatch    = !initialLoad && counts.ALL > 0 && complaints.length === 0 && !fetching;
+  const isEmpty = !initialLoad && counts.ALL === 0;
+  const noMatch = !initialLoad && counts.ALL > 0 && complaints.length === 0 && !fetching;
   const hasResults = !initialLoad && complaints.length > 0;
 
   // ─── Helper: get floor number from flat item (handles nested structures) ────
@@ -1525,9 +1593,9 @@ const { t }              = useLang();
     const flatObj = item.Flat || item;
     // Check all possible locations the floor_number could live
     return (
-      flatObj.floor_number          ??
-      flatObj.Floor?.floor_number   ??
-      item.floor_number             ??
+      flatObj.floor_number ??
+      flatObj.Floor?.floor_number ??
+      item.floor_number ??
       null
     );
   };
@@ -1623,33 +1691,43 @@ const { t }              = useLang();
         </div>
 
         {successMsg && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+          <div style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between",
             background: "var(--stat-green-bg)", border: "1px solid var(--stat-green-border)",
-            borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "var(--stat-green-color)" }}
+            borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "var(--stat-green-color)"
+          }}
             className="animate-fadeIn">
             <span>{successMsg}</span>
-            <button onClick={() => setSuccessMsg("")} style={{ marginLeft: 12, opacity: 0.6,
-              background: "none", border: "none", cursor: "pointer", color: "inherit", display: "flex", alignItems: "center" }}>
+            <button onClick={() => setSuccessMsg("")} style={{
+              marginLeft: 12, opacity: 0.6,
+              background: "none", border: "none", cursor: "pointer", color: "inherit", display: "flex", alignItems: "center"
+            }}>
               <MdClose size={16} />
             </button>
           </div>
         )}
         {errorMsg && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+          <div style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between",
             background: "var(--stat-red-bg)", border: "1px solid var(--stat-red-border)",
-            borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "var(--stat-red-color)" }}
+            borderRadius: 12, padding: "12px 16px", fontSize: 13, color: "var(--stat-red-color)"
+          }}
             className="animate-fadeIn">
             <span>{errorMsg}</span>
-            <button onClick={() => setErrorMsg("")} style={{ marginLeft: 12, opacity: 0.6,
-              background: "none", border: "none", cursor: "pointer", color: "inherit", display: "flex", alignItems: "center" }}>
+            <button onClick={() => setErrorMsg("")} style={{
+              marginLeft: 12, opacity: 0.6,
+              background: "none", border: "none", cursor: "pointer", color: "inherit", display: "flex", alignItems: "center"
+            }}>
               <MdClose size={16} />
             </button>
           </div>
         )}
 
         {!checkingFlat && !hasEligibleFlat && (
-          <div style={{ background: "var(--stat-amber-bg)", border: "1px solid var(--stat-amber-border)",
-            borderRadius: 12, padding: "14px 16px", fontSize: 13, color: "var(--stat-amber-color)" }}>
+          <div style={{
+            background: "var(--stat-amber-bg)", border: "1px solid var(--stat-amber-border)",
+            borderRadius: 12, padding: "14px 16px", fontSize: 13, color: "var(--stat-amber-color)"
+          }}>
             ⚠️ {isOwner && myFlats.length > 0 ? "You cannot raise complaints for rented units." : t("compNoFlat")}
           </div>
         )}
@@ -1758,9 +1836,9 @@ const { t }              = useLang();
                       <option value="" disabled>-- Choose the affected unit --</option>
                       {myFlats.map((item, index) => {
                         const flatObj = item.Flat || item;
-                        const fId     = item.flat_id || flatObj.id || `fallback-${index}`;
-                        const bName   = flatObj.Block?.name || item.block_name || flatObj.block_name || "";
-                        const fNum    = flatObj.flat_number || item.flat_number || "";
+                        const fId = item.flat_id || flatObj.id || `fallback-${index}`;
+                        const bName = flatObj.Block?.name || item.block_name || flatObj.block_name || "";
+                        const fNum = flatObj.flat_number || item.flat_number || "";
                         const floorNum = getFloorNumber(item);
                         const typeLabel = floorNum !== null && floorNum !== undefined
                           ? `(Floor ${floorNum})`
@@ -1768,8 +1846,8 @@ const { t }              = useLang();
                         const isRented = isFlatRented(item);
 
                         return (
-                          <option 
-                            key={fId} 
+                          <option
+                            key={fId}
                             value={fId}
                             disabled={isRented}
                             style={isRented ? { opacity: 0.5, color: '#888', backgroundColor: 'var(--bg-card, #f8f9fa)' } : {}}
@@ -1835,22 +1913,28 @@ const { t }              = useLang();
 
                 {/* Photo */}
                 <div>
-                  <p style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8,
-                    display: "flex", alignItems: "center", gap: 6 }}>
+                  <p style={{
+                    fontSize: 12, color: "var(--text-secondary)", marginBottom: 8,
+                    display: "flex", alignItems: "center", gap: 6
+                  }}>
                     <MdCameraAlt size={14} /> {t("compPhotoLabel")} <span style={{ opacity: 0.5 }}>({t("compPhotoOptional")})</span>
                   </p>
                   {!capturedPhoto && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       <button type="button" onClick={openCamera}
-                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 14px", borderRadius: 12,
+                        style={{
+                          display: "flex", alignItems: "center", gap: 7, padding: "8px 14px", borderRadius: 12,
                           background: "var(--card-inner-bg)", border: "1px solid var(--glass-border)",
-                          color: "var(--text-secondary)", fontSize: 13, cursor: "pointer" }}>
+                          color: "var(--text-secondary)", fontSize: 13, cursor: "pointer"
+                        }}>
                         <MdCameraAlt size={17} /> {t("compTakePhoto")}
                       </button>
                       <button type="button" onClick={() => fileInputRef.current?.click()}
-                        style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 14px", borderRadius: 12,
+                        style={{
+                          display: "flex", alignItems: "center", gap: 7, padding: "8px 14px", borderRadius: 12,
                           background: "var(--card-inner-bg)", border: "1px solid var(--glass-border)",
-                          color: "var(--text-secondary)", fontSize: 13, cursor: "pointer" }}>
+                          color: "var(--text-secondary)", fontSize: 13, cursor: "pointer"
+                        }}>
                         <MdPhotoLibrary size={17} /> {t("compUploadGallery")}
                       </button>
                       <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileUpload} />
@@ -1859,19 +1943,25 @@ const { t }              = useLang();
                   {capturedPhoto && (
                     <div style={{ position: "relative", width: "100%", maxWidth: "100%" }} className="animate-fadeIn">
                       <img src={capturedPhoto} alt="Complaint photo"
-                        style={{ borderRadius: 12, border: "1.5px solid var(--glass-border)",
-                          objectFit: "cover", maxHeight: 220, width: "100%", display: "block" }} />
+                        style={{
+                          borderRadius: 12, border: "1.5px solid var(--glass-border)",
+                          objectFit: "cover", maxHeight: 220, width: "100%", display: "block"
+                        }} />
                       <div style={{ position: "absolute", top: 8, right: 8, display: "flex", gap: 6 }}>
                         <button type="button" onClick={() => { clearPhoto(); openCamera(); }}
-                          style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(0,0,0,0.6)",
+                          style={{
+                            width: 30, height: 30, borderRadius: "50%", background: "rgba(0,0,0,0.6)",
                             border: "none", display: "flex", alignItems: "center", justifyContent: "center",
-                            color: "#fff", cursor: "pointer" }}>
+                            color: "#fff", cursor: "pointer"
+                          }}>
                           <MdFlipCameraAndroid size={15} />
                         </button>
                         <button type="button" onClick={clearPhoto}
-                          style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(220,38,38,0.75)",
+                          style={{
+                            width: 30, height: 30, borderRadius: "50%", background: "rgba(220,38,38,0.75)",
                             border: "none", display: "flex", alignItems: "center", justifyContent: "center",
-                            color: "#fff", cursor: "pointer" }}>
+                            color: "#fff", cursor: "pointer"
+                          }}>
                           <MdDelete size={15} />
                         </button>
                       </div>
@@ -1890,8 +1980,10 @@ const { t }              = useLang();
                       : t("compSubmitBtn")}
                   </button>
                   <button type="button" onClick={requestCloseFormWithCamera}
-                    style={{ height: 42, padding: "0 16px", borderRadius: 999, background: "var(--card-inner-bg)",
-                      border: "1px solid var(--glass-border)", color: "var(--text-secondary)", fontSize: 13, cursor: "pointer" }}>
+                    style={{
+                      height: 42, padding: "0 16px", borderRadius: 999, background: "var(--card-inner-bg)",
+                      border: "1px solid var(--glass-border)", color: "var(--text-secondary)", fontSize: 13, cursor: "pointer"
+                    }}>
                     {t("cancel")}
                   </button>
                 </div>
@@ -1919,10 +2011,10 @@ const { t }              = useLang();
           : counts.ALL > 0 && (
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: isMobile ? 10 : 12 }}>
               {[
-                { label: t("compStatTotal"),      count: counts.ALL,         tone: "brand"   },
-                { label: t("compStatusPending"),  count: counts.PENDING,     tone: "info"    },
-                { label: t("compTabInProgress"),  count: counts.IN_PROGRESS, tone: "warning" },
-                { label: t("compStatusResolved"), count: counts.RESOLVED,    tone: "success" },
+                { label: t("compStatTotal"), count: counts.ALL, tone: "brand" },
+                { label: t("compStatusPending"), count: counts.PENDING, tone: "info" },
+                { label: t("compTabInProgress"), count: counts.IN_PROGRESS, tone: "warning" },
+                { label: t("compStatusResolved"), count: counts.RESOLVED, tone: "success" },
               ].map((s) => (
                 <StatCard
                   key={s.label}
@@ -2067,8 +2159,10 @@ const { t }              = useLang();
           <div style={{ width: "100%", maxWidth: 680 }} onClick={e => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 12 }}>
               <button onClick={() => setLightboxUrl(null)}
-                style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
-                  border: "none", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                style={{
+                  width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
+                  border: "none", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center"
+                }}>
                 <MdClose size={17} />
               </button>
             </div>

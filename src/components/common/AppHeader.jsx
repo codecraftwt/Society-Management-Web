@@ -9,6 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import "./AppHeader.css";
 import { DASHBOARD_ROUTES } from "../../constants/app";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
 export default function AppHeader({
   title,
@@ -83,13 +84,14 @@ export default function AppHeader({
     availableSocieties?.find((s) => Number(s.id) === Number(user?.society_id))?.name ||
     null;
 
-  const currentSocietyLogo =
+  const rawSocietyLogo =
     societyTheme?.logo_url ||
     user?.society_logo ||
     user?.society_logo_url ||
     user?.society?.logo_url ||
     availableSocieties?.find((s) => Number(s.id) === Number(user?.society_id))?.logo_url ||
     null;
+  const currentSocietyLogo = resolveMediaUrl(rawSocietyLogo) || null;
 
   let sidebarCtx = null;
   try {

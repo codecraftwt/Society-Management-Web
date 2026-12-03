@@ -17,7 +17,12 @@ import {
   MdWeb,
   MdOutlineDescription,
 } from "react-icons/md";
-import { API_BASE } from "../../config/apiConfig";
+import { API_BASE, isPrivateMediaUrl, resolveMediaUrl } from "../../config/apiConfig";
+import {
+  downloadAuthorizedMedia,
+  openAuthorizedMedia,
+  useAuthorizedMediaUrl,
+} from "./AuthMedia";
 
 // Set worker to CDN with valid JavaScript MIME type to avoid host .mjs octet-stream MIME errors
 if (typeof window !== "undefined" && pdfjs) {
@@ -113,7 +118,7 @@ export default function PdfViewer({
   onClose,
   embedded = false,
 }) {
-  const rawUrl = url || fileUrl || "";
+  const rawUrl = resolveMediaUrl(url || fileUrl || "");
   const docTitle = name || fileName || "Document";
 
   const isImage = Boolean(
@@ -122,15 +127,20 @@ export default function PdfViewer({
 
   // Derive API Proxy URL (solves cross-origin CORS on raw files)
   const apiBase = (API_BASE || import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
-  const isDirectApiUrl = rawUrl.includes("/document") || rawUrl.includes("/download");
+  const isPrivate = isPrivateMediaUrl(rawUrl);
+  const isDirectApiUrl = rawUrl.includes("/document") || rawUrl.includes("/download") || isPrivate;
   const proxyUrl = isDirectApiUrl
     ? rawUrl
     : rawUrl
     ? `${apiBase}/download?url=${encodeURIComponent(rawUrl)}&name=${encodeURIComponent(docTitle || "document.pdf")}&mode=inline`
     : "";
-  const googleDocsUrl = rawUrl
+  const googleDocsUrl = !isPrivate && rawUrl
     ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(rawUrl)}`
     : "";
+
+  const authResolvedUrl = useAuthorizedMediaUrl(isPrivate ? rawUrl : "");
+  const effectiveDisplayUrl = isPrivate ? authResolvedUrl : (proxyUrl || rawUrl);
+  const effectiveImageUrl = isPrivate ? authResolvedUrl : rawUrl;
 
   // View mode: 'native' (iframe browser PDF viewer), 'canvas' (react-pdf), 'gdocs' (Google Docs viewer)
   const [viewMode, setViewMode] = useState("native");
@@ -146,7 +156,7 @@ export default function PdfViewer({
   const canvasRef = useRef(null);
 
   // Effective PDF source to load in canvas and iframe
-  const effectivePdfUrl = proxyUrl || rawUrl;
+  const effectivePdfUrl = effectiveDisplayUrl || proxyUrl || rawUrl;
 
   // Escape key listener & Body scroll lock
   useEffect(() => {
@@ -436,31 +446,60 @@ export default function PdfViewer({
 
         {/* Right: Actions */}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <a
-            href={proxyUrl || rawUrl}
-            download={docTitle}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              padding: "6px 14px",
-              borderRadius: 999,
-              fontSize: 12,
-              fontWeight: 650,
-              color: "var(--text-primary, #ffffff)",
-              background: "var(--card-bg, rgba(255, 255, 255, 0.08))",
-              border: "1px solid var(--glass-border, rgba(255, 255, 255, 0.12))",
-              textDecoration: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              transition: "all 0.15s ease",
-            }}
-          >
-            <MdFileDownload size={15} /> Download
-          </a>
-          <TBtn label="Open in new tab" title="Open in new tab" href={rawUrl || proxyUrl}>
-            <MdOpenInNew size={15} />
-          </TBtn>
+          {isPrivate ? (
+            <button
+              type="button"
+              onClick={() => downloadAuthorizedMedia(rawUrl, docTitle)}
+              style={{
+                padding: "6px 14px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 650,
+                color: "var(--text-primary, #ffffff)",
+                background: "var(--card-bg, rgba(255, 255, 255, 0.08))",
+                border: "1px solid var(--glass-border, rgba(255, 255, 255, 0.12))",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                transition: "all 0.15s ease",
+              }}
+            >
+              <MdFileDownload size={15} /> Download
+            </button>
+          ) : (
+            <a
+              href={proxyUrl || rawUrl}
+              download={docTitle}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: "6px 14px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 650,
+                color: "var(--text-primary, #ffffff)",
+                background: "var(--card-bg, rgba(255, 255, 255, 0.08))",
+                border: "1px solid var(--glass-border, rgba(255, 255, 255, 0.12))",
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                transition: "all 0.15s ease",
+              }}
+            >
+              <MdFileDownload size={15} /> Download
+            </a>
+          )}
+          {isPrivate ? (
+            <TBtn label="Open in new tab" title="Open in new tab" onClick={() => openAuthorizedMedia(rawUrl)}>
+              <MdOpenInNew size={15} />
+            </TBtn>
+          ) : (
+            <TBtn label="Open in new tab" title="Open in new tab" href={rawUrl || proxyUrl}>
+              <MdOpenInNew size={15} />
+            </TBtn>
+          )}
           {onClose && (
             <button
               type="button"
@@ -520,28 +559,30 @@ export default function PdfViewer({
               padding: 20,
             }}
           >
-            <img
-              src={rawUrl}
-              alt={docTitle}
-              style={{
-                maxWidth: "100%",
-                maxHeight: "100%",
-                transform: `scale(${zoom})`,
-                transformOrigin: "center center",
-                transition: "transform 0.15s ease",
-                borderRadius: 8,
-                boxShadow: "0 16px 40px rgba(0, 0, 0, 0.5)",
-                objectFit: "contain",
-              }}
-            />
+            {effectiveImageUrl && (
+              <img
+                src={effectiveImageUrl}
+                alt={docTitle}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "100%",
+                  transform: `scale(${zoom})`,
+                  transformOrigin: "center center",
+                  transition: "transform 0.15s ease",
+                  borderRadius: 8,
+                  boxShadow: "0 16px 40px rgba(0, 0, 0, 0.5)",
+                  objectFit: "contain",
+                }}
+              />
+            )}
           </div>
         )}
 
         {/* 2. NATIVE BROWSER IFRAME MODE (Instant, no CORS blockage) */}
-        {!isImage && viewMode === "native" && (
+        {!isImage && viewMode === "native" && effectiveDisplayUrl && (
           <div style={{ flex: 1, width: "100%", height: "100%", position: "relative" }}>
             <iframe
-              src={proxyUrl || rawUrl}
+              src={effectiveDisplayUrl}
               title={docTitle}
               style={{
                 width: "100%",

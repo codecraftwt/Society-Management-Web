@@ -187,7 +187,7 @@ export default function ResidentOverview() {
         <StatCard
           layout="inline"
           icon={<MdFamilyRestroom />}
-          value={stats.members}
+          value={Math.max(stats.members, Number(profile?.occupant_count || 0))}
           label={t("rdStatHousehold")}
           tone="info"
         />

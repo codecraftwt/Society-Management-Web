@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { FaTimes, FaChevronLeft, FaChevronRight, FaPlay, FaDownload, FaFileArchive } from "react-icons/fa";
 import { downloadMediaFile, downloadMediaZip } from "../../utils/downloadMedia";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
 const circleBtn = {
   background: "rgba(255, 255, 255, 0.15)",
@@ -288,7 +289,7 @@ export default function MediaLightbox({ isOpen, mediaList = [], initialIndex = 0
       >
         {currentItem.media_type === "VIDEO" ? (
           <video
-            src={currentItem.url}
+            src={resolveMediaUrl(currentItem.url)}
             controls
             autoPlay
             key={currentItem.id || currentItem.url}
@@ -296,7 +297,7 @@ export default function MediaLightbox({ isOpen, mediaList = [], initialIndex = 0
           />
         ) : (
           <img
-            src={currentItem.url}
+            src={resolveMediaUrl(currentItem.url)}
             alt="Event Detail"
             style={{
               maxWidth: "100%",

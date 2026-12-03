@@ -18,6 +18,7 @@ import Pagination from "../../components/common/Pagination";
 import MediaLightbox from "../../components/common/MediaLightbox";
 import RecordCard from "../../components/common/RecordCard";
 import { AuthContext } from "../../context/AuthContext";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
 export default function ResidentEvents() {
   const { user } = useContext(AuthContext);
@@ -287,7 +288,7 @@ export default function ResidentEvents() {
                         onClick={() => handleOpenLightbox(selectedEvent.media, selectedEvent.media.indexOf(item))}
                         style={{ height: 90, borderRadius: 8, overflow: "hidden", cursor: "pointer", border: "1px solid var(--glass-border)" }}
                       >
-                        <img src={item.url} alt="Photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img src={resolveMediaUrl(item.url)} alt="Photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                     ))}
                 </div>
@@ -305,7 +306,7 @@ export default function ResidentEvents() {
                     .filter((m) => m.media_type === "VIDEO")
                     .map((item) => (
                       <div key={item.id} style={{ borderRadius: 8, overflow: "hidden", background: "#000" }}>
-                        <video src={item.url} controls style={{ width: "100%", maxHeight: 160 }} />
+                        <video src={resolveMediaUrl(item.url)} controls style={{ width: "100%", maxHeight: 160 }} />
                       </div>
                     ))}
                 </div>

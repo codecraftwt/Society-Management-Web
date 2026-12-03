@@ -14,6 +14,7 @@ const haversineMeters = (lat1, lon1, lat2, lon2) => {
   return Math.round(R * c);
 };
 import { toast } from "react-toastify";
+import { validateUploadFile } from "../../utils/validators";
 import {
   MdClose,
   MdCameraAlt,
@@ -193,7 +194,13 @@ export default function GuardPunchModal({
   /* ── Fallback File Upload ── */
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    const err = validateUploadFile(file, { kind: "image", label: "Selfie photo" });
+    if (err) {
+      toast.error(err);
+      return;
+    }
     setCapturedBlob(file);
     const url = URL.createObjectURL(file);
     setCapturedPreview(url);

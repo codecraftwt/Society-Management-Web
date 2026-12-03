@@ -5,11 +5,13 @@ import { useLang } from "../../../context/LanguageContext";
 import { getSocket } from "../../../services/socket";
 import { isCommitteeMember } from "../../../utils/permissions";
 import { toast } from "react-toastify";
+import { validateUploadFile } from "../../../utils/validators";
 import {
   MdAttachFile, MdChat, MdClose, MdDelete, MdDownload, MdFilePresent, MdSend, MdVisibility,
 } from "react-icons/md";
 import { formatTime } from "../complaintHelpers.js";
 import { Spinner } from "../complaintPieces.jsx";
+import { AuthImage, downloadAuthorizedMedia } from "../../../components/common/AuthMedia";
 
 /* ── ChatPanel ─────────────────────────────────────────────────────────────────
    Kept exactly as-is — all comment logic / socket events are unchanged. */
@@ -81,7 +83,8 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
   const pickFile = (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) { toast.warning("Max file size is 10 MB"); return; }
+    const err = validateUploadFile(f, { kind: "auto", label: "Attachment" });
+    if (err) { toast.warning(err); e.target.value = ""; return; }
     setAttachment(f);
     setAttachPrev(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
     e.target.value = "";
@@ -190,7 +193,7 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
         <div style={{ marginTop: 6, borderRadius: 10, overflow: "hidden", cursor: "pointer",
           border: "1.5px solid var(--glass-border)", maxWidth: 220 }}
           onClick={() => setLightbox(attachment_url)}>
-          <img src={attachment_url} alt="attachment"
+          <AuthImage src={attachment_url} alt="attachment"
             style={{ width: "100%", display: "block", objectFit: "cover", maxHeight: 160 }} />
         </div>
       );
@@ -215,11 +218,13 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
             display: "flex", alignItems: "center", flexShrink: 0, padding: 0, opacity: 0.9 }}>
           <MdVisibility size={14} />
         </button>
-        <a href={attachment_url} download={attachment_name || "attachment"} title={t("docDownload")}
-          style={{ color: "inherit", opacity: 0.85, display: "flex",
-            alignItems: "center", flexShrink: 0, textDecoration: "none" }}>
+        <button
+          type="button"
+          onClick={() => downloadAuthorizedMedia(attachment_url, attachment_name || "attachment")}
+          title={t("docDownload")}
+          style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", opacity: 0.85, display: "flex", alignItems: "center", flexShrink: 0, padding: 0 }}>
           <MdDownload size={14} />
-        </a>
+        </button>
       </div>
     );
   };

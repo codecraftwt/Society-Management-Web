@@ -13,6 +13,7 @@ import {
 } from "react-icons/md";
 import Select from "../../components/common/Select";
 import ExpandableSearch from "../../components/common/ExpandableSearch";
+import { AuthIframe, AuthImage, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
 import StatCard from "../../components/common/StatCard";
 
 import Pagination from "../../components/common/Pagination";
@@ -508,17 +509,15 @@ function DetailModal({ tenant, onClose, onApprove, onReject, isPending }) {
                     <MdRotateRight size={17} />
                   </button>
                   <div style={{ width: 1, height: 16, background: "var(--divider)", margin: "0 2px" }} />
-                  <a
-                    href={activeDoc.url}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => downloadAuthorizedMedia(activeDoc.url, activeDoc.label || "document")}
                     title="Download Document"
                     className="p-1.5 rounded-lg hover:bg-white/10 transition flex items-center"
-                    style={{ color: "var(--text-primary)", textDecoration: "none" }}
+                    style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer" }}
                   >
                     <MdFileDownload size={17} />
-                  </a>
+                  </button>
                 </div>
               </div>
             )}
@@ -535,7 +534,7 @@ function DetailModal({ tenant, onClose, onApprove, onReject, isPending }) {
               }}
             >
               {isPdf ? (
-                <iframe
+                <AuthIframe
                   src={activeDoc.url}
                   title={activeDoc.label}
                   className="w-full h-full rounded-2xl border-0"
@@ -549,7 +548,7 @@ function DetailModal({ tenant, onClose, onApprove, onReject, isPending }) {
                       <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>Loading document...</span>
                     </div>
                   )}
-                  <img
+                  <AuthImage
                     src={activeDoc.url}
                     alt={activeDoc.label}
                     onLoad={() => setDocLoading(false)}

@@ -11,7 +11,7 @@ import { AuthContext } from "../../context/AuthContext";
 import GlobalButton from "../../components/common/GlobalButton";
 import useUnsavedDirty from "../../hooks/useUnsavedDirty";
 import ConfirmDiscard from "../../components/common/ConfirmDiscard";
-import { getNameError, getEmailError, getMobileError, getRequiredDateError, getDateRangeError, getPasswordError } from "../../utils/validators";
+import { getNameError, getEmailError, getMobileError, getRequiredDateError, getDateRangeError, getPasswordError, validateUploadFile } from "../../utils/validators";
 import { useLang } from "../../context/LanguageContext";
 import { formatFullFlatLabel } from "../../utils/flatFormatter";
 
@@ -46,8 +46,14 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange }) {
 
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0] || null;
+    e.target.value = "";
     if (!selected) {
       onChange(null);
+      return;
+    }
+    const err = validateUploadFile(selected, { kind: "auto", label: label || "Document" });
+    if (err) {
+      toast.error(err);
       return;
     }
     // Show upload/reading loader on file selection as requested
@@ -137,7 +143,7 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange }) {
                 ✓ Ready ({formatFileSize(file.size)})
               </span>
             ) : (
-              "PDF, JPG, PNG (Max 5MB)"
+              "PDF, JPG, PNG (Max 10MB for documents, 2MB for images)"
             )}
           </p>
         </div>

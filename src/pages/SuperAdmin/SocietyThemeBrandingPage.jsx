@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { useLang } from "../../context/LanguageContext";
 import { toast } from "react-toastify";
 import API from "../../services/api";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import {
   MdPalette,
   MdArrowBack,
@@ -292,9 +293,14 @@ export default function SocietyThemeBrandingPage() {
                 >
                   {logoUrl ? (
                     <img
-                      src={logoUrl}
+                      key={logoUrl}
+                      src={resolveMediaUrl(logoUrl)}
                       alt={selectedSocietyName || "Society Logo"}
                       className="w-full h-full object-contain"
+                      onLoad={(e) => {
+                        e.currentTarget.style.display = "";
+                        if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "none";
+                      }}
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
                         if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "flex";

@@ -21,7 +21,7 @@ const ACCEPTED_MIME = [
   "image/heic",
   "image/heif",
 ];
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 
 /* ──────────────────────────────────────────────────────────────────────────
  * CleaningStaffForm
@@ -67,7 +67,7 @@ export default function CleaningStaffForm({
       return;
     }
     if (file.size > MAX_BYTES) {
-      toast.error(t("csPhotoErrSize", "Image is too large. Maximum size is 5MB."));
+      toast.error(t("csPhotoErrSize", "Image is too large. Maximum size is 2MB."));
       return;
     }
 

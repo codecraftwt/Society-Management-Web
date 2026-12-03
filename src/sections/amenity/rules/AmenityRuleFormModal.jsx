@@ -14,6 +14,7 @@ import GlobalModal from "../../../components/common/GlobalModal";
 import { Spinner } from "../amenityHelpers.jsx";
 import { createAmenityRule, updateAmenityRule } from "../../../services/amenityService";
 import { useCustomAlert } from "../../../context/CustomAlertContext";
+import { validateUploadFile } from "../../../utils/validators";
 
 const UPLOAD_TYPES = [
   {
@@ -91,16 +92,27 @@ export default function AmenityRuleFormModal({
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
-    // Filter by selected rule_type
+    // Filter by selected rule_type and standardized upload limits (2MB image, 10MB PDF)
+    const sizeErrors = [];
     const filtered = files.filter((f) => {
       const isPdf = f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
       const isImg = f.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(f.name);
-      if (form.rule_type === "IMAGE") return isImg;
-      if (form.rule_type === "PDF") return isPdf;
+      if (form.rule_type === "IMAGE" && !isImg) return false;
+      if (form.rule_type === "PDF" && !isPdf) return false;
+      const err = validateUploadFile(f, {
+        kind: form.rule_type === "IMAGE" ? "image" : form.rule_type === "PDF" ? "document" : "auto",
+        label: f.name || "Attachment",
+      });
+      if (err) {
+        sizeErrors.push(err);
+        return false;
+      }
       return true;
     });
 
-    if (filtered.length < files.length) {
+    if (sizeErrors.length > 0) {
+      showWarning(sizeErrors[0]);
+    } else if (filtered.length < files.length) {
       showWarning(
         form.rule_type === "IMAGE"
           ? "Only image files (JPG, PNG, WEBP) are allowed for Image rules."

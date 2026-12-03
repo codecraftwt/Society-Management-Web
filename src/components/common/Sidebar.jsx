@@ -12,6 +12,7 @@ import {
 } from "react-icons/tb";
 import { useSidebar } from "../../context/SidebarContext";
 import UserAvatar from "./UserAvatar";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import { AuthContext } from "../../context/AuthContext";
 import { useLang } from "../../context/LanguageContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -165,7 +166,9 @@ export default function Sidebar({
   };
 
   const { societyTheme } = useTheme();
-  const currentLogo = societyTheme?.logo_url || user?.society_logo || user?.society_logo_url || user?.society?.logo_url || null;
+  const currentLogo = resolveMediaUrl(
+    societyTheme?.logo_url || user?.society_logo || user?.society_logo_url || user?.society?.logo_url || null
+  ) || null;
 
   /* ── Render Brand Header ── */
   const renderBrand = (isMobileDrawer = false) => {

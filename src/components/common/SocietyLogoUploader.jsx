@@ -12,8 +12,9 @@ import {
   MdCameraAlt,
 } from "react-icons/md";
 import GlobalButton from "./GlobalButton";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /**
@@ -70,7 +71,7 @@ export default function SocietyLogoUploader({
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
       toast.error(
-        t("saLogoTooLarge", "File is too large. Society logo must not exceed 5MB.")
+        t("saLogoTooLarge", "File is too large. Society logo must not exceed 2MB.")
       );
       return null;
     }
@@ -248,7 +249,7 @@ export default function SocietyLogoUploader({
         >
           {activeDisplayLogo && !imageError ? (
             <img
-              src={activeDisplayLogo}
+              src={resolveMediaUrl(activeDisplayLogo)}
               alt={`${societyName} logo`}
               className="w-full h-full object-contain filter drop-shadow-sm transition-transform duration-200 group-hover:scale-105"
               onError={() => setImageError(true)}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useContext, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
+import { openAuthorizedMedia } from "../../components/common/AuthMedia";
 import {
   BarChart,
   Bar,
@@ -58,7 +59,7 @@ import Pagination from "../../components/common/Pagination";
 import { exportToPDF } from "../../utils/exportPDF";
 import { exportToExcel } from "../../utils/exportExcel";
 import { jsPDF } from "jspdf";
-import { getTitleError, getPositiveAmountError, getDescriptionError, getRequiredDateError } from "../../utils/validators";
+import { getTitleError, getPositiveAmountError, getDescriptionError, getRequiredDateError, validateUploadFile } from "../../utils/validators";
 import {
   getBalance,
   getLedger,
@@ -1843,8 +1844,9 @@ function ExpenseForm({ expense, accounts = [], categories = [], saving, onClose,
       toast.error("Receipt must be JPG, JPEG, PNG, WEBP, or PDF.");
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("Receipt must be 10MB or smaller.");
+    const err = validateUploadFile(file, { kind: "auto", label: "Receipt" });
+    if (err) {
+      toast.error(err);
       return;
     }
     setForm(prev => ({ ...prev, receipt: file, remove_receipt: false }));
@@ -2733,7 +2735,7 @@ function AuditDetailsModal({ row, societyName, onClose }) {
           {receiptUrl && (
             <button
               type="button"
-              onClick={() => window.location.assign(receiptUrl)}
+              onClick={() => openAuthorizedMedia(receiptUrl)}
               className="btn-soft flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl cursor-pointer"
             >
               <MdVisibility size={16} /> View Receipt

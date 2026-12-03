@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AuthContext } from "../../context/AuthContext";
 import API from "../../services/api";
 import { toast } from "react-toastify";
+import { openAuthorizedMedia } from "../../components/common/AuthMedia";
 import {
   MdClose,
   MdPerson,
@@ -1172,10 +1173,9 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                 </div>
 
                 {aadharUrl && (
-                  <a
-                    href={aadharUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => openAuthorizedMedia(aadharUrl)}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -1187,13 +1187,13 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                       color: "var(--accent, #a78bfa)",
                       fontSize: 11,
                       fontWeight: 600,
-                      textDecoration: "none",
+                      cursor: "pointer",
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.25)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.15)")}
                   >
                     <MdOpenInNew size={12} /> View ↗
-                  </a>
+                  </button>
                 )}
               </div>
 
@@ -1243,10 +1243,9 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                 </div>
 
                 {panUrl && (
-                  <a
-                    href={panUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => openAuthorizedMedia(panUrl)}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -1258,13 +1257,13 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                       color: "var(--accent, #a78bfa)",
                       fontSize: 11,
                       fontWeight: 600,
-                      textDecoration: "none",
+                      cursor: "pointer",
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.25)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.15)")}
                   >
                     <MdOpenInNew size={12} /> View ↗
-                  </a>
+                  </button>
                 )}
               </div>
             </div>

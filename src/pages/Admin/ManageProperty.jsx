@@ -138,10 +138,6 @@ export default function ManageProperty() {
   ];
 
   const handleOpenCreateBlock = () => {
-    if (isSuperAdmin && !activeSocietyId) {
-      toast.warning(t("mpSelectSocietyFirst") || "Please select a society first to create a block.");
-      return;
-    }
     setShowBlockForm(true);
   };
 
@@ -220,7 +216,7 @@ export default function ManageProperty() {
       </div>
 
       {/* ── Body: Ask to select society if not selected ── */}
-      {isSuperAdmin && !activeSocietyId ? (
+      {isSuperAdmin && !activeSocietyId && (
         <div className="card" style={{ padding: 48, textAlign: "center", borderRadius: 18, border: "1px solid var(--glass-border)", background: "var(--card-bg)" }}>
           <div style={{
             width: 56,
@@ -241,32 +237,34 @@ export default function ManageProperty() {
             Please select a society from the dropdown above in the header to view and configure its blocks, floors, flats, and layouts.
           </p>
         </div>
-      ) : (
-        <>
-          {/* ── Tab panels ── */}
-          {tab === "blocks"  && (
-            <BlocksTab
-              isMobile={isMobile}
-              t={t}
-              canEdit={canEdit}
-              search={search}
-              setSearch={setSearch}
-              showForm={showBlockForm}
-              setShowForm={setShowBlockForm}
-              societyId={activeSocietyId}
-            />
-          )}
-          {tab === "flats"   && (
-            <FlatsTab
-              isMobile={isMobile}
-              t={t}
-              canEdit={canEdit}
-              search={search}
-              setSearch={setSearch}
-              societyId={activeSocietyId}
-            />
-          )}
-        </>
+      )}
+
+      {/* ── Tab panels ── */}
+      {tab === "blocks" && (!isSuperAdmin || activeSocietyId || showBlockForm) && (
+        <BlocksTab
+          isMobile={isMobile}
+          t={t}
+          canEdit={canEdit}
+          search={search}
+          setSearch={setSearch}
+          showForm={showBlockForm}
+          setShowForm={setShowBlockForm}
+          societyId={activeSocietyId}
+          isSuperAdmin={isSuperAdmin}
+          societies={societies}
+          onSocietyChange={handleSocietyChange}
+          hideList={isSuperAdmin && !activeSocietyId}
+        />
+      )}
+      {tab === "flats" && (!isSuperAdmin || activeSocietyId) && (
+        <FlatsTab
+          isMobile={isMobile}
+          t={t}
+          canEdit={canEdit}
+          search={search}
+          setSearch={setSearch}
+          societyId={activeSocietyId}
+        />
       )}
     </div>
   );
@@ -2225,6 +2223,10 @@ function BlocksTab({
   showForm: externalShowForm,
   setShowForm: setExternalShowForm,
   societyId,
+  isSuperAdmin = false,
+  societies = [],
+  onSocietyChange,
+  hideList = false,
 }) {
   const [blocks,        setBlocks]        = useState([]);
   const [loading,       setLoading]       = useState(true);
@@ -2240,6 +2242,13 @@ function BlocksTab({
   const setShowForm = setExternalShowForm !== undefined ? setExternalShowForm : setLocalShowForm;
 
   const activeSocId = societyId || getSocietyId();
+  const [formSocietyId, setFormSocietyId] = useState(activeSocId || "");
+
+  useEffect(() => {
+    if (showForm) {
+      setFormSocietyId(activeSocId || "");
+    }
+  }, [showForm, activeSocId]);
 
   // ── 3-Tier BHK Draft Configuration State ──
   const [blockDefaultBhk, setBlockDefaultBhk] = useState("2BHK");
@@ -2561,10 +2570,11 @@ function BlocksTab({
 
   const handleCreate = async (e) => {
     e?.preventDefault?.();
-    if (!activeSocId) {
+    const targetSocId = isSuperAdmin ? (formSocietyId || activeSocId) : activeSocId;
+    if (!targetSocId) {
       return setError(t("mpSelectSocietyFirst") || "Please select a society first.");
     }
-    let payload = { name, society_id: activeSocId, property_type: propertyType };
+    let payload = { name, society_id: targetSocId, property_type: propertyType };
 
     if (!name || !String(name).trim()) {
       return setError(t("mpPhaseNameRequired", "Phase / Block name is required."));
@@ -2602,7 +2612,9 @@ function BlocksTab({
 
     setSubmitting(true); setError("");
     try {
-      const res = await API.post("/blocks", payload);
+      const res = await API.post("/blocks", payload, {
+        headers: { "x-society-id": targetSocId },
+      });
       const createdBlockName = name;
       setName(""); setFloorCount(""); setFlatsPerFloor(""); setTotalHouses("");
       const initialCommonArea = commonArea;
@@ -2617,7 +2629,9 @@ function BlocksTab({
       if (propertyType === "ROW_HOUSE") {
         const blockId = res.data?.block?.id;
         if (blockId) {
-          const flatsRes = await API.get(`/flats/list?blockId=${blockId}`);
+          const flatsRes = await API.get(`/flats/list?blockId=${blockId}`, {
+            headers: { "x-society-id": targetSocId },
+          });
           const newFlats = flatsRes.data || [];
           setAreaAssignFlats(newFlats);
           setAreaAssignBlockName(createdBlockName);
@@ -2634,7 +2648,11 @@ function BlocksTab({
         }
       }
 
-      loadBlocks();
+      if (isSuperAdmin && String(targetSocId) !== String(activeSocId) && onSocietyChange) {
+        onSocietyChange(String(targetSocId));
+      } else {
+        loadBlocks();
+      }
     } catch (err) { setError(err.response?.data?.message || t("mpFailedCreateBlock")); }
     finally { setSubmitting(false); }
   };
@@ -2693,7 +2711,7 @@ function BlocksTab({
         cancelLabel={t("cancel")}
         onSubmit={handleCreate}
         submitLoading={submitting}
-        submitDisabled={submitting || (propertyType === "APARTMENT" && (!layoutValidation.isValid || floorsLayout.length === 0))}
+        submitDisabled={submitting || (isSuperAdmin && !(formSocietyId || activeSocId)) || (propertyType === "APARTMENT" && (!layoutValidation.isValid || floorsLayout.length === 0))}
         submitIcon={propertyType === "ROW_HOUSE" ? MdArrowForwardIos : MdAdd}
         submitVariant="add"
         submitBorderDraw
@@ -2707,6 +2725,27 @@ function BlocksTab({
         )}
         <form onSubmit={handleCreate} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
+              {isSuperAdmin && (
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>
+                    {t("selectSociety") || "SELECT SOCIETY"} *
+                  </label>
+                  <Select
+                    className="input"
+                    value={formSocietyId}
+                    onChange={(e) => setFormSocietyId(e.target.value)}
+                    rootStyle={{ width: "100%" }}
+                    style={{ height: 42, borderRadius: 10, fontSize: 13, width: "100%" }}
+                    required
+                  >
+                    <option value="">{t("selectSocietyPlaceholder") || "Select Society..."}</option>
+                    {societies.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+
               <div>
                 <label style={{ fontSize: 11, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>
                   {t("mpPhaseName")}
@@ -3466,6 +3505,7 @@ function BlocksTab({
       )}
 
       {/* blocks list */}
+      {!hideList && (
       <div className="data-table-wrap">
         {loading ? (
           <div style={{ display: "flex", justifyContent: "center", padding: "50px 0" }}><Spinner /></div>
@@ -3629,6 +3669,7 @@ function BlocksTab({
           </>
         )}
       </div>
+      )}
 
       {editingBlock && (
         <EditBlockModal

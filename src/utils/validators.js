@@ -278,6 +278,70 @@ export const getSelectError = (value, label = 'Selection') => {
 };
 
 /**
+ * Standardized upload size limits across Web, Mobile, and API.
+ */
+export const UPLOAD_LIMITS = {
+  IMAGE_MB: 2,
+  VIDEO_MB: 30,
+  DOCUMENT_MB: 10,
+  IMAGE_BYTES: 2 * 1024 * 1024,
+  VIDEO_BYTES: 30 * 1024 * 1024,
+  DOCUMENT_BYTES: 10 * 1024 * 1024,
+};
+
+const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif', 'bmp', 'svg']);
+const VIDEO_EXTS = new Set(['mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v', '3gp']);
+
+/**
+ * Validate an uploaded file against standardized limits:
+ * - Photos / Images: 2 MB
+ * - Videos: 30 MB
+ * - PDFs & other documents: 10 MB
+ */
+export const validateUploadFile = (
+  file,
+  { kind = 'auto', label = 'File', allowedExtensions = [] } = {}
+) => {
+  if (!file) return null;
+
+  const ext = file.name && file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+  const mime = (file.type || '').toLowerCase();
+
+  if (allowedExtensions && allowedExtensions.length > 0) {
+    const isAllowed = allowedExtensions.some(
+      (e) => e.toLowerCase().replace('.', '') === ext
+    );
+    if (!isAllowed) {
+      return `${label} type must be one of: ${allowedExtensions.join(', ')}`;
+    }
+  }
+
+  let resolvedKind = kind;
+  if (resolvedKind === 'auto') {
+    if (mime.startsWith('image/') || IMAGE_EXTS.has(ext)) {
+      resolvedKind = 'image';
+    } else if (mime.startsWith('video/') || VIDEO_EXTS.has(ext)) {
+      resolvedKind = 'video';
+    } else {
+      resolvedKind = 'document';
+    }
+  }
+
+  const maxMB =
+    resolvedKind === 'image'
+      ? UPLOAD_LIMITS.IMAGE_MB
+      : resolvedKind === 'video'
+      ? UPLOAD_LIMITS.VIDEO_MB
+      : UPLOAD_LIMITS.DOCUMENT_MB;
+
+  if (typeof file.size === 'number' && file.size > maxMB * 1024 * 1024) {
+    return `${label} size must be ${maxMB} MB or less.`;
+  }
+
+  return null;
+};
+
+/**
  * File upload validation (presence, size limit, mime/extension).
  */
 export const getFileError = (

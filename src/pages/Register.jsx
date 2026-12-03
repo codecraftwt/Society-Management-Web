@@ -19,6 +19,7 @@ import {
   MdGavel,
 } from "react-icons/md";
 import PdfViewer from "../components/common/PdfViewer";
+import { validateUploadFile } from "../utils/validators";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import {
   FiUser,
@@ -541,8 +542,8 @@ function Register() {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
-    if (file.size >= 5 * 1024 * 1024) {
-      toast.error("Profile picture size must be under 5MB");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Profile picture size must not exceed 2MB");
       return;
     }
     if (!file.type.startsWith("image/")) {
@@ -566,9 +567,11 @@ function Register() {
 
   const handleAadharChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error("Aadhaar document size must be under 8MB");
+    const err = validateUploadFile(file, { kind: "auto", label: "Aadhaar document" });
+    if (err) {
+      toast.error(err);
       return;
     }
     try {
@@ -583,9 +586,11 @@ function Register() {
 
   const handlePanChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error("PAN document size must be under 8MB");
+    const err = validateUploadFile(file, { kind: "auto", label: "PAN document" });
+    if (err) {
+      toast.error(err);
       return;
     }
     try {
@@ -1516,7 +1521,7 @@ function Register() {
                   ) : (
                     <div className="reg-doc-empty-content">
                       <HiOutlineDocumentText size={22} className="reg-doc-upload-icon" />
-                      <span>{t("regUploadDoc") || "Upload Aadhaar"} (PDF, JPG, PNG up to 8MB)</span>
+                      <span>{t("regUploadDoc") || "Upload Aadhaar"} (PDF, JPG, PNG up to 10MB)</span>
                     </div>
                   )}
                 </div>
@@ -1573,7 +1578,7 @@ function Register() {
                   ) : (
                     <div className="reg-doc-empty-content">
                       <HiOutlineCreditCard size={22} className="reg-doc-upload-icon" />
-                      <span>{t("regUploadDoc") || "Upload PAN Card"} (PDF, JPG, PNG up to 8MB)</span>
+                      <span>{t("regUploadDoc") || "Upload PAN Card"} (PDF, JPG, PNG up to 10MB)</span>
                     </div>
                   )}
                 </div>
