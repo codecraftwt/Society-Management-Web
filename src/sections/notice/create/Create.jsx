@@ -28,6 +28,7 @@ export default function Create({
     acknowledgement_required: false,
     target_type: "SOCIETY",
     target_flat_id: "",
+    notice_category_id: "",
   }));
 
   const handleSubmit = async (e) => {
@@ -51,6 +52,9 @@ export default function Create({
       formData.append("target_type", form.target_type || "SOCIETY");
       if (form.target_type === "FLAT" && form.target_flat_id) {
         formData.append("target_flat_id", form.target_flat_id);
+      }
+      if (form.notice_category_id) {
+        formData.append("notice_category_id", form.notice_category_id);
       }
 
       const targetSocId = isSuperAdmin ? (form.society_id || defaultSocietyId) : user?.society_id;

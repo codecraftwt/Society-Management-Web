@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback, useContext } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { buildMasterUrl } from "../../utils/masterNavigation";
 import {
   MdEventNote,
   MdAdd,
@@ -28,6 +30,8 @@ import { meetingMinutesService } from "../../services/meetingMinutesService";
 
 export default function MeetingMinutes() {
   const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const location = useLocation();
   const isSuperAdmin =
     String(user?.activeRole || user?.role || "").toUpperCase() === "SUPER_ADMIN";
 
@@ -255,6 +259,14 @@ export default function MeetingMinutes() {
               ))}
             </Select>
           )}
+          <GlobalButton
+            variant="secondary"
+            onClick={() => navigate(buildMasterUrl("meeting-types", location.pathname, societyId))}
+          >
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              {t("masterManageMeetingTypes", "Manage Meeting Types")}
+            </span>
+          </GlobalButton>
           {canCreate && (
             <GlobalButton
               variant="secondary"
@@ -274,6 +286,14 @@ export default function MeetingMinutes() {
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <MdRefresh size={16} />
               Refresh
+            </span>
+          </GlobalButton>
+          <GlobalButton
+            variant="secondary"
+            onClick={() => navigate(buildMasterUrl("meeting-types", location.pathname, societyId))}
+          >
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              {t("masterManageMeetingTypes", "Manage Meeting Types")}
             </span>
           </GlobalButton>
           {canCreate && (

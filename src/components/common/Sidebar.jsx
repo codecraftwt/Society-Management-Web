@@ -39,6 +39,7 @@ const GROUP_I18N = {
   "OPERATIONS & SECURITY": "sbGroupOpsSecurity",
   "FINANCE & ASSETS": "sbGroupFinanceAssets",
   "REPORTS": "sbGroupReports",
+  "MASTER": "sbGroupMaster",
 };
 
 /* ── Group items helper ── */

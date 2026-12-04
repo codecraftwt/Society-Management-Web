@@ -2,6 +2,8 @@
 import { useEffect, useState, useCallback, useMemo, useRef, useContext } from "react";
 import { createPortal } from "react-dom";
 import API from "../../services/api";
+import { listMasterCategories } from "../../services/masterCategoryService";
+import { buildMasterUrl } from "../../utils/masterNavigation";
 import { useLang } from "../../context/LanguageContext";
 import { useAuthContext } from "../../context/AuthContext";
 import { useCustomAlert } from "../../context/CustomAlertContext";
@@ -116,10 +118,10 @@ function ResidentEntryPanel({ slots, onCreated, t }) {
       const list = Array.isArray(res.data)
         ? res.data
         : Array.isArray(res.data?.data)
-        ? res.data.data
-        : Array.isArray(res.data?.vehicles)
-        ? res.data.vehicles
-        : [];
+          ? res.data.data
+          : Array.isArray(res.data?.vehicles)
+            ? res.data.vehicles
+            : [];
       setVehicles(list);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
@@ -610,10 +612,10 @@ function ResidentRequestsPanel({ allSlots, onSlotAssigned }) {
             {filterTab === "PENDING"
               ? t("parkNoPendingRequests")
               : t("parkNoStatusRequests", {
-                  status: filterTab === "ALL"
-                    ? t("parkTabAll")
-                    : t(`parkStatus${filterTab.charAt(0)}${filterTab.slice(1).toLowerCase()}`),
-                })}
+                status: filterTab === "ALL"
+                  ? t("parkTabAll")
+                  : t(`parkStatus${filterTab.charAt(0)}${filterTab.slice(1).toLowerCase()}`),
+              })}
           </p>
           {filterTab === "PENDING" && (
             <p className="text-xs text-secondary text-center" style={{ maxWidth: 300, lineHeight: 1.5 }}>
@@ -991,7 +993,9 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
     count: "",
     vehicle_type: "CAR",
     parking_floor: "P1",
+    parking_category_id: "",
   });
+  const [parkingCategories, setParkingCategories] = useState([]);
 
   /* Edit slot */
   const [editSlot, setEditSlot] = useState(null);
@@ -1000,6 +1004,7 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
     parking_floor: "",
     vehicle_type: "CAR",
     parking_type: "DEFAULT",
+    parking_category_id: "",
     wing: "",
   });
   const [editSubmitting, setEditSubmitting] = useState(false);
@@ -1052,10 +1057,14 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
       count: "",
       vehicle_type: "CAR",
       parking_floor: "P1",
+      parking_category_id: "",
     });
 
     if (initialSocId) {
       loadWingsForSociety(initialSocId);
+      listMasterCategories("parking", { societyId: initialSocId, activeOnly: true })
+        .then((cats) => setParkingCategories(Array.isArray(cats) ? cats : []))
+        .catch(() => setParkingCategories([]));
     } else {
       setCreateWingsList([]);
     }
@@ -1162,8 +1171,21 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
       parking_floor: slot.parking_floor || "",
       vehicle_type: slot.vehicle_type || "CAR",
       parking_type: slot.parking_type || "DEFAULT",
+      parking_category_id: slot.parking_category_id ? String(slot.parking_category_id) : "",
       wing: slot.wing || "",
     });
+    const socForEdit = slot.society_id || (isSuperAdmin ? filterSocietyId : user?.society_id);
+    if (socForEdit) {
+      listMasterCategories("parking", { societyId: socForEdit, activeOnly: true })
+        .then((cats) => {
+          const list = Array.isArray(cats) ? cats : [];
+          if (slot.parkingCategory && !list.some((c) => Number(c.id) === Number(slot.parkingCategory.id))) {
+            list.push(slot.parkingCategory);
+          }
+          setParkingCategories(list);
+        })
+        .catch(() => setParkingCategories([]));
+    }
     setEditError("");
   };
 
@@ -1499,15 +1521,24 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
           )}
 
           {!isCommittee && mainTab === "slots" && (
-            <GlobalButton
-              variant="add"
-              icon={MdAdd}
-              borderDraw
-              className="parking-create-slots-btn justify-center shrink-0 whitespace-nowrap"
-              onClick={handleOpenCreate}
-            >
-              {t("parkCreateBtn") || "Create Slots"}
-            </GlobalButton>
+            <>
+              <GlobalButton
+                variant="secondary"
+                className="shrink-0 whitespace-nowrap"
+                onClick={() => window.location.assign(buildMasterUrl("parking-types", window.location.pathname, isSuperAdmin ? filterSocietyId : ""))}
+              >
+                {t("masterManageParkingTypes", "Manage Parking Types")}
+              </GlobalButton>
+              <GlobalButton
+                variant="add"
+                icon={MdAdd}
+                borderDraw
+                className="parking-create-slots-btn justify-center shrink-0 whitespace-nowrap"
+                onClick={handleOpenCreate}
+              >
+                {t("parkCreateBtn") || "Create Slots"}
+              </GlobalButton>
+            </>
           )}
 
           <SlidingTabs
@@ -2020,11 +2051,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setForm({ ...form, vehicle_type: "CAR" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  form.vehicle_type === "CAR"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${form.vehicle_type === "CAR"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <MdDirectionsCar size={17} />
                 <span>{t("parkCar") || "Car Space"}</span>
@@ -2032,11 +2062,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setForm({ ...form, vehicle_type: "BIKE" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  form.vehicle_type === "BIKE"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${form.vehicle_type === "BIKE"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <MdTwoWheeler size={17} />
                 <span>{t("parkBike") || "Bike Space"}</span>
@@ -2065,6 +2094,24 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
                 value={form.parking_floor}
                 onChange={(e) => setForm({ ...form, parking_floor: e.target.value })}
               />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-secondary">
+                {t("masterMenuParkingType", "Parking Type")}
+              </label>
+              <Select
+                className="input w-full"
+                value={form.parking_category_id || ""}
+                onChange={(e) => setForm({ ...form, parking_category_id: e.target.value })}
+              >
+                <option value="">{t("masterSelectParkingType", "Select Parking Type (Optional)")}</option>
+                {parkingCategories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -2296,11 +2343,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setEditForm({ ...editForm, vehicle_type: "CAR" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  editForm.vehicle_type === "CAR"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${editForm.vehicle_type === "CAR"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <MdDirectionsCar size={17} />
                 <span>{t("parkCar") || "Car Space"}</span>
@@ -2308,11 +2354,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setEditForm({ ...editForm, vehicle_type: "BIKE" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  editForm.vehicle_type === "BIKE"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${editForm.vehicle_type === "BIKE"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <MdTwoWheeler size={17} />
                 <span>{t("parkBike") || "Bike Space"}</span>
@@ -2425,16 +2470,16 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
                 onChange={(e) => setEditForm({ ...editForm, flat_id: e.target.value })}
               >
                 <option value="">{t("parkNoFlatAllocated")}</option>
-              {flats.map((f) => {
-                const blockName = f.Floor?.Block?.name || f.Block?.name;
-                const activeMembership = f.FlatMemberships?.find((m) => m.is_current) || f.FlatMemberships?.[0];
-                const residentName = f.User?.name || f.resident?.name || activeMembership?.User?.name || activeMembership?.user?.name;
-                return (
-                  <option key={f.id} value={f.id}>
-                    {t("parkFlatNumber", { number: f.flat_number })}{blockName ? ` (${blockName})` : ""} · {residentName || t("parkNoResident", "No resident")}
-                  </option>
-                );
-              })}
+                {flats.map((f) => {
+                  const blockName = f.Floor?.Block?.name || f.Block?.name;
+                  const activeMembership = f.FlatMemberships?.find((m) => m.is_current) || f.FlatMemberships?.[0];
+                  const residentName = f.User?.name || f.resident?.name || activeMembership?.User?.name || activeMembership?.user?.name;
+                  return (
+                    <option key={f.id} value={f.id}>
+                      {t("parkFlatNumber", { number: f.flat_number })}{blockName ? ` (${blockName})` : ""} · {residentName || t("parkNoResident", "No resident")}
+                    </option>
+                  );
+                })}
               </Select>
             </div>
             {editSlot?.resident && (
@@ -2447,6 +2492,25 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
             )}
           </div>
 
+          {/* Parking Category (Open, Covered, Basement, Stilt, etc.) */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-secondary uppercase tracking-wider">
+              {t("masterMenuParkingType", "Parking Type")}
+            </label>
+            <Select
+              className="input w-full"
+              value={editForm.parking_category_id || ""}
+              onChange={(e) => setEditForm({ ...editForm, parking_category_id: e.target.value })}
+            >
+              <option value="">{t("masterSelectParkingType", "Select Parking Type (Optional)")}</option>
+              {parkingCategories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+
           {/* Parking Type (DEFAULT vs EXTRA) */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-secondary uppercase tracking-wider">
@@ -2456,11 +2520,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setEditForm({ ...editForm, parking_type: "DEFAULT" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  editForm.parking_type === "DEFAULT"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${editForm.parking_type === "DEFAULT"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <FaParking size={15} />
                 <span>{t("parkStandardDefault")}</span>
@@ -2468,11 +2531,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setEditForm({ ...editForm, parking_type: "EXTRA" })}
-                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${
-                  editForm.parking_type === "EXTRA"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
-                }`}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all border ${editForm.parking_type === "EXTRA"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary hover:border-slate-400/30"
+                  }`}
               >
                 <span style={{ fontSize: 13, fontWeight: 800 }}>⚡</span>
                 <span>{t("parkExtraSpace")}</span>
@@ -2491,10 +2553,10 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
           releaseConfirm
             ? releaseConfirm.resident?.name || releaseConfirm.flat_number
               ? t("parkReleaseAssignedMessage", {
-                  slot: releaseConfirm.slot_number,
-                  resident: releaseConfirm.resident?.name || t("parkAssignedResidentLower"),
-                  flat: releaseConfirm.flat_number ? ` (${t("parkFlatNumber", { number: releaseConfirm.flat_number })})` : "",
-                })
+                slot: releaseConfirm.slot_number,
+                resident: releaseConfirm.resident?.name || t("parkAssignedResidentLower"),
+                flat: releaseConfirm.flat_number ? ` (${t("parkFlatNumber", { number: releaseConfirm.flat_number })})` : "",
+              })
               : t("parkReleaseAvailableMessage", { slot: releaseConfirm.slot_number })
             : ""
         }
@@ -2634,22 +2696,20 @@ export default function AssignParkingSlot({ hideHeader = false, societyId } = {}
               <button
                 type="button"
                 onClick={() => setAllocateForm({ ...allocateForm, parking_type: "DEFAULT" })}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border ${
-                  allocateForm.parking_type === "DEFAULT"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary"
-                }`}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border ${allocateForm.parking_type === "DEFAULT"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary"
+                  }`}
               >
                 <span>{t("parkStandard") || "Default Space"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAllocateForm({ ...allocateForm, parking_type: "EXTRA" })}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border ${
-                  allocateForm.parking_type === "EXTRA"
-                    ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
-                    : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary"
-                }`}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all border ${allocateForm.parking_type === "EXTRA"
+                  ? "bg-accent text-white border-accent shadow-md shadow-accent/20"
+                  : "bg-card-inner-bg text-secondary border-glass-border hover:text-primary"
+                  }`}
               >
                 <span>{t("parkExtra") || "Extra Space"}</span>
               </button>

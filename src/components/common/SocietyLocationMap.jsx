@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import {
+  isGoogleMapsConfigured,
+  loadGoogleMapsJsApi,
+} from "../../services/googleMapsService";
+import {
   MapContainer,
   TileLayer,
   Marker,
@@ -218,6 +222,186 @@ function ReadySignal({ onReady }) {
   return null;
 }
 
+function GoogleMapsJsCanvas({
+  latitude,
+  longitude,
+  radius,
+  onMove,
+  onReady,
+  flyCount,
+  layer,
+  setLayer,
+  mapLabel,
+  satelliteLabel,
+  terrainLabel,
+  onFallback,
+}) {
+  const containerRef = useRef(null);
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
+  const circleRef = useRef(null);
+  const onMoveRef = useRef(onMove);
+  const lastFlyRef = useRef(flyCount);
+  const initialFramedRef = useRef(false);
+
+  useEffect(() => {
+    onMoveRef.current = onMove;
+  }, [onMove]);
+
+  const hasPoint = latitude != null && longitude != null;
+
+  useEffect(() => {
+    let cancelled = false;
+    loadGoogleMapsJsApi()
+      .then((gmaps) => {
+        if (cancelled || !containerRef.current || mapRef.current) return;
+        const center = hasPoint
+          ? { lat: Number(latitude), lng: Number(longitude) }
+          : { lat: FALLBACK_CENTER[0], lng: FALLBACK_CENTER[1] };
+
+        const map = new gmaps.Map(containerRef.current, {
+          center,
+          zoom: hasPoint ? 17 : FALLBACK_ZOOM,
+          mapTypeId: layer === "satellite" ? "hybrid" : layer === "terrain" ? "terrain" : "roadmap",
+          disableDefaultUI: true,
+          gestureHandling: "greedy",
+          clickableIcons: true,
+        });
+
+        const circle = new gmaps.Circle({
+          map: hasPoint ? map : null,
+          center,
+          radius: Math.max(Number(radius) || 50, 1),
+          strokeColor: "#10b981",
+          strokeOpacity: 0.9,
+          strokeWeight: 2,
+          fillColor: "#10b981",
+          fillOpacity: 0.16,
+          clickable: false,
+        });
+
+        const marker = new gmaps.Marker({
+          map: hasPoint ? map : null,
+          position: center,
+          draggable: true,
+          title: "Society location",
+        });
+
+        marker.addListener("dragend", (e) => {
+          const lat = e?.latLng?.lat?.();
+          const lng = e?.latLng?.lng?.();
+          if (typeof lat === "number" && typeof lng === "number") {
+            onMoveRef.current?.(lat, lng, "dragend");
+          }
+        });
+
+        map.addListener("click", (e) => {
+          const lat = e?.latLng?.lat?.();
+          const lng = e?.latLng?.lng?.();
+          if (typeof lat === "number" && typeof lng === "number") {
+            onMoveRef.current?.(lat, lng, "click");
+          }
+        });
+
+        mapRef.current = map;
+        markerRef.current = marker;
+        circleRef.current = circle;
+        if (hasPoint) initialFramedRef.current = true;
+        onReady?.();
+      })
+      .catch(() => {
+        if (!cancelled) onFallback?.();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const marker = markerRef.current;
+    const circle = circleRef.current;
+    if (!map || !marker || !circle) return;
+
+    if (hasPoint) {
+      const pos = { lat: Number(latitude), lng: Number(longitude) };
+      marker.setPosition(pos);
+      marker.setMap(map);
+      circle.setCenter(pos);
+      circle.setRadius(Math.max(Number(radius) || 50, 1));
+      circle.setMap(map);
+
+      if (!initialFramedRef.current || flyCount !== lastFlyRef.current) {
+        initialFramedRef.current = true;
+        lastFlyRef.current = flyCount;
+        map.panTo(pos);
+        if ((map.getZoom() || 0) < 17) map.setZoom(17);
+      }
+    } else {
+      marker.setMap(null);
+      circle.setMap(null);
+    }
+  }, [hasPoint, latitude, longitude, radius, flyCount]);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+    mapRef.current.setMapTypeId(
+      layer === "satellite" ? "hybrid" : layer === "terrain" ? "terrain" : "roadmap"
+    );
+  }, [layer]);
+
+  const handleZoomIn = () => {
+    if (!mapRef.current) return;
+    mapRef.current.setZoom((mapRef.current.getZoom() || 17) + 1);
+  };
+
+  const handleZoomOut = () => {
+    if (!mapRef.current) return;
+    mapRef.current.setZoom(Math.max((mapRef.current.getZoom() || 17) - 1, 3));
+  };
+
+  const handleRecenter = () => {
+    if (!mapRef.current || !hasPoint) return;
+    mapRef.current.panTo({ lat: Number(latitude), lng: Number(longitude) });
+    if ((mapRef.current.getZoom() || 0) < 17) mapRef.current.setZoom(17);
+  };
+
+  return (
+    <div className="set-loc__map-canvas-wrap" style={{ width: "100%", height: "100%", position: "relative" }}>
+      <div ref={containerRef} style={{ width: "100%", height: "100%", minHeight: "380px" }} />
+      <LayerToggle
+        layer={layer}
+        setLayer={setLayer}
+        mapLabel={mapLabel}
+        satelliteLabel={satelliteLabel}
+        terrainLabel={terrainLabel}
+      />
+      <div className="set-loc__zoom-controls" aria-label="Map controls">
+        <button
+          type="button"
+          className="set-loc__zoom-btn"
+          onClick={handleRecenter}
+          disabled={!hasPoint}
+          title="Re-center on pin"
+          aria-label="Re-center on pin"
+        >
+          <MdCenterFocusStrong size={17} />
+        </button>
+        <div className="set-loc__zoom-box">
+          <button type="button" className="set-loc__zoom-btn" onClick={handleZoomIn} title="Zoom in" aria-label="Zoom in">
+            <MdAdd size={19} />
+          </button>
+          <button type="button" className="set-loc__zoom-btn" onClick={handleZoomOut} title="Zoom out" aria-label="Zoom out">
+            <MdRemove size={19} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SocietyLocationMap({
   latitude,
   longitude,
@@ -232,6 +416,7 @@ export default function SocietyLocationMap({
   const [ready, setReady] = useState(false);
   const mapRef = useRef(null);
   const [layer, setLayer] = useState("road");
+  const [useFallbackLeaflet, setUseFallbackLeaflet] = useState(!isGoogleMapsConfigured());
   const activeLayer = LAYERS.find((l) => l.id === layer) || LAYERS[0];
 
   const handleReady = useCallback(() => {
@@ -260,6 +445,25 @@ export default function SocietyLocationMap({
       duration: 0.6,
     });
   }, [hasPoint, latitude, longitude]);
+
+  if (!useFallbackLeaflet) {
+    return (
+      <GoogleMapsJsCanvas
+        latitude={latitude}
+        longitude={longitude}
+        radius={radius}
+        onMove={onMove}
+        onReady={handleReady}
+        flyCount={flyCount}
+        layer={layer}
+        setLayer={setLayer}
+        mapLabel={mapLabel}
+        satelliteLabel={satelliteLabel}
+        terrainLabel={terrainLabel}
+        onFallback={() => setUseFallbackLeaflet(true)}
+      />
+    );
+  }
 
   return (
     <div className="set-loc__map-canvas-wrap" style={{ width: "100%", height: "100%", position: "relative" }}>

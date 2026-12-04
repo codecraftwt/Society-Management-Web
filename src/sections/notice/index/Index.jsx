@@ -19,6 +19,7 @@ import {
 import Select from "../../../components/common/Select";
 import ExpandableSearch from "../../../components/common/ExpandableSearch";
 import GlobalButton from "../../../components/common/GlobalButton";
+import { buildMasterUrl } from "../../../utils/masterNavigation";
 import Pagination from "../../../components/common/Pagination";
 import { isCommitteeMember, hasPermission } from "../../../utils/permissions";
 
@@ -113,6 +114,16 @@ export default function Index({
                 </option>
               ))}
             </Select>
+          )}
+
+          {/* Manage Notice Categories Shortcut */}
+          {canPost && (
+            <GlobalButton
+              variant="secondary"
+              onClick={() => window.location.assign(buildMasterUrl("notice-categories", window.location.pathname, filterSocietyId !== "ALL" ? filterSocietyId : ""))}
+            >
+              {t("masterManageNoticeCats", "Manage Categories")}
+            </GlobalButton>
           )}
 
           {/* Publish Notice Button */}

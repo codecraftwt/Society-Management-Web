@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext, useMemo } from "react";
+import { buildMasterUrl } from "../../utils/masterNavigation";
 import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
 import { openAuthorizedMedia } from "../../components/common/AuthMedia";
@@ -76,6 +77,7 @@ import {
 import AccountsTab from "../../components/accounting/AccountsTab";
 import FixedDepositsTab from "../../components/accounting/FixedDepositsTab";
 import ExpenseCategoriesTab from "../../components/accounting/ExpenseCategoriesTab";
+import GlobalButton from "../../components/common/GlobalButton";
 
 const CURRENCY = (v) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(v) || 0);
@@ -288,7 +290,6 @@ export default function Accounting({ initialTab = "overview" }) {
     { id: "fixed_deposits", label: "Fixed Deposits", module: "general_ledger", icon: MdSavings },
     { id: "ledger", label: t("accLedgerTab"), module: "general_ledger", icon: MdOutlineReceiptLong },
     { id: "expenses", label: t("accExpensesTab"), module: "expenses", icon: MdPayments },
-    { id: "categories", label: "Categories", module: "expenses", icon: MdViewList },
     { id: "audit", label: t("accAuditTab"), module: "financial_audit_log", icon: MdHistoryEdu },
   ];
   const tabs = allTabs.filter((t) => !t.module || isAdmin(user) || hasPermission(user, t.module, "view"));
@@ -456,12 +457,7 @@ export default function Accounting({ initialTab = "overview" }) {
 
         {/* ═══════════ EXPENSES ═══════════ */}
         {activeTab === "expenses" && (
-          <ExpensesTab isDeleteAllowed={isDeleteAllowed} />
-        )}
-
-        {/* ═══════════ EXPENSE CATEGORIES ═══════════ */}
-        {activeTab === "categories" && (
-          <ExpenseCategoriesTab societyId={societyId} />
+          <ExpensesTab isDeleteAllowed={isDeleteAllowed} societyId={societyId} />
         )}
 
         {/* ═══════════ FINANCIAL AUDIT LOG ═══════════ */}
@@ -1015,6 +1011,15 @@ function LedgerTab({ b, onNeedsBalance }) {
               ))}
             </select>
 
+            <GlobalButton
+              size="sm"
+              variant="secondary"
+              icon={MdViewList}
+              onClick={() => window.location.assign(buildMasterUrl("expense-categories", window.location.pathname))}
+            >
+              {t("masterManageExpenseCats", "Manage Expense Categories")}
+            </GlobalButton>
+
             {/* Expandable Animated Search Slider */}
             <ExpandableSearch
               value={filters.search}
@@ -1369,55 +1374,96 @@ function ExpensesTab({ isDeleteAllowed }) {
           WebkitBackdropFilter: "blur(16px)",
         }}
       >
-        {/* Header & Action */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b" style={{ borderColor: "var(--glass-border)" }}>
-          <div className="min-w-0 lg:flex-1">
-            <h2 className="text-base font-bold text-primary flex items-center gap-2">
-              <MdPayments className="text-accent" size={20} />
-              {t("accExpenseTitle")}
-            </h2>
-            {t("accExpenseSubtitle") && (
-              <p className="text-xs text-secondary mt-0.5">
-                {t("accExpenseSubtitle")}
-              </p>
-            )}
-          </div>
-          <div className="flex w-full flex-wrap items-center justify-start gap-2 lg:w-auto lg:flex-nowrap lg:justify-end">
-            <select
-              className="h-10 min-w-[165px] flex-1 rounded-xl border px-3 text-xs font-semibold transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/20 lg:flex-none"
-              style={{ ...inputStyle, width: "auto", height: 40, background: "var(--card-inner-bg)" }}
-              value={accountFilter}
-              onChange={(e) => {
-                const v = e.target.value;
-                setAccountFilter(v);
-                setPage(1);
-                load(1, search, limit, v, categoryFilter);
-              }}
-            >
-              <option value="">All Accounts</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.account_type === "CASH" ? a.account_name : `${a.account_name}${a.bank_name ? ` · ${a.bank_name}` : ""}`}
-                </option>
-              ))}
-            </select>
+        {/* Header & Primary Actions */}
+        <div className="flex flex-col gap-3.5 pb-4 border-b" style={{ borderColor: "var(--glass-border)" }}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                style={{
+                  background: "var(--card-inner-bg)",
+                  borderColor: "var(--glass-border)",
+                }}
+              >
+                <MdPayments className="text-accent" size={20} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-primary truncate">
+                  {t("accExpenseTitle")}
+                </h2>
+                {t("accExpenseSubtitle") && (
+                  <p className="text-xs text-secondary mt-0.5 truncate">
+                    {t("accExpenseSubtitle")}
+                  </p>
+                )}
+              </div>
+            </div>
 
-            <select
-              className="h-10 min-w-[150px] flex-1 rounded-xl border px-3 text-xs font-semibold transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/20 lg:flex-none"
-              style={{ ...inputStyle, width: "auto", height: 40, background: "var(--card-inner-bg)" }}
-              value={categoryFilter}
-              onChange={(e) => {
-                const v = e.target.value;
-                setCategoryFilter(v);
-                setPage(1);
-                load(1, search, limit, accountFilter, v);
-              }}
-            >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <GlobalButton
+                size="sm"
+                variant="secondary"
+                icon={MdViewList}
+                className="whitespace-nowrap rounded-xl"
+                onClick={() => window.location.assign(buildMasterUrl("expense-categories", window.location.pathname))}
+              >
+                {t("masterManageExpenseCats", "Manage Expense Categories")}
+              </GlobalButton>
+
+              <button
+                onClick={() => setShowForm({})}
+                className="btn-primary flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-bold shadow-lg shadow-indigo-500/20 transition-transform hover:-translate-y-0.5"
+              >
+                <MdAdd size={18} /> {t("accRecordNewExpense")}
+              </button>
+            </div>
+          </div>
+
+          {/* Filter & Search Bar */}
+          <div
+            className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5"
+            style={{
+              background: "var(--card-inner-bg)",
+              borderColor: "var(--glass-border)",
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+              <select
+                className="h-9 min-w-[165px] flex-1 sm:flex-none rounded-lg border px-3 text-xs font-semibold transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                style={{ ...inputStyle, width: "auto", height: 36, background: "var(--card-bg)" }}
+                value={accountFilter}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setAccountFilter(v);
+                  setPage(1);
+                  load(1, search, limit, v, categoryFilter);
+                }}
+              >
+                <option value="">All Accounts</option>
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.account_type === "CASH" ? a.account_name : `${a.account_name}${a.bank_name ? ` · ${a.bank_name}` : ""}`}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="h-9 min-w-[165px] flex-1 sm:flex-none rounded-lg border px-3 text-xs font-semibold transition-shadow focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                style={{ ...inputStyle, width: "auto", height: 36, background: "var(--card-bg)" }}
+                value={categoryFilter}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setCategoryFilter(v);
+                  setPage(1);
+                  load(1, search, limit, accountFilter, v);
+                }}
+              >
+                <option value="">All Categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
 
             {/* Expandable Animated Search Slider */}
             <ExpandableSearch
@@ -1429,13 +1475,6 @@ function ExpensesTab({ isDeleteAllowed }) {
               isOpen={isSearchOpen}
               onOpenChange={setIsSearchOpen}
             />
-
-            <button
-              onClick={() => setShowForm({})}
-              className="btn-primary flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold shadow-lg shadow-indigo-500/20 transition-transform hover:-translate-y-0.5 sm:w-auto"
-            >
-              <MdAdd size={18} /> {t("accRecordNewExpense")}
-            </button>
           </div>
         </div>
 

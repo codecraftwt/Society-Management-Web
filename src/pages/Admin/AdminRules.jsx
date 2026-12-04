@@ -24,6 +24,9 @@ import PdfViewer from "../../components/common/PdfViewer";
 import Select from "../../components/common/Select";
 import { toast } from "react-toastify";
 import { validateUploadFile } from "../../utils/validators";
+import { listMasterCategories } from "../../services/masterCategoryService";
+import { buildMasterUrl } from "../../utils/masterNavigation";
+import { useLang } from "../../context/LanguageContext";
 
 const RULE_CATEGORIES = [
   "General",
@@ -133,6 +136,7 @@ function getCategoryBadgeStyle(category) {
 
 export default function AdminRules({ defaultSuperAdmin = false }) {
   const { user } = useContext(AuthContext);
+  const { t } = useLang();
   const activeRole = user?.activeRole || user?.role || "";
   const isSuperAdmin = activeRole === "SUPER_ADMIN" || defaultSuperAdmin;
   const isCommittee = activeRole === "COMMITTEE_MEMBER" || activeRole === "COMMITTEE";
@@ -145,6 +149,7 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
   );
 
   const [rules, setRules] = useState([]);
+  const [dynamicRuleCategories, setDynamicRuleCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
@@ -167,14 +172,38 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
   const [ackSummary, setAckSummary] = useState(null);
   const [ackFilterStatus, setAckFilterStatus] = useState("ALL");
 
+  const categoryOptions = React.useMemo(() => {
+    const names = dynamicRuleCategories.map((c) => c.name).filter(Boolean);
+    return names.length > 0 ? names : RULE_CATEGORIES;
+  }, [dynamicRuleCategories]);
+
+  useEffect(() => {
+    const targetSoc = isSuperAdmin ? filterSocietyId : user?.society_id;
+    if (!targetSoc || targetSoc === "ALL") {
+      setDynamicRuleCategories([]);
+      return;
+    }
+    let active = true;
+    listMasterCategories("rule", { societyId: targetSoc, activeOnly: true })
+      .then((cats) => {
+        if (active) setDynamicRuleCategories(Array.isArray(cats) ? cats : []);
+      })
+      .catch(() => {
+        if (active) setDynamicRuleCategories([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isSuperAdmin, filterSocietyId, user?.society_id]);
+
   // Form States
   const allFilterCategories = React.useMemo(() => {
-    const set = new Set(RULE_CATEGORIES);
+    const set = new Set(categoryOptions);
     rules.forEach((r) => {
       if (r.category) set.add(r.category);
     });
     return Array.from(set);
-  }, [rules]);
+  }, [rules, categoryOptions]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -442,20 +471,29 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
             </div>
           )}
 
-          
+
 
           {canManage && (
-            <GlobalButton
-              onClick={() => {
-                resetForm();
-                setCreateModalOpen(true);
-              }}
-              variant="primary"
-              icon={MdAdd}
-              className="whitespace-nowrap shrink-0"
-            >
-              New Rule
-            </GlobalButton>
+            <>
+              <GlobalButton
+                onClick={() => window.location.assign(buildMasterUrl("rule-categories", window.location.pathname, isSuperAdmin ? filterSocietyId : ""))}
+                variant="secondary"
+                className="whitespace-nowrap shrink-0"
+              >
+                {t("masterManageRuleCats", "Manage Categories")}
+              </GlobalButton>
+              <GlobalButton
+                onClick={() => {
+                  resetForm();
+                  setCreateModalOpen(true);
+                }}
+                variant="primary"
+                icon={MdAdd}
+                className="whitespace-nowrap shrink-0"
+              >
+                New Rule
+              </GlobalButton>
+            </>
           )}
         </div>
       </div>
@@ -661,11 +699,10 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
                           setActivePdfTitle(current.document_name || rule.title);
                           setPdfViewerOpen(true);
                         }}
-                        className={`flex-1 py-2.5 px-3.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer ${
-                          isImg
-                            ? "bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20"
-                            : "bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/20"
-                        }`}
+                        className={`flex-1 py-2.5 px-3.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer ${isImg
+                          ? "bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20"
+                          : "bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/20"
+                          }`}
                       >
                         {isImg ? <MdImage className="text-base" /> : <MdPictureAsPdf className="text-base" />}
                         {isImg ? "Preview Image" : "Preview PDF"}
@@ -781,7 +818,7 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               className="w-full px-3.5 py-2 rounded-xl bg-[var(--bg-main)] border border-[var(--divider)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-blue-500"
             >
-              {RULE_CATEGORIES.map((cat) => (
+              {categoryOptions.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -909,7 +946,7 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               className="w-full px-3.5 py-2 rounded-xl bg-[var(--bg-main)] border border-[var(--divider)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-blue-500"
             >
-              {RULE_CATEGORIES.map((cat) => (
+              {categoryOptions.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -1062,11 +1099,10 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
             selectedRule.versions.map((ver) => (
               <div
                 key={ver.id}
-                className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
-                  ver.is_current
-                    ? "bg-blue-500/5 border-blue-500/40"
-                    : "bg-[var(--bg-main)] border-[var(--divider)]"
-                }`}
+                className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${ver.is_current
+                  ? "bg-blue-500/5 border-blue-500/40"
+                  : "bg-[var(--bg-main)] border-[var(--divider)]"
+                  }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -1173,11 +1209,10 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
                   key={tab.key}
                   type="button"
                   onClick={() => setAckFilterStatus(tab.key)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    ackFilterStatus === tab.key
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${ackFilterStatus === tab.key
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
                 >
                   {tab.label}
                 </button>

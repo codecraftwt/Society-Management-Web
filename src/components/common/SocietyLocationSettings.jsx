@@ -25,7 +25,6 @@ import {
   formatDistance,
   geocodeResultToPoint,
   generateSmartLocationCandidates,
-  knownLocationSuggestion,
   haversineDistanceKm,
   photonFeatureToPoint,
   parseCoordString,
@@ -37,6 +36,12 @@ import {
   toGeofencePayload,
   toNumber,
 } from "../../utils/societyLocation";
+import {
+  autocompletePlacesNew,
+  getPlaceDetailsNew,
+  isGoogleMapsConfigured,
+  reverseGeocodeGoogle,
+} from "../../services/googleMapsService";
 import SocietyLocationMap from "./SocietyLocationMap";
 import "./SocietyLocationSettings.css";
 
@@ -130,7 +135,13 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
     if (revTimerRef.current) clearTimeout(revTimerRef.current);
     revTimerRef.current = setTimeout(async () => {
       try {
-        const geo = await reverseGeocode(lat, lng);
+        let geo = null;
+        if (isGoogleMapsConfigured()) {
+          geo = await reverseGeocodeGoogle(lat, lng).catch(() => null);
+        }
+        if (!geo) {
+          geo = await reverseGeocode(lat, lng);
+        }
         if (!aliveRef.current) return;
         if (revision !== moveRevisionRef.current) return;
         if (geo && geo.formattedAddress) {
@@ -230,7 +241,10 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
         if (!aliveRef.current) return;
         setCoordinates(pos.coords.latitude, pos.coords.longitude, true);
         setAddress("");
-        setNotice(t("asLocGeoOk", "Coordinates filled from your device's current location."));
+        const acc = pos.coords.accuracy != null ? ` (±${Math.round(pos.coords.accuracy)} m)` : "";
+        setNotice(
+          t("asLocGeoOk", "Coordinates filled from your device's current location.") + acc
+        );
         setLocating(false);
       },
       (err) => {
@@ -240,12 +254,16 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
           err?.code === 1
             ? t(
                 "asLocGeoDenied",
-                "Location permission denied. Please enter coordinates manually."
+                "Location permission denied. Please allow location access or pick on the map."
               )
+            : err?.code === 2
+            ? t("asLocGeoUnavailable", "Location unavailable. Please enable GPS/location services and try again.")
+            : err?.code === 3
+            ? t("asLocGeoTimeout", "GPS timed out. Please try again or pick your location on the map.")
             : t("asLocGeoFail", "Could not determine your current location.")
         );
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   }, [geoSupported, setCoordinates, t]);
 
@@ -254,9 +272,6 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
     async (query) => {
       const q = String(query || "").trim();
       if (!q) return [];
-
-      const knownMatch = knownLocationSuggestion(q);
-      if (knownMatch) return [knownMatch];
 
       // 1. Direct coordinate string check
       const coordPair = parseCoordString(q);
@@ -272,6 +287,21 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
             isCoord: true,
           },
         ];
+      }
+
+      // 2. Google Places API (New) when configured
+      if (isGoogleMapsConfigured()) {
+        try {
+          const googleResults = await autocompletePlacesNew(q, {
+            lat: latNum,
+            lng: lngNum,
+          });
+          if (googleResults.length > 0) {
+            return googleResults;
+          }
+        } catch {
+          // Fall through to Nominatim/Photon fallback only if Google Places fails
+        }
       }
 
       // Proximity reference center
@@ -406,18 +436,6 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
       return;
     }
 
-    const knownMatch = knownLocationSuggestion(q);
-    if (knownMatch) {
-      setCoordinates(knownMatch.lat, knownMatch.lng, true);
-      setLocationTitle(knownMatch.title);
-      setCurrentAddress(knownMatch.label);
-      setResults([]);
-      setSearchOpen(false);
-      setSearching(false);
-      setNotice(t("asLocPicked", "Location set: {{place}}", { place: knownMatch.label }));
-      return;
-    }
-
     const coordPair = parseCoordString(q);
     if (coordPair) {
       // Coordinate paste is an explicit location selection. Apply it
@@ -481,18 +499,40 @@ export default function SocietyLocationSettings({ societyId = null, societyName 
   };
 
   const handlePickResult = useCallback(
-    (item) => {
+    async (item) => {
       if (!item) return;
-      setCoordinates(item.lat, item.lng, true);
-      setAddress(item.title || item.label);
-      setLocationTitle(item.title || "");
-      setCurrentAddress(item.label || item.subtitle || item.title);
+      let resolved = item;
+      if (item.placeId && (item.lat == null || item.lng == null)) {
+        setSearching(true);
+        try {
+          const details = await getPlaceDetailsNew(item.placeId);
+          resolved = {
+            ...item,
+            lat: details.lat,
+            lng: details.lng,
+            title: details.title || item.title,
+            label: details.formattedAddress || item.label,
+          };
+        } catch {
+          if (aliveRef.current) {
+            setSearching(false);
+            setNotice(t("asLocSearchFail", "Could not fetch place coordinates. Please try again."));
+          }
+          return;
+        } finally {
+          if (aliveRef.current) setSearching(false);
+        }
+      }
+      setCoordinates(resolved.lat, resolved.lng, true);
+      setAddress(resolved.title || resolved.label);
+      setLocationTitle(resolved.title || "");
+      setCurrentAddress(resolved.label || resolved.subtitle || resolved.title);
       setResults([]);
       setSearchOpen(false);
       setHighlightIndex(-1);
       setNotice(
         t("asLocPicked", "Location set: {{place}}", {
-          place: item.title || item.label,
+          place: resolved.title || resolved.label,
         })
       );
     },

@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback, useMemo, useRef, useContext } 
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import API from "../../services/api";
+import { listMasterCategories } from "../../services/masterCategoryService";
+import { buildMasterUrl } from "../../utils/masterNavigation";
 import { useLang } from "../../context/LanguageContext";
 import { AuthContext } from "../../context/AuthContext";
 import { isCommitteeMember, hasPermission } from "../../utils/permissions";
@@ -178,16 +180,26 @@ export default function ManageProperty() {
           )}
 
           {canEdit && tab === "blocks" && (
-            <GlobalButton
-              variant="add"
-              borderDraw
-              onClick={handleOpenCreateBlock}
-              icon={MdAdd}
-              className="mp-page-head__cta shrink-0"
-              style={{ fontWeight: 700 }}
-            >
-              {t("createBlock")}
-            </GlobalButton>
+            <>
+              <GlobalButton
+                variant="secondary"
+                onClick={() => window.location.assign(buildMasterUrl("property-types", window.location.pathname, activeSocietyId))}
+                className="shrink-0"
+                style={{ fontWeight: 700 }}
+              >
+                {t("masterManagePropertyTypes", "Property Types")}
+              </GlobalButton>
+              <GlobalButton
+                variant="add"
+                borderDraw
+                onClick={handleOpenCreateBlock}
+                icon={MdAdd}
+                className="mp-page-head__cta shrink-0"
+                style={{ fontWeight: 700 }}
+              >
+                {t("createBlock")}
+              </GlobalButton>
+            </>
           )}
 
           <ExpandableSearch
@@ -2243,12 +2255,53 @@ function BlocksTab({
 
   const activeSocId = societyId || getSocietyId();
   const [formSocietyId, setFormSocietyId] = useState(activeSocId || "");
+  const [propertyCategories, setPropertyCategories] = useState([]);
 
   useEffect(() => {
     if (showForm) {
       setFormSocietyId(activeSocId || "");
     }
   }, [showForm, activeSocId]);
+
+  useEffect(() => {
+    const targetSoc = isSuperAdmin ? (formSocietyId || activeSocId) : activeSocId;
+    if (!targetSoc) {
+      setPropertyCategories([]);
+      return;
+    }
+    let mounted = true;
+    listMasterCategories("property", { societyId: targetSoc, activeOnly: true })
+      .then((cats) => {
+        if (mounted) setPropertyCategories(Array.isArray(cats) ? cats : []);
+      })
+      .catch(() => {
+        if (mounted) setPropertyCategories([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [isSuperAdmin, formSocietyId, activeSocId]);
+
+  const resolvedPropertyCategories = useMemo(() => {
+    if (propertyCategories.length > 0) return propertyCategories;
+    return [
+      { code: "APARTMENT", name: t("mpTypeApartmentFull", "Apartments / Flats"), layout_mode: "MULTI_FLOOR", supports_bhk: true },
+      { code: "ROW_HOUSE", name: t("mpTypeRowHouseFull", "Row Houses / Villas"), layout_mode: "INDIVIDUAL_UNIT", supports_bhk: false },
+      { code: "COMMERCIAL", name: "Commercial", layout_mode: "MULTI_FLOOR", supports_bhk: false },
+    ];
+  }, [propertyCategories, t]);
+
+  const selectedPropCategory = useMemo(
+    () => resolvedPropertyCategories.find((c) =>
+      c.code === propertyType ||
+      String(c.id) === String(propertyType) ||
+      (propertyType === "ROW_HOUSE" && c.layout_mode === "INDIVIDUAL_UNIT") ||
+      (propertyType === "COMMERCIAL" && String(c.name || "").toLowerCase().includes("commercial")) ||
+      (propertyType === "APARTMENT" && c.layout_mode === "MULTI_FLOOR" && !String(c.name || "").toLowerCase().includes("commercial"))
+    ) || null,
+    [resolvedPropertyCategories, propertyType]
+  );
+  const isIndividualUnit = selectedPropCategory?.layout_mode === "INDIVIDUAL_UNIT" || propertyType === "ROW_HOUSE";
 
   // ── 3-Tier BHK Draft Configuration State ──
   const [blockDefaultBhk, setBlockDefaultBhk] = useState("2BHK");
@@ -2285,7 +2338,7 @@ function BlocksTab({
 
   // ── Synchronize draft floor and flat layout when inputs change ──
   useEffect(() => {
-    if (propertyType !== "APARTMENT") {
+    if (isIndividualUnit) {
       setFloorsLayout([]);
       setDimWarning("");
       return;
@@ -2357,7 +2410,7 @@ function BlocksTab({
 
       return newFloors;
     });
-  }, [propertyType, floorCount, flatsPerFloor, name]);
+  }, [propertyType, isIndividualUnit, floorCount, flatsPerFloor, name]);
 
   // Level 1: Change block default
   const handleBlockDefaultChange = (newBhk) => {
@@ -2493,7 +2546,7 @@ function BlocksTab({
 
   // Validation of the draft layout
   const layoutValidation = useMemo(() => {
-    if (propertyType !== "APARTMENT") {
+    if (isIndividualUnit) {
       return { isValid: true, errors: [] };
     }
     const fc = parseInt(floorCount, 10);
@@ -2525,7 +2578,7 @@ function BlocksTab({
       isValid: errors.length === 0,
       errors,
     };
-  }, [propertyType, floorCount, flatsPerFloor, floorsLayout]);
+  }, [propertyType, isIndividualUnit, floorCount, flatsPerFloor, floorsLayout]);
 
   // Overall BHK Breakdown summary
   const overallBhkSummary = useMemo(() => {
@@ -2574,13 +2627,22 @@ function BlocksTab({
     if (!targetSocId) {
       return setError(t("mpSelectSocietyFirst") || "Please select a society first.");
     }
-    let payload = { name, society_id: targetSocId, property_type: propertyType };
+    let payload = {
+      name,
+      society_id: targetSocId,
+      property_type: selectedPropCategory
+        ? (selectedPropCategory.name || "").toLowerCase().includes("row") || selectedPropCategory.layout_mode === "INDIVIDUAL_UNIT"
+          ? "ROW_HOUSE"
+          : (selectedPropCategory.name || "").toLowerCase().includes("commercial") ? "COMMERCIAL" : "APARTMENT"
+        : propertyType,
+      ...(selectedPropCategory?.id ? { property_category_id: selectedPropCategory.id } : {}),
+    };
 
     if (!name || !String(name).trim()) {
       return setError(t("mpPhaseNameRequired", "Phase / Block name is required."));
     }
 
-    if (propertyType === "ROW_HOUSE") {
+    if (isIndividualUnit) {
       const housesError = getNumberError(totalHouses, t("mpTotalHousesLabel"), { min: 1, allowZero: false, allowDecimal: false });
       if (housesError) return setError(housesError);
       payload.flats_per_floor = Number(totalHouses);
@@ -2626,10 +2688,13 @@ function BlocksTab({
       setShowForm(false);
 
       // For ROW_HOUSE: show area assignment modal popup
-      if (propertyType === "ROW_HOUSE") {
+      if (isIndividualUnit) {
         const blockId = res.data?.block?.id;
         if (blockId) {
-          const flatsRes = await API.get(`/flats/list?blockId=${blockId}`, {
+          // Use the canonical block-scoped flats endpoint after creation. The
+          // legacy /flats/list query can resolve against a stale flat route
+          // and incorrectly return "Flat not found" immediately after insert.
+          const flatsRes = await API.get(`/flats/${blockId}`, {
             headers: { "x-society-id": targetSocId },
           });
           const newFlats = flatsRes.data || [];
@@ -2707,12 +2772,12 @@ function BlocksTab({
         icon={MdAdd}
         size={isMobile ? "md" : "xl"}
         showFooter
-        submitLabel={propertyType === "ROW_HOUSE" ? t("next", "Next") : t("mpCreate")}
+        submitLabel={isIndividualUnit ? t("next", "Next") : t("mpCreate")}
         cancelLabel={t("cancel")}
         onSubmit={handleCreate}
         submitLoading={submitting}
         submitDisabled={submitting || (isSuperAdmin && !(formSocietyId || activeSocId)) || (propertyType === "APARTMENT" && (!layoutValidation.isValid || floorsLayout.length === 0))}
-        submitIcon={propertyType === "ROW_HOUSE" ? MdArrowForwardIos : MdAdd}
+        submitIcon={isIndividualUnit ? MdArrowForwardIos : MdAdd}
         submitVariant="add"
         submitBorderDraw
         bodyClassName="modal-scroll-thin"
@@ -2774,13 +2839,16 @@ function BlocksTab({
                   rootStyle={{ width: "100%" }}
                   style={{ height: 42, borderRadius: 10, fontSize: 13, width: "100%" }}
                 >
-                  <option value="APARTMENT">🏢 {t("mpTypeApartmentFull")}</option>
-                  <option value="ROW_HOUSE">🏡 {t("mpTypeRowHouseFull")}</option>
+                  {resolvedPropertyCategories.map((cat) => (
+                    <option key={cat.id || cat.code} value={cat.id || cat.code}>
+                      {cat.layout_mode === "INDIVIDUAL_UNIT" ? "🏡" : "🏢"} {cat.name}
+                    </option>
+                  ))}
                 </Select>
               </div>
             </div>
 
-            {propertyType === "ROW_HOUSE" ? (
+            {isIndividualUnit ? (
               <div style={{
                 background: "rgba(var(--acct-purple-rgb),0.06)",
                 border: "1px solid rgba(var(--acct-purple-rgb),0.25)",
@@ -3495,7 +3563,11 @@ function BlocksTab({
           flats={areaAssignFlats}
           values={areaAssignValues}
           setValues={setAreaAssignValues}
-          onSave={saveAreaAssignments}
+          onSave={async () => {
+            await saveAreaAssignments();
+            // Always dismiss the post-create area dialog after the user presses Save.
+            setAreaAssignFlats(null);
+          }}
           onSkip={() => setAreaAssignFlats(null)}
           saving={savingAreas}
           isMobile={isMobile}

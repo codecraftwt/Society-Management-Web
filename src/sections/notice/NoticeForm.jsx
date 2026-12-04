@@ -18,6 +18,7 @@ import { BASE_URL } from "../../config/apiConfig";
 import API from "../../services/api";
 import Select from "../../components/common/Select";
 import { validateUploadFile } from "../../utils/validators";
+import { listMasterCategories } from "../../services/masterCategoryService";
 
 const IMAGE_EXTS = ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"];
 
@@ -57,6 +58,7 @@ export default function NoticeForm({
 
   const [flatsList, setFlatsList] = useState([]);
   const [loadingFlats, setLoadingFlats] = useState(false);
+  const [noticeCategories, setNoticeCategories] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
   const descRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -78,6 +80,24 @@ export default function NoticeForm({
     });
     return () => cancelAnimationFrame(frame);
   }, [form.description]);
+
+  useEffect(() => {
+    if (!activeSocId) {
+      setNoticeCategories([]);
+      return;
+    }
+    let mounted = true;
+    listMasterCategories("notice", { societyId: activeSocId, activeOnly: true })
+      .then((cats) => {
+        if (mounted) setNoticeCategories(Array.isArray(cats) ? cats : []);
+      })
+      .catch(() => {
+        if (mounted) setNoticeCategories([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activeSocId]);
 
   useEffect(() => {
     let isMounted = true;
@@ -195,6 +215,25 @@ export default function NoticeForm({
             {societiesList.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
+
+      {/* ── Notice Category Selector ── */}
+      {noticeCategories.length > 0 && (
+        <div>
+          <label className="sa-label">{t("noticeCategory", "Category")}</label>
+          <Select
+            className="input"
+            value={form.notice_category_id || ""}
+            onChange={(e) => setForm({ ...form, notice_category_id: e.target.value })}
+          >
+            <option value="">{t("noticeSelectCategory", "Select Category (Default: General)")}</option>
+            {noticeCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
               </option>
             ))}
           </Select>

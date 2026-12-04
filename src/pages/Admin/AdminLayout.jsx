@@ -27,6 +27,10 @@ import {
   MdCleaningServices,
   MdGavel,
   MdEventNote,
+  MdCategory,
+  MdGroups,
+  MdLocationOn,
+  MdLocalParking,
 } from "react-icons/md";
 import NotificationBell from "../../components/common/NotificationBell";
 import AdminEmergencyModal from "../../components/admin/AdminEmergencyModal";
@@ -243,6 +247,55 @@ function AdminLayoutInner() {
       icon: MdVerified,
       group: "SERVICES & REPORTS",
       module: "society_documents",
+    },
+    {
+      label: t("masterMenuPropertyType", "Property Type"),
+      path: `${base}/master/property-types`,
+      icon: MdApartment,
+      group: "MASTER",
+      module: "property",
+    },
+    {
+      label: t("masterMenuParkingType", "Parking Type"),
+      path: `${base}/master/parking-types`,
+      icon: MdLocalParking,
+      group: "MASTER",
+      module: "parking_slots",
+    },
+    {
+      label: t("masterMenuExpenseCat", "Expense Category"),
+      path: `${base}/master/expense-categories`,
+      icon: MdCategory,
+      group: "MASTER",
+      module: "expenses",
+    },
+    {
+      label: t("masterMenuMeetingType", "Meeting Type"),
+      path: `${base}/master/meeting-types`,
+      icon: MdGroups,
+      group: "MASTER",
+      module: "meeting_minutes",
+    },
+    {
+      label: t("masterMenuShiftPlace", "Guard Shift Location"),
+      path: `${base}/master/guard-shift-locations`,
+      icon: MdLocationOn,
+      group: "MASTER",
+      module: "guard",
+    },
+    {
+      label: t("masterMenuNoticeCat", "Notice Category"),
+      path: `${base}/master/notice-categories`,
+      icon: MdCampaign,
+      group: "MASTER",
+      module: "notice",
+    },
+    {
+      label: t("masterMenuRuleCat", "Rules & Policies Category"),
+      path: `${base}/master/rule-categories`,
+      icon: MdGavel,
+      group: "MASTER",
+      module: "rules",
     },
   ];
 

@@ -12,6 +12,12 @@ export const deleteMaintenanceConfig = (id) =>
 
 export const getMaintenanceFlatTypes = () =>
   API.get("/maintenance/flat-types").then((r) => r.data.flat_types || []);
+export const getPropertyGroups = (params) => API.get("/maintenance/property-groups", { params }).then((r) => r.data);
+export const savePropertyGroup = (payload) => API.post("/maintenance/property-groups", payload).then((r) => r.data);
+export const saveBulkPropertyGroupConfig = (payload) => API.post("/maintenance/property-groups/bulk-config", payload).then((r) => r.data);
+export const updatePropertyGroupStatus = (id, is_active) => API.patch(`/maintenance/property-groups/${id}/status`, { is_active }).then((r) => r.data);
+export const assignFlatsToPropertyGroup = (id, flat_ids) => API.put(`/maintenance/property-groups/${id}/flats`, { flat_ids }).then((r) => r.data);
+export const getPropertyGroupFlats = (id, params) => API.get(`/maintenance/property-groups/${id}/flats`, { params }).then((r) => r.data);
 
 /* Bill preview */
 export const previewMaintenanceBills = (payload) =>
@@ -43,6 +49,12 @@ export default {
   saveMaintenanceConfig,
   deleteMaintenanceConfig,
   getMaintenanceFlatTypes,
+  getPropertyGroups,
+  savePropertyGroup,
+  saveBulkPropertyGroupConfig,
+  updatePropertyGroupStatus,
+  assignFlatsToPropertyGroup,
+  getPropertyGroupFlats,
   previewMaintenanceBills,
   generateMaintenanceBills,
   getMaintenanceBills,

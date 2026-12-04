@@ -74,6 +74,7 @@ import MaintenancePage from "./pages/Maintenance/MaintenancePage";
 import Parcels from './sections/parcel';
 import RolePermissions from "./pages/Admin/RolePermissions";
 import AdminEmergency from "./pages/Admin/AdminEmergency";
+import MasterCategoryPage from "./pages/Master/MasterCategoryPage";
 
 /* === RESIDENT === */
 import ResidentLayout from "./pages/Resident/ResidentLayout";
@@ -227,6 +228,13 @@ function App() {
             <Route path="events" element={<EventManagement />} />
             <Route path="meeting-minutes" element={<MeetingMinutes />} />
             <Route path="rules" element={<SuperAdminRules />} />
+            <Route path="master/property-types" element={<MasterCategoryPage masterType="property" />} />
+            <Route path="master/parking-types" element={<MasterCategoryPage masterType="parking" />} />
+            <Route path="master/expense-categories" element={<MasterCategoryPage masterType="expense" />} />
+            <Route path="master/meeting-types" element={<MasterCategoryPage masterType="meeting" />} />
+            <Route path="master/guard-shift-locations" element={<MasterCategoryPage masterType="shift_place" />} />
+            <Route path="master/notice-categories" element={<MasterCategoryPage masterType="notice" />} />
+            <Route path="master/rule-categories" element={<MasterCategoryPage masterType="rule" />} />
             <Route
               path="superadmin-reports/visitor-report"
               element={<SuperAdminVisitorReport />}
@@ -342,6 +350,27 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="cleaning_staff" />}>
               <Route path="cleaning-staff" element={<CleaningStaff />} />
+            </Route>
+            <Route element={<PermissionRoute module="property" />}>
+              <Route path="master/property-types" element={<MasterCategoryPage masterType="property" />} />
+            </Route>
+            <Route element={<PermissionRoute module="parking_slots" />}>
+              <Route path="master/parking-types" element={<MasterCategoryPage masterType="parking" />} />
+            </Route>
+            <Route element={<PermissionRoute module="expenses" />}>
+              <Route path="master/expense-categories" element={<MasterCategoryPage masterType="expense" />} />
+            </Route>
+            <Route element={<PermissionRoute module="meeting_minutes" />}>
+              <Route path="master/meeting-types" element={<MasterCategoryPage masterType="meeting" />} />
+            </Route>
+            <Route element={<PermissionRoute module="guard" />}>
+              <Route path="master/guard-shift-locations" element={<MasterCategoryPage masterType="shift_place" />} />
+            </Route>
+            <Route element={<PermissionRoute module="notice" />}>
+              <Route path="master/notice-categories" element={<MasterCategoryPage masterType="notice" />} />
+            </Route>
+            <Route element={<PermissionRoute module="rules" />}>
+              <Route path="master/rule-categories" element={<MasterCategoryPage masterType="rule" />} />
             </Route>
           </Route>
         </Route>
@@ -515,6 +544,27 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="settings" />}>
               <Route path="settings" element={<AdminSetting />} />
+            </Route>
+            <Route element={<PermissionRoute module="expenses" />}>
+              <Route path="master/expense-categories" element={<MasterCategoryPage masterType="expense" />} />
+            </Route>
+            <Route element={<PermissionRoute module="parking_slots" />}>
+              <Route path="master/parking-types" element={<MasterCategoryPage masterType="parking" />} />
+            </Route>
+            <Route element={<PermissionRoute module="property" />}>
+              <Route path="master/property-types" element={<MasterCategoryPage masterType="property" />} />
+            </Route>
+            <Route element={<PermissionRoute module="meeting_minutes" />}>
+              <Route path="master/meeting-types" element={<MasterCategoryPage masterType="meeting" />} />
+            </Route>
+            <Route element={<PermissionRoute module="guard" />}>
+              <Route path="master/guard-shift-locations" element={<MasterCategoryPage masterType="shift_place" />} />
+            </Route>
+            <Route element={<PermissionRoute module="notice" />}>
+              <Route path="master/notice-categories" element={<MasterCategoryPage masterType="notice" />} />
+            </Route>
+            <Route element={<PermissionRoute module="rules" />}>
+              <Route path="master/rule-categories" element={<MasterCategoryPage masterType="rule" />} />
             </Route>
           </Route>
         </Route>

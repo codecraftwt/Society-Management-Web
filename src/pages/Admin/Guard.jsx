@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext, useMemo } from "react";
+import { buildMasterUrl } from "../../utils/masterNavigation";
 import API from "../../services/api";
 import { useLang } from "../../context/LanguageContext";
 import { AuthContext } from "../../context/AuthContext";
@@ -1501,7 +1502,7 @@ export default function Guard() {
                   variant="secondary"
                   size="sm"
                   icon={MdLocationOn}
-                  onClick={() => setShowShiftPlacesModal(true)}
+                  onClick={() => window.location.assign(buildMasterUrl("guard-shift-locations", window.location.pathname))}
                   style={{ height: 30, fontSize: 12, padding: "0 10px" }}
                 >
                   {t("guardManageShiftPlacesBtn", "Shift Places")}
@@ -1671,7 +1672,29 @@ export default function Guard() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <button
             type="button"
-            onClick={() => setShowShiftPlacesModal(true)}
+            onClick={() => window.location.assign(buildMasterUrl("guard-shift-locations", window.location.pathname))}
+            style={{
+              height: 36,
+              padding: "0 13px",
+              borderRadius: 10,
+              border: "1px solid var(--glass-border)",
+              background: "var(--card-inner-bg)",
+              color: "var(--text-primary)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <MdLocationOn size={15} />
+            <span>{t("masterManageShiftPlaces", "Manage Shift Locations")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.assign(buildMasterUrl("guard-shift-locations", window.location.pathname))}
             style={{
               height: 36,
               padding: "0 13px",

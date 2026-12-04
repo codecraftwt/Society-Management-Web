@@ -8,6 +8,7 @@ import {
   MdReceiptLong, MdTune, MdOutlineErrorOutline, MdCheckCircle, MdSchedule,
   MdVisibility, MdBuild, MdDashboard, MdBusiness,
   MdSearch, MdCalendarToday, MdPerson, MdFilterList,
+  MdPayments, MdApartment, MdHomeWork, MdAccountBalance,
 } from "react-icons/md";
 import { toast } from "react-toastify";
 import maintenanceService from "../../services/maintenanceService";
@@ -17,7 +18,7 @@ import GlobalButton from "../../components/common/GlobalButton";
 import GlobalModal from "../../components/common/GlobalModal";
 import SlidingTabs from "../../components/common/SlidingTabs";
 import HoloToggle from "../../components/common/HoloToggle";
-import { isCommitteeMember, hasPermission } from "../../utils/permissions";
+import { hasPermission } from "../../utils/permissions";
 import { getTitleError, getPositiveAmountError } from "../../utils/validators";
 import useUnsavedDirty from "../../hooks/useUnsavedDirty";
 import ConfirmDiscard from "../../components/common/ConfirmDiscard";
@@ -215,10 +216,15 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
   const [tenantAmount, setTenantAmount] = useState(initial?.tenant_amount ?? initial?.amount ?? "");
   const [ownerRatePerSqft, setOwnerRatePerSqft] = useState(initial?.owner_rate_per_sqft ?? initial?.rate_per_sqft ?? "");
   const [tenantRatePerSqft, setTenantRatePerSqft] = useState(initial?.tenant_rate_per_sqft ?? initial?.rate_per_sqft ?? "");
+  const [sqftChargeMode, setSqftChargeMode] = useState(initial?.sqft_charge_mode || "RATE");
   const [flatType, setFlatType] = useState(initial?.flat_type || "");
   const [frequency, setFrequency] = useState(initial?.frequency || "MONTHLY");
   const [financialAccountId, setFinancialAccountId] = useState(initial?.financial_account_id ? String(initial.financial_account_id) : "");
   const [bankAccounts, setBankAccounts] = useState([]);
+  const [propertyGroups, setPropertyGroups] = useState([]);
+  const [propertyGroupId, setPropertyGroupId] = useState(initial?.property_group_id ? String(initial.property_group_id) : "");
+  const selectedPropertyGroup = propertyGroups.find((group) => String(group.id) === String(propertyGroupId));
+  const isRowScope = selectedPropertyGroup?.group_type === "ROW";
 
   useEffect(() => {
     let mounted = true;
@@ -234,6 +240,11 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
         }
       })
       .catch(() => {});
+    return () => { mounted = false; };
+  }, [initial, societyId]);
+  useEffect(() => {
+    let mounted = true;
+    maintenanceService.getPropertyGroups().then((rows) => { if (mounted) setPropertyGroups(Array.isArray(rows) ? rows : []); }).catch(() => {});
     return () => { mounted = false; };
   }, [initial, societyId]);
   const [description, setDescription] = useState(initial?.description || "");
@@ -279,8 +290,9 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
       if (nameErr) { setError(nameErr); return; }
     }
 
-    const amountValue = type === "SQ_FEET" ? ownerRatePerSqft : ownerAmount;
-    const amountErr = getPositiveAmountError(amountValue, type === "SQ_FEET" ? t("mntFieldRatePerSqFt") : t("mntFieldAmount"));
+    const fixedSqft = type === "SQ_FEET" && sqftChargeMode === "FIXED";
+    const amountValue = type === "SQ_FEET" && !fixedSqft ? ownerRatePerSqft : ownerAmount;
+    const amountErr = getPositiveAmountError(amountValue, type === "SQ_FEET" && !fixedSqft ? t("mntFieldRatePerSqFt") : t("mntFieldAmount"));
     if (amountErr) { setError(amountErr); return; }
 
     const payload = {
@@ -290,6 +302,7 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
       financial_account_id: financialAccountId ? Number(financialAccountId) : null,
       description,
       is_active: isActive,
+      property_group_id: type === "LUMPSUM" || !propertyGroupId ? null : Number(propertyGroupId),
     };
     if (type === "LUMPSUM") { payload.owner_amount = ownerAmount; payload.tenant_amount = tenantAmount; }
     if (type === "FLAT") {
@@ -297,7 +310,11 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
       payload.tenant_amount = tenantAmount;
       payload.flat_type = flatType;
     }
-    if (type === "SQ_FEET") { payload.owner_rate_per_sqft = ownerRatePerSqft; payload.tenant_rate_per_sqft = tenantRatePerSqft; }
+    if (type === "SQ_FEET") {
+      payload.sqft_charge_mode = sqftChargeMode;
+      if (fixedSqft) { payload.owner_amount = ownerAmount; payload.tenant_amount = tenantAmount; }
+      else { payload.owner_rate_per_sqft = ownerRatePerSqft; payload.tenant_rate_per_sqft = tenantRatePerSqft; }
+    }
 
     setSaving(true);
     try {
@@ -313,20 +330,31 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {/* Type selector */}
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      {/* 1. Billing Method */}
       <div>
-        <Label>{t("mntBillingMethod")}</Label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {MAINTENANCE_TYPES.map((mt) => {
+        <div className="flex items-center justify-between mb-2">
+          <Label style={{ marginBottom: 0 }}>{t("mntBillingMethod")}</Label>
+          <span className="text-[11px] font-medium" style={{ color: "var(--text-secondary)" }}>
+            Choose how maintenance is calculated
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {MAINTENANCE_TYPES.filter((mt) => !(isRowScope && mt.value === "FLAT")).map((mt) => {
             const active = type === mt.value;
+            const MethodIcon =
+              mt.value === "LUMPSUM"
+                ? MdPayments
+                : mt.value === "FLAT"
+                ? MdApartment
+                : MdHomeWork;
             return (
               <button
                 type="button"
                 key={mt.value}
                 onClick={() => setType(mt.value)}
                 aria-pressed={active}
-                className="rounded-xl border p-3.5 text-left transition-all cursor-pointer"
+                className="relative rounded-2xl border p-4 text-left transition-all cursor-pointer hover:-translate-y-0.5 flex flex-col justify-between"
                 onMouseEnter={(e) => {
                   if (active) return;
                   e.currentTarget.style.borderColor = "var(--accent-light)";
@@ -338,53 +366,125 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--input-border)",
                   background: active ? "var(--accent-soft)" : "var(--card-inner-bg)",
-                  boxShadow: active ? "0 0 0 2px var(--accent)" : "none",
-                  display: "flex",
-                  flexDirection: "column",
+                  boxShadow: active
+                    ? "0 0 0 1.5px var(--accent), 0 8px 20px rgba(79,70,229,0.12)"
+                    : "0 2px 8px rgba(15,23,42,0.03)",
+                  minHeight: 118,
                 }}
               >
-                <p className="text-sm font-bold" style={{ color: active ? "var(--accent)" : "var(--text-primary)" }}>{t(TYPE_LABEL_KEYS[mt.value])}</p>
-                <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>{t(TYPE_DESC_KEYS[mt.value])}</p>
+                <div className="flex items-center justify-between w-full mb-2.5">
+                  <div
+                    className="flex h-8 w-8 items-center justify-center rounded-xl"
+                    style={{
+                      background: active ? "var(--accent)" : "var(--card-bg)",
+                      color: active ? "#fff" : "var(--text-secondary)",
+                      border: active ? "none" : "1px solid var(--glass-border)",
+                    }}
+                  >
+                    <MethodIcon size={17} />
+                  </div>
+                  {active && (
+                    <MdCheckCircle size={18} style={{ color: "var(--accent)" }} />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-bold leading-snug" style={{ color: active ? "var(--accent)" : "var(--text-primary)" }}>
+                    {t(TYPE_LABEL_KEYS[mt.value])}
+                  </p>
+                  <p className="text-[11px] mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {t(TYPE_DESC_KEYS[mt.value])}
+                  </p>
+                </div>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Society + Name row */}
-      {isSuperAdmin ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-          <div>
-            <Label>{t("mntSociety")}</Label>
-            <div ref={societyWrapRef} style={{ display: "flex", alignItems: "center", background: "var(--input-bg)", border: `1px solid ${societyId ? "var(--accent)" : "var(--input-border)"}`, borderRadius: 10, overflow: "hidden", transition: "border-color 0.2s" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 44, height: 44, flexShrink: 0, borderRight: "1px solid var(--input-border)", background: "var(--card-inner-bg)" }}>
-                <MdBusiness size={17} style={{ color: "var(--accent)" }} />
+      {/* 2. Society + Name + Scope */}
+      <div
+        className="rounded-2xl border p-4 flex flex-col gap-3.5"
+        style={{ background: "var(--card-inner-bg)", borderColor: "var(--glass-border)" }}
+      >
+        {isSuperAdmin ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
+            <div>
+              <Label>{t("mntSociety")}</Label>
+              <div ref={societyWrapRef} style={{ display: "flex", alignItems: "center", background: "var(--input-bg)", border: `1px solid ${societyId ? "var(--accent)" : "var(--input-border)"}`, borderRadius: 12, overflow: "hidden", transition: "border-color 0.2s" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flexShrink: 0, borderRight: "1px solid var(--input-border)", background: "var(--card-bg)" }}>
+                  <MdBusiness size={17} style={{ color: "var(--accent)" }} />
+                </div>
+                <Select
+                  value={societyId}
+                  onChange={(e) => onSocietyChange?.(e.target.value)}
+                  searchable
+                  placeholder={t("mntSelectSocietyPlaceholder")}
+                  rootStyle={{ flex: 1 }}
+                  anchorRef={societyWrapRef}
+                  style={{ height: 42, fontSize: 13, fontWeight: 600, flex: 1, border: "none", borderRadius: 0, background: "transparent", paddingLeft: 12 }}
+                >
+                  <option value="">{t("mntSelectSocietyOption")}</option>
+                  {societies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </Select>
               </div>
-              <Select
-                value={societyId}
-                onChange={(e) => onSocietyChange?.(e.target.value)}
-                searchable
-                placeholder={t("mntSelectSocietyPlaceholder")}
-                rootStyle={{ flex: 1 }}
-                anchorRef={societyWrapRef}
-                style={{ height: 44, fontSize: 13, fontWeight: 600, flex: 1, border: "none", borderRadius: 0, background: "transparent", paddingLeft: 12 }}
-              >
-                <option value="">{t("mntSelectSocietyOption")}</option>
-                {societies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </Select>
+            </div>
+            <div>
+              <Label>{t("mntNameOptional")}</Label>
+              <input className={inputCls} style={{ borderColor: "var(--input-border)", background: "var(--input-bg)", color: "var(--text-primary)", height: 42, borderRadius: 12 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("mntNamePlaceholder")} />
             </div>
           </div>
-          <div>
-            <Label>{t("mntNameOptional")}</Label>
-            <input className={inputCls} style={{ borderColor: "var(--input-border)", color: "var(--text-primary)", height: 44 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("mntNamePlaceholder")} />
+        ) : (
+          <div className={type !== "LUMPSUM" ? "grid grid-cols-1 sm:grid-cols-2 gap-3.5" : ""}>
+            <div>
+              <Label>{t("mntNameOptional")}</Label>
+              <input className={inputCls} style={{ borderColor: "var(--input-border)", background: "var(--input-bg)", color: "var(--text-primary)", height: 42, borderRadius: 12 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("mntNamePlaceholder")} />
+            </div>
+            {type !== "LUMPSUM" && (
+              <div>
+                <Label>Row / Wing Scope (Optional)</Label>
+                <Select
+                  options={[
+                    { value: "", label: "Global / All Flats & Rows" },
+                    ...propertyGroups
+                      .filter((g) => g.is_active)
+                      .map((g) => ({ value: String(g.id), label: `${g.group_type}: ${g.name} (${g.code})` })),
+                  ]}
+                  value={propertyGroupId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setPropertyGroupId(nextId);
+                    const nextGroup = propertyGroups.find((group) => String(group.id) === String(nextId));
+                    if (nextGroup?.group_type === "ROW") setType("SQ_FEET");
+                  }}
+                  style={{ height: 42, fontSize: 13, fontWeight: 600, borderColor: "var(--input-border)", borderRadius: 12, background: "var(--input-bg)" }}
+                />
+              </div>
+            )}
           </div>
-        </div>
-      ) : (
-        <div>
-          <Label>{t("mntNameOptional")}</Label>
-          <input className={inputCls} style={{ borderColor: "var(--input-border)", color: "var(--text-primary)", height: 44 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("mntNamePlaceholder")} />
-        </div>
-      )}
+        )}
+
+        {isSuperAdmin && type !== "LUMPSUM" && (
+          <div>
+            <Label>Row / Wing Scope (Optional)</Label>
+            <Select
+              options={[
+                { value: "", label: "Global / All Flats & Rows" },
+                ...propertyGroups
+                  .filter((g) => g.is_active)
+                  .map((g) => ({ value: String(g.id), label: `${g.group_type}: ${g.name} (${g.code})` })),
+              ]}
+              value={propertyGroupId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setPropertyGroupId(nextId);
+                const nextGroup = propertyGroups.find((group) => String(group.id) === String(nextId));
+                if (nextGroup?.group_type === "ROW") setType("SQ_FEET");
+              }}
+              style={{ height: 42, fontSize: 13, fontWeight: 600, borderColor: "var(--input-border)", borderRadius: 12, background: "var(--input-bg)" }}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Society status row */}
       {isSuperAdmin && (societyId ? (
@@ -431,62 +531,166 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
         </>
       )}
 
-      {/* Amount + Frequency + Active row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-        {type !== "FLAT" || (flatOptions.length > 0 && !flatTypesLoading) ? (
-          <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[['Owner', type === "SQ_FEET" ? ownerRatePerSqft : ownerAmount, type === "SQ_FEET" ? setOwnerRatePerSqft : setOwnerAmount], ['Tenant', type === "SQ_FEET" ? tenantRatePerSqft : tenantAmount, type === "SQ_FEET" ? setTenantRatePerSqft : setTenantAmount]].map(([label, value, setter]) => (
-              <div key={label}><Label>{label} {type === "SQ_FEET" ? "Rate (₹/sq.ft)" : "Amount (₹)"}</Label><input type="number" min="0" step={type === "SQ_FEET" ? "0.01" : "0.01"} className={inputCls} style={{ borderColor: "var(--input-border)", color: "var(--text-primary)", height: 44 }} value={value} onChange={(e) => setter(e.target.value)} required /></div>
-            ))}
+      {type === "SQ_FEET" && (
+        <div
+          className="rounded-2xl border p-4"
+          style={{ background: "var(--card-inner-bg)", borderColor: "var(--glass-border)" }}
+        >
+          <Label>Charge Basis</Label>
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            {[
+              ["RATE", "By square foot", "Calculated per sq.ft area"],
+              ["FIXED", "Fixed amount", "Flat charge per row house"],
+            ].map(([value, label, sub]) => {
+              const active = sqftChargeMode === value;
+              return (
+                <button
+                  type="button"
+                  key={value}
+                  onClick={() => setSqftChargeMode(value)}
+                  className="rounded-xl border p-3 text-left transition-all cursor-pointer flex items-center justify-between"
+                  style={{
+                    borderColor: active ? "var(--accent)" : "var(--input-border)",
+                    background: active ? "var(--accent-soft)" : "var(--card-bg)",
+                    boxShadow: active ? "0 0 0 1px var(--accent)" : "none",
+                  }}
+                >
+                  <div>
+                    <p className="text-xs font-bold" style={{ color: active ? "var(--accent)" : "var(--text-primary)" }}>
+                      {label}
+                    </p>
+                    <p className="text-[10.5px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
+                      {sub}
+                    </p>
+                  </div>
+                  {active && <MdCheckCircle size={16} style={{ color: "var(--accent)", flexShrink: 0 }} />}
+                </button>
+              );
+            })}
           </div>
-        ) : (
-          <div className="hidden sm:block" />
-        )}
-        <div className={type !== "FLAT" || (flatOptions.length > 0 && !flatTypesLoading) ? "" : "sm:col-span-2"}>
-          <Label>{t("mntFrequency")}</Label>
-          <Select
-            options={FREQUENCIES.map((f) => ({ value: f, label: tFrequency(t, f) }))}
-            value={frequency}
-            onChange={(e) => setFrequency(e.target.value)}
-            style={{ height: 44, fontSize: 13, fontWeight: 600, borderColor: "var(--input-border)", borderRadius: 10, background: "var(--input-bg)" }}
+        </div>
+      )}
+
+      {/* 3. Amount + Frequency + Active row */}
+      <div
+        className="rounded-2xl border p-4 flex flex-col gap-3.5"
+        style={{ background: "var(--card-inner-bg)", borderColor: "var(--glass-border)" }}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
+          {type !== "FLAT" || (flatOptions.length > 0 && !flatTypesLoading) ? (
+            <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {[
+                ["Owner", type === "SQ_FEET" && sqftChargeMode === "RATE" ? ownerRatePerSqft : ownerAmount, type === "SQ_FEET" && sqftChargeMode === "RATE" ? setOwnerRatePerSqft : setOwnerAmount],
+                ["Tenant", type === "SQ_FEET" && sqftChargeMode === "RATE" ? tenantRatePerSqft : tenantAmount, type === "SQ_FEET" && sqftChargeMode === "RATE" ? setTenantRatePerSqft : setTenantAmount],
+              ].map(([label, value, setter]) => (
+                <div key={label}>
+                  <Label>{label} {type === "SQ_FEET" && sqftChargeMode === "RATE" ? "Rate (₹/sq.ft)" : "Amount (₹)"}</Label>
+                  <div
+                    className="flex items-center overflow-hidden rounded-xl border transition-colors"
+                    style={{ borderColor: "var(--input-border)", background: "var(--input-bg)", height: 42 }}
+                  >
+                    <span
+                      className="flex h-full items-center justify-center px-3 text-xs font-bold border-r select-none"
+                      style={{ borderColor: "var(--input-border)", background: "var(--card-bg)", color: "var(--accent)" }}
+                    >
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      className="w-full h-full bg-transparent px-3 text-sm font-semibold focus:outline-none"
+                      style={{ color: "var(--text-primary)" }}
+                      value={value}
+                      onChange={(e) => setter(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="hidden sm:block" />
+          )}
+
+          <div className={type !== "FLAT" || (flatOptions.length > 0 && !flatTypesLoading) ? "" : "sm:col-span-2"}>
+            <Label>{t("mntFrequency")}</Label>
+            <Select
+              options={FREQUENCIES.map((f) => ({ value: f, label: tFrequency(t, f) }))}
+              value={frequency}
+              onChange={(e) => setFrequency(e.target.value)}
+              style={{ height: 42, fontSize: 13, fontWeight: 600, borderColor: "var(--input-border)", borderRadius: 12, background: "var(--input-bg)" }}
+            />
+          </div>
+        </div>
+
+        <div
+          className="flex items-center justify-between rounded-xl border px-3.5 py-2.5"
+          style={{ borderColor: "var(--glass-border)", background: "var(--card-bg)" }}
+        >
+          <div>
+            <p className="text-xs font-bold" style={{ color: "var(--text-primary)" }}>{t("mntActive")}</p>
+            <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+              {isActive ? "Included in monthly bill preview & generation" : "Paused — skipped during bill generation"}
+            </p>
+          </div>
+          <HoloToggle checked={!!isActive} onChange={setIsActive} showLabel={false} />
+        </div>
+      </div>
+
+      {/* 4. Bank Account & Description */}
+      <div
+        className="rounded-2xl border p-4 flex flex-col gap-3.5"
+        style={{ background: "var(--card-inner-bg)", borderColor: "var(--glass-border)" }}
+      >
+        <div>
+          <Label>Collection Bank Account</Label>
+          <div
+            className="flex items-center overflow-hidden rounded-xl border"
+            style={{ borderColor: "var(--input-border)", background: "var(--input-bg)" }}
+          >
+            <div
+              className="flex h-[42px] w-[42px] shrink-0 items-center justify-center border-r"
+              style={{ borderColor: "var(--input-border)", background: "var(--card-bg)", color: "var(--accent)" }}
+            >
+              <MdAccountBalance size={17} />
+            </div>
+            <Select
+              options={[
+                { value: "", label: "Use Society Default Bank Account" },
+                ...bankAccounts.map((a) => ({
+                  value: String(a.id),
+                  label: `${a.account_name}${a.bank_name ? ` · ${a.bank_name}` : ""}${a.masked_account_number ? ` (${a.masked_account_number})` : ""}${a.is_default ? " [Default]" : ""}`,
+                })),
+              ]}
+              value={financialAccountId}
+              onChange={(e) => setFinancialAccountId(e.target.value)}
+              rootStyle={{ flex: 1 }}
+              style={{ height: 42, fontSize: 13, fontWeight: 600, border: "none", borderRadius: 0, background: "transparent", paddingLeft: 12 }}
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label>{t("mntDescriptionOptional")}</Label>
+          <textarea
+            rows={2}
+            className={inputCls}
+            placeholder="Optional note visible on maintenance schedule..."
+            style={{ borderColor: "var(--input-border)", background: "var(--input-bg)", color: "var(--text-primary)", height: 76, borderRadius: 12, resize: "vertical", minHeight: 56, paddingTop: 10 }}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </div>
-        <div style={{ display: "flex", alignItems: "center", minHeight: 44, paddingBottom: 4 }}>
-          <label
-            className="flex items-center gap-2.5 cursor-pointer select-none"
-            role="switch"
-            aria-checked={isActive}
-          >
-            <HoloToggle checked={!!isActive} onChange={setIsActive} showLabel={false} />
-            <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{t("mntActive")}</span>
-          </label>
-        </div>
       </div>
 
-      <div>
-        <Label>Collection Bank Account</Label>
-        <Select
-          options={[
-            { value: "", label: "Use Society Default Bank Account" },
-            ...bankAccounts.map((a) => ({
-              value: String(a.id),
-              label: `${a.account_name}${a.bank_name ? ` · ${a.bank_name}` : ""}${a.masked_account_number ? ` (${a.masked_account_number})` : ""}${a.is_default ? " [Default]" : ""}`,
-            })),
-          ]}
-          value={financialAccountId}
-          onChange={(e) => setFinancialAccountId(e.target.value)}
-          style={{ height: 44, fontSize: 13, fontWeight: 600, borderColor: "var(--input-border)", borderRadius: 10, background: "var(--input-bg)" }}
-        />
-      </div>
+      {error && <p className="text-xs font-semibold px-1" style={{ color: "var(--danger)" }}>{error}</p>}
 
-      <div>
-        <Label>{t("mntDescriptionOptional")}</Label>
-        <textarea rows={2} className={inputCls} style={{ borderColor: "var(--input-border)", color: "var(--text-primary)", height: 96, resize: "vertical", minHeight: 60, paddingTop: 12 }} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-
-      {error && <p className="text-xs" style={{ color: "var(--danger)" }}>{error}</p>}
-
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t mt-1" style={{ borderColor: "var(--glass-border)" }}>
+      <div
+        className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t sticky bottom-0 pb-1"
+        style={{ borderColor: "var(--glass-border)", background: "var(--card-bg)" }}
+      >
         <GlobalButton type="button" variant="cancel" onClick={onClose}>
           {t("mntCancel")}
         </GlobalButton>
@@ -526,7 +730,6 @@ function GenerateModal({ configs, onClose, onGenerated }) {
     return d.toISOString().split("T")[0];
   };
 
-  const billingMonth = currentMonthLabel();
   const [issueDate, setIssueDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [dueDate, setDueDate] = useState(getDefaultDueDate());
   const [selectedRateId, setSelectedRateId] = useState(() => {
@@ -542,6 +745,9 @@ function GenerateModal({ configs, onClose, onGenerated }) {
   const [lateFeeValue, setLateFeeValue] = useState("1000");
   const [lateFeeGraceDays, setLateFeeGraceDays] = useState("0");
   const [lateFeeMaxAmount, setLateFeeMaxAmount] = useState("");
+
+  const selectedRate = configs.find((config) => String(config.id) === String(selectedRateId));
+  const selectedRateGroupId = selectedRate?.property_group_id ? Number(selectedRate.property_group_id) : undefined;
 
   useEffect(() => {
     let active = true;
@@ -585,6 +791,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
         const res = await maintenanceService.previewMaintenanceBills({
           billing_month: derivedBillingMonth,
           rate_ids: selectedRateId === "ALL_ACTIVE" ? "ALL" : [selectedRateId],
+          property_group_ids: selectedRateGroupId ? [selectedRateGroupId] : undefined,
           issue_date: issueDate,
           last_pay_date: dueDate,
         });
@@ -601,7 +808,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
       active = false;
       clearTimeout(timer);
     };
-  }, [derivedBillingMonth, selectedRateId, dueDate, issueDate]);
+  }, [derivedBillingMonth, selectedRateId, selectedRateGroupId, dueDate, issueDate]);
 
   const handleGenerate = async () => {
     if (!selectedRateId) {
@@ -613,6 +820,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
       const res = await maintenanceService.generateMaintenanceBills({
         billing_month: derivedBillingMonth,
         rate_ids: selectedRateId === "ALL_ACTIVE" ? "ALL" : [selectedRateId],
+        property_group_ids: selectedRateGroupId ? [selectedRateGroupId] : undefined,
         issue_date: issueDate,
         last_pay_date: dueDate,
         late_fee_enabled: lateFeeEnabled,
@@ -736,7 +944,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
             </div>
           </div>
 
-          {/* Rate Configurations to Apply (Single Selection) */}
+          {/* Rate Configurations to Apply (scope is already stored on each configuration) */}
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
               <Label>{t("mntSelectBillType")}</Label>
@@ -774,7 +982,11 @@ function GenerateModal({ configs, onClose, onGenerated }) {
                       )}
                     </div>
                     <span className="text-xs font-extrabold text-emerald-400 shrink-0">
-                      {c.maintenance_type === "SQ_FEET" ? `₹${c.owner_rate_per_sqft ?? c.rate_per_sqft ?? 0}/sq.ft` : formatMoney(c.owner_amount ?? c.amount ?? 0)}
+                      {c.maintenance_type === "SQ_FEET"
+                        ? (String(c.sqft_charge_mode || "RATE").toUpperCase() === "FIXED"
+                          ? formatMoney(c.owner_amount ?? 0)
+                          : `₹${c.owner_rate_per_sqft ?? c.rate_per_sqft ?? 0}/sq.ft`)
+                        : formatMoney(c.owner_amount ?? c.amount ?? 0)}
                     </span>
                   </label>
                 );
@@ -1089,7 +1301,7 @@ const formatDisplayDate = (str) => {
   }
 };
 
-function BillsTab({ billingMonth, setBillingMonth, onView, configs = [] }) {
+function BillsTab({ billingMonth, setBillingMonth, onView }) {
   const { t } = useLang();
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1175,16 +1387,8 @@ function BillsTab({ billingMonth, setBillingMonth, onView, configs = [] }) {
     }
   }, [mode, customType, startDate, endDate, dateField, billingMonth, status, typeFilter, fromMonth, fromYear, toMonth, toYear, t]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
-
-  const onChangeMonth = (e) => {
-    setMonthIdx(Number(e.target.value));
-    setMode("month");
-  };
-  const onChangeYear = (e) => {
-    setYear(Number(e.target.value));
-    setMode("month");
-  };
 
   const applyCustom = () => {
     setMode("custom");
@@ -1881,8 +2085,9 @@ export default function MaintenancePage() {
     } finally {
       setLoading(false);
     }
-  }, [isSuperAdmin, societyId, t]);
+  }, [t]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
   const openAdd = () => { setEditing(null); setShowForm(true); };
@@ -1901,8 +2106,6 @@ export default function MaintenancePage() {
       setDeleting(null);
     }
   };
-
-  const activeCount = configs.filter((c) => c.is_active).length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -2027,7 +2230,7 @@ export default function MaintenancePage() {
           )}
         </div>
       ) : (
-        <BillsTab key={billsRefreshTick} billingMonth={billingMonth} setBillingMonth={setBillingMonth} onView={setDetailId} configs={configs} />
+        <BillsTab key={billsRefreshTick} billingMonth={billingMonth} setBillingMonth={setBillingMonth} onView={setDetailId} />
       )}
       </> 
       )}
@@ -2056,7 +2259,8 @@ export default function MaintenancePage() {
             maxWidth: 740,
             background: "var(--card-bg)",
             border: "1px solid var(--glass-border)",
-            borderRadius: 16,
+            borderRadius: 20,
+            overflow: "hidden",
             maxHeight: "90vh",
             display: "flex",
             flexDirection: "column",
@@ -2065,7 +2269,7 @@ export default function MaintenancePage() {
           }}
         >
             {/* Header */}
-            <div className="px-5 sm:px-6 pt-5" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
+            <div className="px-5 sm:px-6 pt-5 pb-4" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, background: "var(--card-inner-bg)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ width: 38, height: 38, borderRadius: 10, background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(160,90,255,0.25)", flexShrink: 0 }}>
                   <MdTune size={20} color="#fff" />
@@ -2156,6 +2360,7 @@ function BillDetailModal({ id, canWaive = false, onWaived, onClose }) {
   }, [id, t]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDetail();
   }, [loadDetail]);
 

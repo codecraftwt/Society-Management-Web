@@ -24,6 +24,10 @@ import {
   MdCleaningServices,
   MdGavel,
   MdPool,
+  MdCategory,
+  MdGroups,
+  MdLocationOn,
+  MdLocalParking,
 } from "react-icons/md";
 import { FaBuilding, FaUsers, FaUserShield, FaParking } from "react-icons/fa";
 import LanguageSelector from "../../components/common/LanguageSelector";
@@ -227,6 +231,48 @@ function SuperAdminLayoutInner() {
       path: `${base}/reports`,
       icon: MdReportProblem,
       group: "REPORTS",
+    },
+    {
+      label: t("masterMenuPropertyType", "Property Type"),
+      path: `${base}/master/property-types`,
+      icon: MdApartment,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuParkingType", "Parking Type"),
+      path: `${base}/master/parking-types`,
+      icon: MdLocalParking,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuExpenseCat", "Expense Category"),
+      path: `${base}/master/expense-categories`,
+      icon: MdCategory,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuMeetingType", "Meeting Type"),
+      path: `${base}/master/meeting-types`,
+      icon: MdGroups,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuShiftPlace", "Guard Shift Location"),
+      path: `${base}/master/guard-shift-locations`,
+      icon: MdLocationOn,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuNoticeCat", "Notice Category"),
+      path: `${base}/master/notice-categories`,
+      icon: MdCampaign,
+      group: "MASTER",
+    },
+    {
+      label: t("masterMenuRuleCat", "Rules & Policies Category"),
+      path: `${base}/master/rule-categories`,
+      icon: MdGavel,
+      group: "MASTER",
     },
   ];
 
