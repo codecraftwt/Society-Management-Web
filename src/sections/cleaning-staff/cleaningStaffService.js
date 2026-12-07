@@ -61,6 +61,7 @@ export const createCleaningStaff = async (payload = {}, file = null) => {
   append("address", payload.address);
   append("designation", payload.designation);
   append("joining_date", payload.joining_date);
+  append("society_id", payload.society_id);
 
   if (file) form.append("profile_picture", file);
 

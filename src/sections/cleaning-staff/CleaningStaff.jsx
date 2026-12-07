@@ -249,6 +249,10 @@ export default function CleaningStaff() {
           isOpen={createOpen}
           onClose={() => setCreateOpen(false)}
           onCreated={refreshAll}
+          isSuperAdmin={isSuperAdmin}
+          societies={societies}
+          societyId={societyFilter}
+          onSocietyChange={applySocietyScope}
         />
 
         <Edit

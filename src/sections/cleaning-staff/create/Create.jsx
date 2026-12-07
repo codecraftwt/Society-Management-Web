@@ -18,7 +18,7 @@ const blankForm = () => ({
   joining_date: todayIST(),
 });
 
-export default function Create({ isOpen, onClose, onCreated }) {
+export default function Create({ isOpen, onClose, onCreated, isSuperAdmin = false, societies = [], societyId = "", onSocietyChange }) {
   const { t } = useLang();
 
   const [submitting, setSubmitting] = useState(false);
@@ -33,9 +33,13 @@ export default function Create({ isOpen, onClose, onCreated }) {
   };
 
   const handleSubmit = async () => {
+    if (isSuperAdmin && !societyId) {
+      toast.error(t("selectSocietyPlaceholder", "Choose a society first."));
+      return;
+    }
     setSubmitting(true);
     try {
-      await createCleaningStaff(form, photoFile);
+      await createCleaningStaff({ ...form, ...(isSuperAdmin ? { society_id: societyId } : {}) }, photoFile);
       toast.success(t("csCreateSuccess", "Cleaning staff added."));
       reset();
       onClose();
@@ -72,6 +76,15 @@ export default function Create({ isOpen, onClose, onCreated }) {
         photoPreview={photoPreview}
         setPhotoPreview={setPhotoPreview}
       />
+      {isSuperAdmin && (
+        <div className="cs-field" style={{ marginBottom: 14 }}>
+          <label className="sa-label">{t("selectSociety", "Select society")} *</label>
+          <select className="input" value={societyId || ""} onChange={(e) => onSocietyChange?.(e.target.value)}>
+            <option value="">{t("selectSocietyPlaceholder", "Choose a society")}</option>
+            {societies.map((society) => <option key={society.id} value={society.id}>{society.name}</option>)}
+          </select>
+        </div>
+      )}
     </GlobalModal>
   );
 }

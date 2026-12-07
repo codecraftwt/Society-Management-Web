@@ -328,6 +328,11 @@ const ResidentsTab = ({ residents, t, onMoveOut }) => {
                       </span>
                     </>
                   )}
+                  {r.rent_config?.monthly_rent ? (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                      Rent: ₹{Number(r.rent_config.monthly_rent).toLocaleString("en-IN")}/mo
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>

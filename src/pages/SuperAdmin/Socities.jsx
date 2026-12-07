@@ -76,6 +76,9 @@ export default function Societies() {
 
   // Delete Confirm Dialog state
   const [deleteConfirm, setDeleteConfirm] = useState({ isOpen: false, id: null, loading: false });
+  const [deletePreview, setDeletePreview] = useState(null);
+  const [deleteName, setDeleteName] = useState("");
+  const [deletePreviewLoading, setDeletePreviewLoading] = useState(false);
 
   // Society detail modal state
   const [detailSociety, setDetailSociety] = useState(null);
@@ -182,10 +185,24 @@ export default function Societies() {
       setSocieties((p) => p.filter((s) => s.id !== deleteConfirm.id));
       toast.success(t("saToastSocietyDeleted"));
       setDeleteConfirm({ isOpen: false, id: null, loading: false });
-    } catch {
-      toast.error(t("saErrDeleteFail"));
+    } catch (err) {
+      toast.error(err.response?.data?.message || t("saErrDeleteFail"));
       setDeleteConfirm((prev) => ({ ...prev, loading: false }));
     }
+  };
+
+  const openDeletePreview = async (society) => {
+    setDeleteName("");
+    setDeletePreview(null);
+    setDeletePreviewLoading(true);
+    setDeleteConfirm({ isOpen: true, id: society.id, name: society.name, loading: false });
+    try {
+      const response = await API.get(`/societies/${society.id}/delete-preview`);
+      setDeletePreview(response.data?.data || null);
+    } catch (err) {
+      setDeleteConfirm({ isOpen: false, id: null, loading: false });
+      toast.error(err.response?.data?.message || t("saErrDeleteFail"));
+    } finally { setDeletePreviewLoading(false); }
   };
 
   const saveAdmin = async () => {
@@ -413,7 +430,7 @@ export default function Societies() {
                     onSetLocation={() => openSocietyLocation(s)}
                     onCustomizeTheme={() => openThemeModal(s)}
                     onManagePermissions={() => openSocietyPermissions(s)}
-                    onDelete={() => setDeleteConfirm({ isOpen: true, id: s.id, loading: false })}
+                    onDelete={() => openDeletePreview(s)}
                   />
                 </div>
 
@@ -591,11 +608,34 @@ export default function Societies() {
         onClose={() => setDeleteConfirm({ isOpen: false, id: null, loading: false })}
         onConfirm={handleDeleteConfirm}
         title={t("saConfirmDelete") || "Delete Society"}
-        message={t("saSocDeleteMsg", "Are you sure you want to delete this society? This will remove all associated units, records, and accounts. This action cannot be undone.")}
+        subtitle={deleteConfirm.name || ""}
+        message={deletePreviewLoading ? t("saSocDeleteLoading") : t("saSocDeleteMsg", "Are you sure you want to delete this society? This will remove all associated units, records, and accounts. This action cannot be undone.")}
         confirmLabel={t("saSocDeleteLabel", "Delete Society")}
         cancelLabel={t("cancel") || "Cancel"}
         variant="danger"
         loading={deleteConfirm.loading}
+        confirmDisabled={deletePreviewLoading || deleteName !== (deleteConfirm.name || "")}
+        size="lg"
+        className="society-delete-dialog"
+        bodyStyle={{ padding: "22px 28px 24px", overflowY: "visible" }}
+        children={deletePreview && (
+          <div style={{ display: "grid", gap: 16 }}>
+            <div style={{ display: "grid", gap: 3, padding: "2px 0 4px", color: "var(--text-secondary)" }}>
+              <strong style={{ color: "var(--text-primary)", fontSize: 13 }}>{t("saSocDeletePermanent")}</strong>
+              <span style={{ fontSize: 12, lineHeight: 1.5 }}>{t("saSocDeleteSharedUsers")}</span>
+            </div>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 9 }}>
+                <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--text-secondary)" }}>{t("saSocDeleteImpact")}</span>
+                <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{Object.values(deletePreview.counts || {}).reduce((sum, count) => sum + Number(count || 0), 0)} {t("saSocDeleteRecords")}</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, maxHeight: 190, overflowY: "auto", paddingRight: 4 }}>
+                {Object.entries(deletePreview.counts || {}).filter(([, count]) => count > 0).map(([module, count]) => <div key={module} style={{ padding: "10px 11px", borderRadius: 12, background: "var(--glass-bg)", border: "1px solid var(--glass-border)", display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><span style={{ fontSize: 12, color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{module.replaceAll("_", " ")}</span><strong style={{ fontSize: 13, color: "var(--text-primary)" }}>{count}</strong></div>)}
+              </div>
+            </div>
+            <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 700, color: "var(--text-primary)" }}><span>{t("saSocDeleteTypeName")}</span><input className="input" value={deleteName} onChange={(e) => setDeleteName(e.target.value)} placeholder={deleteConfirm.name || ""} style={{ height: 46, borderRadius: 13, padding: "0 14px", border: deleteName === (deleteConfirm.name || "") ? "1px solid #22c55e" : undefined }} /></label>
+          </div>
+        )}
       />
 
       {/* ── SOCIETY DETAIL MODAL ── */}

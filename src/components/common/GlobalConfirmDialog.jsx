@@ -18,6 +18,12 @@ export default function GlobalConfirmDialog({
   variant = "danger",
   loading = false,
   icon: CustomIcon = null,
+  children = null,
+  confirmDisabled = false,
+  subtitle = "",
+  size = "sm",
+  className = "",
+  bodyStyle = {},
 }) {
   const iconConfig = {
     danger: {
@@ -54,6 +60,7 @@ export default function GlobalConfirmDialog({
         variant={variant === "danger" ? "delete" : variant === "success" ? "edit" : "primary"}
         onClick={onConfirm}
         loading={loading}
+        disabled={loading || confirmDisabled}
       >
         {confirmLabel}
       </GlobalButton>
@@ -65,7 +72,10 @@ export default function GlobalConfirmDialog({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      size="sm"
+      subtitle={subtitle}
+      size={size}
+      className={className}
+      bodyStyle={bodyStyle}
       footer={footer}
       icon={
         <span style={{ color: currentIconConfig.color }}>
@@ -83,6 +93,7 @@ export default function GlobalConfirmDialog({
           }}
         >
           {message}
+          {children}
         </p>
       </div>
     </GlobalModal>

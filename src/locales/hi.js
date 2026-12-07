@@ -123,6 +123,7 @@ const hi = {
   daysLeft:        "{n} दिन शेष",
   noEndDate:       "कोई समाप्ति तिथि नहीं",
   selectSociety:   "सोसायटी चुनें",
+  selectSocietyPlaceholder: "सोसायटी चुनें...",
   chooseSociety:   "— सोसायटी चुनें —",
   allSocietiesGlobalView: "सभी सोसायटियाँ (ग्लोबल व्यू)",
   pageOf:          "पृष्ठ {current} / {total}",
@@ -1180,7 +1181,13 @@ const hi = {
   saSocRowAdmin:      "एडमिन",
   saSocActionsAria:   "सोसाइटी क्रियाएँ",
   saSocDeleteLabel:   "सोसाइटी हटाएँ",
-  saSocDeleteMsg:     "क्या आप वाकई इस सोसाइटी को हटाना चाहते हैं? इससे सभी संबद्ध इकाइयाँ, रिकॉर्ड और खाते हट जाएँगे। यह क्रिया पूर्ववत नहीं की जा सकती।",
+  saSocDeleteMsg:     "क्या इस सोसाइटी और उसके सभी रिकॉर्ड को स्थायी रूप से हटाना है?",
+  saSocDeleteLoading: "हटाने का प्रभाव लोड हो रहा है…",
+  saSocDeletePermanent: "यह क्रिया पूर्ववत नहीं की जा सकती।",
+  saSocDeleteSharedUsers: "अन्य सोसाइटियों के उपयोगकर्ता सुरक्षित रहेंगे।",
+  saSocDeleteTypeName: "सोसाइटी का सटीक नाम लिखें",
+  saSocDeleteImpact: "प्रभाव सारांश",
+  saSocDeleteRecords: "रिकॉर्ड",
 
   // Confirm Discard modal
   cdTitle:    "सहेजे न गए बदलाव छोड़ें?",

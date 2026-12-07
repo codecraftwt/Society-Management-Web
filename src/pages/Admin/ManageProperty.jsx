@@ -919,7 +919,7 @@ export function AreaAssignModal({
                       >
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                           <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-primary)" }}>
-                            #{f.flat_number}
+                            {f.flat_number}
                           </span>
                           {hasArea ? (
                             <MdCheck size={12} color="var(--accent)" />

@@ -573,6 +573,17 @@ export default function Complaint() {
           className="relative z-50 flex items-center justify-end gap-2.5 flex-wrap shrink-0"
           style={{ overflow: "visible" }}
         >
+          {isSuperAdmin && (
+            <Select
+              className={`input ${styles.societySelect}`}
+              value={filterSocietyId}
+              onChange={(e) => { applySocietyFilter(e.target.value); setPage(1); }}
+              aria-label={t("selectSociety", "Select society")}
+            >
+              <option value="">{t("allSocieties") || "All Societies"}</option>
+              {societiesList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          )}
           {/* Export Dropdown */}
           <div className={styles.exportWrap} ref={exportWrapRef}>
             <button
@@ -680,19 +691,6 @@ export default function Complaint() {
           }}
           placeholder={t("compDate") || "Date Range"}
         />
-
-        {/* Super Admin Society Filter */}
-        {isSuperAdmin && (
-          <Select
-            className="input"
-            value={filterSocietyId}
-            onChange={(e) => { applySocietyFilter(e.target.value); setPage(1); }}
-            style={{ height: 42, minHeight: 42, fontSize: 13, borderRadius: 12, minWidth: 160 }}
-          >
-            <option value="">{t("allSocieties") || "All Societies"}</option>
-            {societiesList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </Select>
-        )}
 
         {/* Filters Toggle Button */}
         <button

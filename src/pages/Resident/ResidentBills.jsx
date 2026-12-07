@@ -547,7 +547,7 @@ export default function ResidentBills() {
                           })}
                           className="btn-primary self-start flex items-center gap-2 whitespace-nowrap"
                           style={{ borderRadius: 10, padding: "8px 16px", fontSize: 13 }}>
-                          {t("resBillPayNow")} <MdArrowForward size={14} />
+                          {t("resBillAcknowledge", "I Have Paid")} <MdArrowForward size={14} />
                         </button>
                       ) : null}
                     </div>
@@ -630,7 +630,7 @@ export default function ResidentBills() {
                               })}
                               className="btn-primary flex items-center gap-1 whitespace-nowrap"
                               style={{ borderRadius: 10, fontSize: 12, padding: "7px 14px" }}>
-                              {t("resBillPayNow")} <MdArrowForward size={13} />
+                              {t("resBillAcknowledge", "I Have Paid")} <MdArrowForward size={13} />
                             </button>
                           ) : null}
                         </div>
@@ -1096,7 +1096,7 @@ export default function ResidentBills() {
                       className="btn-primary flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                       style={{ borderRadius: 12, padding: "8px 18px", fontSize: 13 }}
                     >
-                      {t("resBillPayNow")} <MdArrowForward size={14} />
+                      {t("resBillAcknowledge", "I Have Paid")} <MdArrowForward size={14} />
                     </button>
                   )}
                 </div>

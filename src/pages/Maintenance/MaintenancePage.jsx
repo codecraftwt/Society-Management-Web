@@ -354,7 +354,7 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
                 key={mt.value}
                 onClick={() => setType(mt.value)}
                 aria-pressed={active}
-                className="relative rounded-2xl border p-4 text-left transition-all cursor-pointer hover:-translate-y-0.5 flex flex-col justify-between"
+                className="relative rounded-2xl border p-3.5 text-left transition-all cursor-pointer hover:-translate-y-0.5 flex flex-col justify-start"
                 onMouseEnter={(e) => {
                   if (active) return;
                   e.currentTarget.style.borderColor = "var(--accent-light)";
@@ -367,9 +367,8 @@ function ConfigForm({ initial, onClose, onSuccessClose, onSaved, isSuperAdmin = 
                   borderColor: active ? "var(--accent)" : "var(--input-border)",
                   background: active ? "var(--accent-soft)" : "var(--card-inner-bg)",
                   boxShadow: active
-                    ? "0 0 0 1.5px var(--accent), 0 8px 20px rgba(79,70,229,0.12)"
+                    ? "0 0 0 1.5px var(--accent), 0 10px 24px rgba(79,70,229,0.14)"
                     : "0 2px 8px rgba(15,23,42,0.03)",
-                  minHeight: 118,
                 }}
               >
                 <div className="flex items-center justify-between w-full mb-2.5">
@@ -945,22 +944,26 @@ function GenerateModal({ configs, onClose, onGenerated }) {
           </div>
 
           {/* Rate Configurations to Apply (scope is already stored on each configuration) */}
-          <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-              <Label>{t("mntSelectBillType")}</Label>
-              <span className="text-xs text-indigo-400 font-semibold">{t("mntSelectOneBillType")}</span>
+          <div style={{ padding: "16px", borderRadius: 18, border: "1px solid rgba(99,102,241,0.18)", background: "linear-gradient(135deg, rgba(99,102,241,0.06), var(--card-inner-bg))" }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
+              <div>
+                <Label>{t("mntSelectBillType")}</Label>
+                <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--text-secondary)" }}>{t("mntSelectBillTypeHint", "Choose the maintenance configuration to apply to this billing cycle.")}</p>
+              </div>
+              <span style={{ flexShrink: 0, padding: "5px 9px", borderRadius: 999, fontSize: 10, fontWeight: 800, color: "#818cf8", background: "rgba(129,140,248,0.12)", border: "1px solid rgba(129,140,248,0.22)" }}>{t("mntSelectOneBillType")}</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {billable.map((c) => {
                 const isSel = String(selectedRateId) === String(c.id);
                 return (
                   <label
                     key={c.id}
-                    className="flex items-center gap-3 rounded-xl border p-3 cursor-pointer transition-all"
+                    className="flex items-center gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all"
                     style={{
-                      borderColor: isSel ? "rgba(99,102,241,0.6)" : "var(--glass-border)",
-                      background: isSel ? "rgba(99,102,241,0.14)" : "var(--card-inner-bg)",
-                      boxShadow: isSel ? "0 4px 14px -2px rgba(99,102,241,0.25)" : "none",
+                      borderColor: isSel ? "#818cf8" : "var(--glass-border)",
+                      background: isSel ? "linear-gradient(135deg, rgba(99,102,241,0.18), rgba(129,140,248,0.08))" : "var(--card-bg)",
+                      boxShadow: isSel ? "0 8px 22px -8px rgba(99,102,241,0.65)" : "0 2px 8px rgba(15,23,42,0.06)",
+                      transform: isSel ? "translateY(-1px)" : "none",
                     }}
                   >
                     <input
@@ -968,7 +971,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
                       name="maintenance_rate_select"
                       checked={isSel}
                       onChange={() => setSelectedRateId(c.id)}
-                      className="accent-indigo-500 w-4 h-4 cursor-pointer"
+                      className="accent-indigo-500 w-4 h-4 cursor-pointer shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
@@ -981,7 +984,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
                         <span className="text-[11px] text-secondary block font-medium">{t("mntFlatTypeTw", { type: tFlatLabel(t, c.flat_type) })}</span>
                       )}
                     </div>
-                    <span className="text-xs font-extrabold text-emerald-400 shrink-0">
+                    <span style={{ padding: "6px 8px", borderRadius: 10, background: isSel ? "rgba(16,185,129,0.14)" : "rgba(16,185,129,0.08)", color: "#10b981", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" }}>
                       {c.maintenance_type === "SQ_FEET"
                         ? (String(c.sqft_charge_mode || "RATE").toUpperCase() === "FIXED"
                           ? formatMoney(c.owner_amount ?? 0)
@@ -1006,7 +1009,7 @@ function GenerateModal({ configs, onClose, onGenerated }) {
             const tenantBase = tenantRes?.amount != null
               ? Number(tenantRes.amount)
               : (selRate?.tenant_amount != null && Number(selRate.tenant_amount) > 0
-                  ? Number(selRate.owner_amount ?? selRate.amount ?? 0) + Number(selRate.tenant_amount)
+                  ? Number(selRate.tenant_amount)
                   : null);
             return (
               <LateFeeGenerateSection

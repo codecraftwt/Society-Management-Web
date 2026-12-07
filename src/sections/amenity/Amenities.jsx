@@ -172,6 +172,11 @@ export default function Amenities() {
     }
     setSubmitting(true);
     try {
+      if (isSuperAdmin && !editingAmenity && (!activeSocietyId || activeSocietyId === "ALL")) {
+        showWarning(t("selectSocietyPlaceholder", "Choose a society first."));
+        setSubmitting(false);
+        return;
+      }
       const nameErr = getTitleError(form.name, "Amenity name");
       if (nameErr) { showWarning(nameErr); setSubmitting(false); return; }
       const capErr = getNumberError(form.capacity, "Capacity", { min: 1, allowZero: false });
@@ -183,6 +188,7 @@ export default function Amenities() {
       }
       if (form.booking_type === "SLOT" && (!form.opening_time || !form.closing_time)) { showWarning(t("amenErrTime")); setSubmitting(false); return; }
       const payload = {
+        ...(isSuperAdmin && !editingAmenity ? { society_id: activeSocietyId } : {}),
         name: form.name.trim(),
         type: form.type,
         booking_type: form.booking_type,
@@ -447,6 +453,14 @@ export default function Amenities() {
           requestCloseForm={requestCloseForm}
           submitAmenity={submitAmenity}
           markDirty={() => { dirtyRef.current = true; }}
+          isSuperAdmin={isSuperAdmin}
+          societiesList={societies}
+          selectedSocietyId={selectedSocietyId}
+          onSocietyChange={(value) => {
+            setSelectedSocietyId(value);
+            localStorage.setItem("superadmin_society_filter", value || "ALL");
+            window.dispatchEvent(new Event("superadmin-society-scope-change"));
+          }}
         />
       )}
 

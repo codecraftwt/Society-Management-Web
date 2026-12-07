@@ -125,6 +125,7 @@ const mr = {
   daysLeft:        "{n} दिवस शिल्लक",
   noEndDate:       "समाप्ती तारीख नाही",
   selectSociety:   "सोसायटी निवडा",
+  selectSocietyPlaceholder: "सोसायटी निवडा...",
   chooseSociety:   "— सोसायटी निवडा —",
   allSocietiesGlobalView: "सर्व सोसायट्या (ग्लोबल व्ह्यू)",
   pageOf:          "पृष्ठ {current} / {total}",
@@ -1118,7 +1119,13 @@ const mr = {
   saSocRowAdmin:      "अ‍ॅडमिन",
   saSocActionsAria:   "सोसायटी क्रिया",
   saSocDeleteLabel:   "सोसायटी हटवा",
-  saSocDeleteMsg:     "तुम्हाला खरोखर ही सोसायटी हटवायची आहे का? यामुळे सर्व संबंधित युनिट्स, रेकॉर्ड आणि खाती काढून टाकली जातील. ही क्रिया पूर्ववत करता येणार नाही.",
+  saSocDeleteMsg:     "ही सोसायटी आणि तिचे सर्व रेकॉर्ड कायमचे हटवायचे आहेत का?",
+  saSocDeleteLoading: "हटवण्याचा परिणाम लोड होत आहे…",
+  saSocDeletePermanent: "ही क्रिया पूर्ववत करता येणार नाही.",
+  saSocDeleteSharedUsers: "इतर सोसायट्यांतील वापरकर्ते सुरक्षित राहतील.",
+  saSocDeleteTypeName: "सोसायटीचे अचूक नाव टाइप करा",
+  saSocDeleteImpact: "परिणामाचा सारांश",
+  saSocDeleteRecords: "रेकॉर्ड",
 
   // Confirm Discard modal
   cdTitle:    "न जतलेले बदल टाकून द्यायचे?",

@@ -1768,3 +1768,16 @@ html.light.role-theme .sa-root button.text-white {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
+.society-delete-dialog .sa-modal-icon {
+  background: linear-gradient(145deg, #ef4444, #be123c) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(239, 68, 68, 0.28) !important;
+}
+
+.society-delete-dialog .sa-modal-header {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.07), transparent);
+}
+
+.society-delete-dialog .sa-modal-footer {
+  background: linear-gradient(180deg, rgba(248, 247, 255, 0.7), rgba(244, 242, 252, 0.96));
+}

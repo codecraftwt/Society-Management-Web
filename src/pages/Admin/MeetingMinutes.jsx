@@ -4,7 +4,6 @@ import { buildMasterUrl } from "../../utils/masterNavigation";
 import {
   MdEventNote,
   MdAdd,
-  MdRefresh,
   MdVisibility,
   MdEdit,
   MdDelete,
@@ -27,9 +26,11 @@ import Pagination from "../../components/common/Pagination";
 import MeetingMinutesFormModal from "../../components/admin/MeetingMinutesFormModal";
 import MeetingMinutesDetailModal from "../../components/admin/MeetingMinutesDetailModal";
 import { meetingMinutesService } from "../../services/meetingMinutesService";
+import { useLang } from "../../context/LanguageContext";
 
 export default function MeetingMinutes() {
   const { user } = useContext(AuthContext);
+  const { t } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
   const isSuperAdmin =
@@ -238,7 +239,7 @@ export default function MeetingMinutes() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2.5 xl:justify-end">
           {isSuperAdmin && (
             <Select
               className="input h-10 text-xs sm:w-52"
@@ -262,6 +263,7 @@ export default function MeetingMinutes() {
           <GlobalButton
             variant="secondary"
             onClick={() => navigate(buildMasterUrl("meeting-types", location.pathname, societyId))}
+            style={{ height: 42, borderRadius: 12 }}
           >
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               {t("masterManageMeetingTypes", "Manage Meeting Types")}
@@ -271,6 +273,7 @@ export default function MeetingMinutes() {
             <GlobalButton
               variant="secondary"
               onClick={() => setCatModalOpen(true)}
+              style={{ height: 42, borderRadius: 12 }}
             >
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <MdAdd size={17} />
@@ -278,28 +281,11 @@ export default function MeetingMinutes() {
               </span>
             </GlobalButton>
           )}
-          <GlobalButton
-            variant="secondary"
-            onClick={fetchMeetings}
-            disabled={loading}
-          >
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <MdRefresh size={16} />
-              Refresh
-            </span>
-          </GlobalButton>
-          <GlobalButton
-            variant="secondary"
-            onClick={() => navigate(buildMasterUrl("meeting-types", location.pathname, societyId))}
-          >
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              {t("masterManageMeetingTypes", "Manage Meeting Types")}
-            </span>
-          </GlobalButton>
           {canCreate && (
             <GlobalButton
               variant="primary"
               onClick={handleOpenCreate}
+              style={{ height: 42, borderRadius: 12, boxShadow: "0 8px 18px rgba(139,92,246,.22)" }}
             >
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <MdAdd size={18} />
@@ -312,14 +298,14 @@ export default function MeetingMinutes() {
 
       {/* Category Dropdown, Date Range & Search Bar */}
       <div
-        className="p-3.5 rounded-2xl mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+        className="p-3.5 rounded-2xl mb-5 flex flex-col lg:flex-row lg:flex-nowrap lg:items-center justify-between gap-3"
         style={{
           background: "var(--card-bg)",
           border: "1.5px solid var(--glass-border)",
           boxShadow: "var(--shadow-sm)",
         }}
       >
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 min-w-0">
           <Select
             className="input h-10 text-xs sm:w-52"
             value={categoryFilter}
@@ -378,7 +364,7 @@ export default function MeetingMinutes() {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 lg:ml-auto justify-end">
+        <div className="flex items-center gap-2.5 lg:ml-auto justify-end shrink-0">
           <ExpandableSearch
             placeholder="Search meeting title or agenda…"
             value={search}

@@ -301,7 +301,7 @@ export default function SuperAdminFinancialReport() {
     <div className="page-root animate-fadeIn" style={{ overflowX: "hidden" }}>
 
       {/* ── HEADER ── */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "nowrap", gap: 18, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <button onClick={() => navigate(-1)} style={{ width: 36, height: 36, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--card-inner-bg)", border: "1px solid var(--glass-border)", cursor: "pointer", color: "var(--text-secondary)", flexShrink: 0 }}>
             <MdArrowBack size={18} />
@@ -315,8 +315,8 @@ export default function SuperAdminFinancialReport() {
             {isSuperAdmin && activeSocietyName && <span className="sa-society-context">{t("rptViewing") || "Viewing"}: {activeSocietyName}</span>}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {isSuperAdmin && <Select className="input sa-society-select" value={societyId} onChange={(e) => handleSectionSocietyChange(e.target.value)} style={{ minWidth: 190, height: 38 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, flexWrap: "nowrap", whiteSpace: "nowrap", overflowX: "auto", flexShrink: 0, maxWidth: "52%", paddingBottom: 2 }}>
+          {isSuperAdmin && <Select className="input sa-society-select" value={societyId} onChange={(e) => handleSectionSocietyChange(e.target.value)} style={{ width: 230, minWidth: 230, height: 38, flex: "0 0 230px" }}>
             <option value="ALL">{t("rptAllSocieties") || "All Societies"}</option>
             {societies.map((society) => <option key={society.id} value={society.id}>{society.name}</option>)}
           </Select>}

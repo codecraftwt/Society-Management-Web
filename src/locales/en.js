@@ -123,6 +123,7 @@ const en = {
   daysLeft:        "{n}d left",
   noEndDate:       "No end date",
   selectSociety:   "Select Society",
+  selectSocietyPlaceholder: "Select a society...",
   chooseSociety:   "— Choose a Society —",
   allSocietiesGlobalView: "All Societies (Global View)",
   pageOf:          "Page {current} of {total}",
@@ -1169,7 +1170,13 @@ const en = {
   saSocRowAdmin:      "ADMIN",
   saSocActionsAria:   "Society actions",
   saSocDeleteLabel:   "Delete Society",
-  saSocDeleteMsg:     "Are you sure you want to delete this society? This will remove all associated units, records, and accounts. This action cannot be undone.",
+  saSocDeleteMsg:     "Permanently delete this society and all its records?",
+  saSocDeleteLoading: "Loading deletion impact…",
+  saSocDeletePermanent: "This action cannot be undone.",
+  saSocDeleteSharedUsers: "Users in other societies will be preserved.",
+  saSocDeleteTypeName: "Type the exact society name",
+  saSocDeleteImpact: "Impact summary",
+  saSocDeleteRecords: "records",
 
   // Confirm Discard modal
   cdTitle:    "Discard unsaved changes?",

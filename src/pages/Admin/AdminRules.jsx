@@ -14,6 +14,7 @@ import {
   MdGavel,
   MdImage,
   MdAccessTime,
+  MdCategory,
 } from "react-icons/md";
 import { AuthContext } from "../../context/AuthContext";
 import API from "../../services/api";
@@ -438,8 +439,8 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--divider)] shadow-sm">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--divider)] shadow-sm">
+        <div className="min-w-0">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500">
               <MdGavel className="text-2xl" />
@@ -455,10 +456,10 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2.5 xl:justify-end">
           {/* Super Admin Society Filter */}
           {isSuperAdmin && societiesList.length > 0 && (
-            <div className="min-w-[200px]">
+            <div className="min-w-[220px]">
               <Select
                 value={filterSocietyId}
                 onChange={(e) => {
@@ -466,7 +467,9 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
                   localStorage.setItem("superadmin_society_filter", e.target.value);
                 }}
                 options={societiesList.map((s) => ({ value: s.id.toString(), label: s.name }))}
-                placeholder="Select Society"
+                placeholder={t("selectSocietyPlaceholder", "Select a society...")}
+                aria-label={t("selectSociety", "Select society")}
+                style={{ height: 42, borderRadius: 12, fontSize: 13, fontWeight: 600 }}
               />
             </div>
           )}
@@ -478,7 +481,10 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
               <GlobalButton
                 onClick={() => window.location.assign(buildMasterUrl("rule-categories", window.location.pathname, isSuperAdmin ? filterSocietyId : ""))}
                 variant="secondary"
+                icon={MdCategory}
                 className="whitespace-nowrap shrink-0"
+                style={{ height: 42, borderRadius: 12, border: "1px solid rgba(139,92,246,.28)", background: "linear-gradient(135deg, rgba(139,92,246,.13), rgba(99,102,241,.06))", color: "var(--accent)" }}
+                title={t("masterManageRuleCats", "Manage Categories")}
               >
                 {t("masterManageRuleCats", "Manage Categories")}
               </GlobalButton>
@@ -490,6 +496,7 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
                 variant="primary"
                 icon={MdAdd}
                 className="whitespace-nowrap shrink-0"
+                style={{ height: 42, borderRadius: 12, boxShadow: "0 8px 18px rgba(139,92,246,.22)" }}
               >
                 New Rule
               </GlobalButton>
@@ -1364,4 +1371,3 @@ export default function AdminRules({ defaultSuperAdmin = false }) {
     </div>
   );
 }
-

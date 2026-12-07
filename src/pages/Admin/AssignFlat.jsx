@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useMemo, useContext } from "react";
 import { createPortal } from "react-dom";
 
 import API from "../../services/api";
+import { listMasterCategories } from "../../services/masterCategoryService";
 
 import { useLang } from "../../context/LanguageContext";
 
@@ -27,6 +28,10 @@ import Select from "../../components/common/Select";
 import GlobalButton from "../../components/common/GlobalButton";
 
 import ExpandableSearch from "../../components/common/ExpandableSearch";
+
+import AdminTenantAssignWizard from "../../components/admin/AdminTenantAssignWizard";
+
+import { hasPermission } from "../../utils/permissions";
 
 import { getRequiredError } from "../../utils/validators";
 
@@ -406,6 +411,14 @@ function SummaryRow({ label, value, icon }) {
 
 function AssignWizard({ onClose, onSuccess }) {
 
+  const { user } = useContext(AuthContext);
+
+  const canAssignTenant = hasPermission(user, "resident", "create");
+
+  const [assignMode, setAssignMode] = useState(canAssignTenant ? "" : "OWNER");
+
+  const [modeConfirmed, setModeConfirmed] = useState(!canAssignTenant);
+
   const [step, setStep] = useState(1);
 
   const [submitting, setSubmitting] = useState(false);
@@ -425,6 +438,8 @@ function AssignWizard({ onClose, onSuccess }) {
 
 
   const [propertyType, setPropertyType] = useState("");
+  const [propertyCategories, setPropertyCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
 
   const [selectedBlockId, setSelectedBlockId] = useState("");
 
@@ -450,7 +465,10 @@ function AssignWizard({ onClose, onSuccess }) {
 
 
 
-  const isApartment = propertyType === "APARTMENT";
+  const selectedCategory = propertyCategories.find((c) => String(c.id) === String(selectedCategoryId)) || null;
+  const isApartment = selectedCategory
+    ? selectedCategory.layout_mode === "MULTI_FLOOR"
+    : propertyType === "APARTMENT";
 
   const totalSteps = isApartment ? 5 : 4;
 
@@ -472,15 +490,19 @@ function AssignWizard({ onClose, onSuccess }) {
 
       API.get("/users/resident?limit=1000"), // ✅ FETCH ALL RESIDENTS for multi-flat feature
 
-      API.get("/parking-slots/available")
+      API.get("/parking-slots/available"),
 
-    ]).then(([flatRes, residentRes, slotRes]) => {
+      listMasterCategories("property", { activeOnly: true }).catch(() => [])
+
+    ]).then(([flatRes, residentRes, slotRes, catRows]) => {
 
       setAllFlats(flatRes.data || []);
 
       setResidents(residentRes.data?.data || residentRes.data || []); // Handle paginated response
 
       setAvailableSlots(slotRes.data || []);
+
+      setPropertyCategories(Array.isArray(catRows) ? catRows : []);
 
     }).catch(console.error)
 
@@ -526,13 +548,25 @@ function AssignWizard({ onClose, onSuccess }) {
 
       const isRH = f.floor_id == null;
 
-      if (propertyType === "APARTMENT" && isRH) return;
+      const blockObj = f.Block || f.Floor?.Block;
 
-      if (propertyType === "ROW_HOUSE" && !isRH) return;
+      const blockCatId = blockObj?.property_category_id || null;
 
-      const blockId = f.Block?.id || f.Floor?.Block?.id;
+      if (selectedCategoryId && blockCatId) {
 
-      const blockName = f.Block?.name || f.Floor?.Block?.name;
+        if (String(blockCatId) !== String(selectedCategoryId)) return;
+
+      } else {
+
+        if (isApartment && isRH) return;
+
+        if (!isApartment && !isRH) return;
+
+      }
+
+      const blockId = blockObj?.id;
+
+      const blockName = blockObj?.name;
 
       if (blockId && !seen.has(blockId)) {
 
@@ -834,6 +868,26 @@ function AssignWizard({ onClose, onSuccess }) {
 
 
 
+  if (canAssignTenant && modeConfirmed && assignMode === "TENANT") {
+
+    return (
+
+      <AdminTenantAssignWizard
+
+        onClose={onClose}
+
+        onSuccess={onSuccess}
+
+        onSwitchToOwner={() => setAssignMode("OWNER")}
+
+      />
+
+    );
+
+  }
+
+
+
   if (loadingDropdowns) {
 
     return (
@@ -858,6 +912,108 @@ function AssignWizard({ onClose, onSuccess }) {
 
 
 
+  if (canAssignTenant && !modeConfirmed) {
+    const modeCards = [
+      {
+        value: "OWNER",
+        title: "Assign Owner",
+        subtitle: "Permanent property owner",
+        icon: <MdHome size={20} style={{ color: "#5B8DEF" }} />,
+        color: "#5B8DEF",
+        colorBg: "rgba(91,141,239,0.12)",
+      },
+      {
+        value: "TENANT",
+        title: "Assign Tenant",
+        subtitle: "Vacant unit rental",
+        icon: <MdPerson size={20} style={{ color: "#10b981" }} />,
+        color: "#10b981",
+        colorBg: "rgba(16,185,129,0.12)",
+      },
+    ];
+    return (
+      <div className="modal-scroll-thin" style={modalShellStyle} onClick={(e) => e.stopPropagation()}>
+        {modalHeader}
+        <div style={{ padding: "20px 24px 24px" }}>
+          <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "0 0 12px" }}>
+            Choose how you want to assign this property:
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            {modeCards.map((card) => {
+              const selected = assignMode === card.value;
+              return (
+                <button
+                  key={card.value}
+                  type="button"
+                  onClick={() => setAssignMode(card.value)}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    gap: 10,
+                    padding: "16px 14px",
+                    borderRadius: 14,
+                    cursor: "pointer",
+                    textAlign: "left",
+                    background: selected ? card.colorBg : "var(--card-inner-bg)",
+                    border: `1.5px solid ${selected ? card.color : "var(--glass-border)"}`,
+                    boxShadow: selected ? `0 6px 18px ${card.colorBg}` : "none",
+                    transition: "all 0.18s ease",
+                    position: "relative",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      background: card.colorBg,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {card.icon}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-primary)" }}>
+                      {card.title}
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
+                      {card.subtitle}
+                    </div>
+                  </div>
+                  {selected && (
+                    <MdCheckCircle
+                      size={18}
+                      style={{ position: "absolute", top: 12, right: 12, color: card.color }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, paddingTop: 16, borderTop: "1px solid var(--glass-border)", marginTop: 20 }}>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid var(--glass-border)", background: "transparent", color: "var(--text-secondary)", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
+            >
+              Cancel
+            </button>
+            <GlobalButton
+              type="button"
+              disabled={!assignMode}
+              onClick={() => setModeConfirmed(true)}
+            >
+              Next →
+            </GlobalButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
 
     <div className="modal-scroll-thin" style={modalShellStyle} onClick={(e) => e.stopPropagation()}>
@@ -867,6 +1023,8 @@ function AssignWizard({ onClose, onSuccess }) {
 
 
       <div style={{ padding: "20px 24px 24px" }}>
+
+      
 
       <StepIndicator step={step} total={totalSteps} labels={stepLabels} />
 
@@ -886,51 +1044,45 @@ function AssignWizard({ onClose, onSuccess }) {
 
       {/* ── STEP 1: Property Type ── */}
 
-      {step === 1 && (
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-          <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>{t("afPropertyQuestion")}</p>
-
-          <SelectionCard
-
-            icon={<MdApartment size={20} style={{ color: "#94B5F5" }} />}
-
-            title={t("afApartmentTitle")}
-
-            subtitle={t("afApartmentSub")}
-
-            selected={propertyType === "APARTMENT"}
-
-            onClick={() => { setPropertyType("APARTMENT"); setSelectedBlockId(""); setSelectedFloorId(""); setSelectedFlatId(""); setSelectedFlat(null); }}
-
-            color="#5B8DEF"
-
-            colorBg="rgba(91,141,239,0.10)"
-
-          />
-
-          <SelectionCard
-
-            icon={<MdHomeWork size={20} style={{ color: "#34d399" }} />}
-
-            title={t("afRowHouseTitle")}
-
-            subtitle={t("afRowHouseSub")}
-
-            selected={propertyType === "ROW_HOUSE"}
-
-            onClick={() => { setPropertyType("ROW_HOUSE"); setSelectedBlockId(""); setSelectedFloorId(""); setSelectedFlatId(""); setSelectedFlat(null); }}
-
-            color="#10b981"
-
-            colorBg="rgba(16,185,129,0.10)"
-
-          />
-
-        </div>
-
-      )}
+      {step === 1 && (() => {
+        const propertyTypeOptions =
+          propertyCategories.length > 0
+            ? propertyCategories.map((cat) => {
+                const isMulti = cat.layout_mode === "MULTI_FLOOR";
+                return {
+                  value: String(cat.id),
+                  label: cat.name,
+                  catId: String(cat.id),
+                  type: isMulti ? "APARTMENT" : "ROW_HOUSE",
+                };
+              })
+            : [
+                { value: "APARTMENT", label: t("afApartmentTitle"), catId: "", type: "APARTMENT" },
+                { value: "ROW_HOUSE", label: t("afRowHouseTitle"), catId: "", type: "ROW_HOUSE" },
+              ];
+        const currentVal = selectedCategoryId ? String(selectedCategoryId) : propertyType;
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 4 }}>{t("afPropertyQuestion")}</p>
+            <Select
+              value={currentVal}
+              placeholder="Select property type..."
+              options={propertyTypeOptions.map((o) => ({ value: o.value, label: o.label }))}
+              onChange={(e) => {
+                const val = e?.target ? e.target.value : e;
+                const picked = propertyTypeOptions.find((o) => o.value === String(val));
+                if (!picked) return;
+                setPropertyType(picked.type);
+                setSelectedCategoryId(picked.catId);
+                setSelectedBlockId("");
+                setSelectedFloorId("");
+                setSelectedFlatId("");
+                setSelectedFlat(null);
+              }}
+            />
+          </div>
+        );
+      })()}
 
 
 
@@ -2372,7 +2524,26 @@ export default function AssignFlat() {
 
                         </td>
 
-                        <td className="px-5 py-3"><ResidentTypeBadge type={flat.User?.resident_type || "OWNER"} /></td>
+                        <td className="px-5 py-3">
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                            <ResidentTypeBadge type={flat.User?.resident_type || "OWNER"} />
+                            {flat.active_rent?.monthly_rent ? (
+                              <span
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  padding: "2px 8px",
+                                  borderRadius: 999,
+                                  background: "rgba(16,185,129,0.12)",
+                                  color: "#10b981",
+                                  border: "1px solid rgba(16,185,129,0.25)",
+                                }}
+                              >
+                                ₹{Number(flat.active_rent.monthly_rent).toLocaleString("en-IN")}/mo
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
 
                         <td className="px-5 py-3 text-right">
 
@@ -2447,6 +2618,21 @@ export default function AssignFlat() {
                             {!isRH && <BhkBadge type={flat.flat_type} />}
 
                             <ResidentTypeBadge type={flat.User?.resident_type || "OWNER"} />
+                            {flat.active_rent?.monthly_rent ? (
+                              <span
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: 700,
+                                  padding: "2px 7px",
+                                  borderRadius: 999,
+                                  background: "rgba(16,185,129,0.12)",
+                                  color: "#10b981",
+                                  border: "1px solid rgba(16,185,129,0.25)",
+                                }}
+                              >
+                                ₹{Number(flat.active_rent.monthly_rent).toLocaleString("en-IN")}/mo
+                              </span>
+                            ) : null}
 
                           </div>
 

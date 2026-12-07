@@ -57,6 +57,14 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.societySelect {
+  height: 42px;
+  min-height: 42px;
+  min-width: 190px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
 .headerSelect { min-width: 185px; }
 .exportBtn {
   height: 38px;

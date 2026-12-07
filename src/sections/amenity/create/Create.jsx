@@ -19,6 +19,10 @@ export default function Create({
   requestCloseForm,
   submitAmenity,
   markDirty,
+  isSuperAdmin = false,
+  societiesList = [],
+  selectedSocietyId = "",
+  onSocietyChange,
 }) {
   const { t } = useLang();
 
@@ -72,6 +76,7 @@ export default function Create({
         {/* Modal Body */}
         <div style={{ padding: "20px 24px 24px", overflowY: "auto", flex: 1 }}>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 14 }}>
+            {isSuperAdmin && !editingAmenity && <div style={{ gridColumn: isMobile ? "1" : "span 2" }}><Label>{t("selectSociety", "Select society")} *</Label><Select style={inputStyle} value={selectedSocietyId || ""} onChange={(e) => onSocietyChange?.(e.target.value)}><option value="">{t("selectSocietyPlaceholder", "Choose a society")}</option>{societiesList.map((society) => <option key={society.id} value={society.id}>{society.name}</option>)}</Select></div>}
             <div><Label>{t("amenFieldName")}</Label><input style={inputStyle} placeholder={t("amenFieldNamePlaceholder")} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
             <div><Label>{t("amenFieldBookingType")}</Label><Select style={inputStyle} value={form.booking_type} onChange={e => setForm({ ...form, booking_type: e.target.value })}><option value="SLOT">{t("amenSlotBased")}</option><option value="FULL_DAY">{t("amenFullDay")}</option></Select></div>
             <div><Label>{t("amenFieldPricing")}</Label><Select style={inputStyle} value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}><option value="FREE">{t("amenFreeAccess")}</option><option value="PAID">{t("amenPaid")}</option></Select></div>
