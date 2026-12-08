@@ -56,7 +56,7 @@ export async function downloadMediaFile(item, index = 0) {
     return { ok: true, filename };
   } catch {
     const anchor = document.createElement("a");
-    anchor.href = item.url;
+    anchor.href = resolveMediaUrl(item.url);
     anchor.download = filename;
     anchor.target = "_blank";
     anchor.rel = "noopener";

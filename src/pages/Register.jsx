@@ -19,6 +19,8 @@ import {
   MdGavel,
 } from "react-icons/md";
 import PdfViewer from "../components/common/PdfViewer";
+import { AuthImage } from "../components/common/AuthMedia";
+import { resolveMediaUrl } from "../config/apiConfig";
 import { validateUploadFile } from "../utils/validators";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import {
@@ -1426,7 +1428,7 @@ function Register() {
                   title="Click to choose profile picture"
                 >
                   {profilePicPreview ? (
-                    <img
+                    <AuthImage
                       src={profilePicPreview}
                       alt="Profile Preview"
                       className="reg-avatar-img"
@@ -1502,8 +1504,8 @@ function Register() {
                 >
                   {aadharPreview ? (
                     <div className="reg-doc-preview-content">
-                      {aadharPreview.startsWith("data:image") || aadharPreview.startsWith("http") ? (
-                        <img
+                      {aadharPreview.startsWith("data:image") || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(aadharPreview) || (aadharPreview.startsWith("http") && !/\.pdf(\?|$)/i.test(aadharPreview)) ? (
+                        <AuthImage
                           src={aadharPreview}
                           alt="Aadhaar"
                           className="reg-doc-thumb"
@@ -1559,8 +1561,8 @@ function Register() {
                 >
                   {panPreview ? (
                     <div className="reg-doc-preview-content">
-                      {panPreview.startsWith("data:image") || panPreview.startsWith("http") ? (
-                        <img
+                      {panPreview.startsWith("data:image") || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(panPreview) || (panPreview.startsWith("http") && !/\.pdf(\?|$)/i.test(panPreview)) ? (
+                        <AuthImage
                           src={panPreview}
                           alt="PAN"
                           className="reg-doc-thumb"
@@ -2056,7 +2058,7 @@ function Register() {
                             onClick={() => {
                               const docUrl = rule.current_version?.id
                                 ? `${API.defaults.baseURL || "http://localhost:5000/api"}/auth/registration-rules/${rule.current_version.id}/document`
-                                : rule.current_version.file_url;
+                                : resolveMediaUrl(rule.current_version.file_url);
                               setPreviewPdfUrl(docUrl);
                               setPreviewPdfName(
                                 rule.current_version.document_name || `${rule.title}.pdf`

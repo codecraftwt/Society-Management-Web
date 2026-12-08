@@ -7,6 +7,7 @@ import {
   MdVisibility, MdVisibilityOff, MdCheckCircle, MdOpenInNew
 , MdEmail, MdPhone, MdLocationOn, MdEvent, MdErrorOutline, MdInfoOutline, MdPerson } from "react-icons/md";
 import { toast } from "react-toastify";
+import { openAuthorizedMedia } from "../../components/common/AuthMedia";
 import { AuthContext } from "../../context/AuthContext";
 import GlobalButton from "../../components/common/GlobalButton";
 import useUnsavedDirty from "../../hooks/useUnsavedDirty";
@@ -1105,18 +1106,17 @@ export default function MyProperties() {
                 ) : tenantDocs ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {tenantDocs.aadhar_url ? (
-                      <a
-                        href={tenantDocs.aadhar_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-card-inner-bg border border-glass-border hover:border-blue-500/40 text-xs font-bold text-primary transition group no-underline"
+                      <button
+                        type="button"
+                        onClick={() => openAuthorizedMedia(tenantDocs.aadhar_url)}
+                        className="flex items-center justify-between p-3 rounded-xl bg-card-inner-bg border border-glass-border hover:border-blue-500/40 text-xs font-bold text-primary transition group no-underline cursor-pointer"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <MdBadge className="text-blue-500 shrink-0" size={18} />
                           <span className="truncate">{t("rpropAadhar", "Aadhar Card")}</span>
                         </div>
                         <MdOpenInNew className="text-secondary group-hover:text-blue-500 shrink-0" size={16} />
-                      </a>
+                      </button>
                     ) : (
                       <div className="flex items-center gap-2 p-3 rounded-xl bg-card-inner-bg border border-glass-border text-xs text-secondary">
                         <MdBadge size={18} />
@@ -1125,18 +1125,17 @@ export default function MyProperties() {
                     )}
 
                     {tenantDocs.pan_url ? (
-                      <a
-                        href={tenantDocs.pan_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-card-inner-bg border border-glass-border hover:border-blue-500/40 text-xs font-bold text-primary transition group no-underline"
+                      <button
+                        type="button"
+                        onClick={() => openAuthorizedMedia(tenantDocs.pan_url)}
+                        className="flex items-center justify-between p-3 rounded-xl bg-card-inner-bg border border-glass-border hover:border-blue-500/40 text-xs font-bold text-primary transition group no-underline cursor-pointer"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <MdCreditCard className="text-purple-500 shrink-0" size={18} />
                           <span className="truncate">{t("rpropPAN", "PAN Card")}</span>
                         </div>
                         <MdOpenInNew className="text-secondary group-hover:text-purple-500 shrink-0" size={16} />
-                      </a>
+                      </button>
                     ) : (
                       <div className="flex items-center gap-2 p-3 rounded-xl bg-card-inner-bg border border-glass-border text-xs text-secondary">
                         <MdCreditCard size={18} />

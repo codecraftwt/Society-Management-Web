@@ -12,6 +12,7 @@ import {
 import PdfViewer from "../../components/common/PdfViewer";
 import GlobalModal from "../../components/common/GlobalModal";
 import GlobalButton from "../../components/common/GlobalButton";
+import { AuthImage } from "../../components/common/AuthMedia";
 import { useCustomAlert } from "../../context/CustomAlertContext";
 
 import Pagination from "../../components/common/Pagination";
@@ -616,7 +617,7 @@ const [totalPages, setTotalPages] = useState(1);
           {filePreview.isPdf ? (
             <PdfViewer url={filePreview.fullUrl} fileName={filePreview.name} />
           ) : (
-            <img src={filePreview.fullUrl} alt={filePreview.name} className="w-full rounded-xl" />
+            <AuthImage src={filePreview.fullUrl} alt={filePreview.name} className="w-full rounded-xl" />
           )}
         </GlobalModal>
       )}
@@ -627,7 +628,7 @@ const [totalPages, setTotalPages] = useState(1);
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setLightbox(null)}
         >
-          <img src={lightbox} alt="Preview" className="max-w-full max-h-[90vh] rounded-xl" />
+          <AuthImage src={lightbox} alt="Preview" className="max-w-full max-h-[90vh] rounded-xl" />
         </div>,
         document.body
       )}

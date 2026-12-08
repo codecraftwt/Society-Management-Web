@@ -13,6 +13,7 @@ import {
 import { FaUserShield, FaRegHandPaper, FaBuilding } from "react-icons/fa";
 import API from "../../../services/api";
 import GlobalBadge from "../../../components/common/GlobalBadge";
+import { AuthImage, openAuthorizedMedia } from "../../../components/common/AuthMedia";
 import {
   formatDate,
   formatDateTime,
@@ -397,14 +398,18 @@ export default function ParcelDetailModal({ parcel, onClose }) {
               {/* Optional Photo */}
               {detail.image && (
                 <div className="pt-1">
-                  <a href={detail.image} target="_blank" rel="noreferrer" className="inline-block group">
-                    <img
+                  <button
+                    type="button"
+                    onClick={() => openAuthorizedMedia(detail.image)}
+                    className="inline-block group cursor-zoom-in"
+                  >
+                    <AuthImage
                       src={detail.image}
                       alt={`Parcel from ${detail.courier_name || "courier"}`}
                       className="rounded-xl border max-h-32 object-cover group-hover:opacity-95 transition-opacity"
                       style={{ borderColor: "var(--glass-border)" }}
                     />
-                  </a>
+                  </button>
                 </div>
               )}
             </div>

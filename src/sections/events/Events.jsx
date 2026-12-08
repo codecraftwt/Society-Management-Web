@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useContext } from "react";
 import { MdAdd, MdRefresh, MdImage, MdVideoLibrary, MdEdit, MdDelete, MdVisibility, MdApartment, MdCalendarToday, MdLocationOn, MdDescription } from "react-icons/md";
 import { AuthContext } from "../../context/AuthContext";
 import API from "../../services/api";
+import { AuthImage } from "../../components/common/AuthMedia";
 import Select from "../../components/common/Select";
 import eventService from "../../services/eventService";
 import GlobalButton from "../../components/common/GlobalButton";
@@ -182,7 +183,7 @@ export default function Events() {
       render: (row) => (
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {row.cover_url ? (
-            <img
+            <AuthImage
               src={row.cover_url}
               alt={row.title}
               style={{ width: 44, height: 44, borderRadius: 8, objectFit: "cover", border: "1px solid var(--glass-border)" }}
@@ -358,7 +359,7 @@ export default function Events() {
       >
         {viewingEvent && (
           <div className="sa-event-details">
-            {viewingEvent.cover_url && <img className="sa-event-details-cover" src={viewingEvent.cover_url} alt={viewingEvent.title || "Event cover"} />}
+            {viewingEvent.cover_url && <AuthImage className="sa-event-details-cover" src={viewingEvent.cover_url} alt={viewingEvent.title || "Event cover"} />}
             {detailsLoading && <p className="text-sm text-secondary">Loading full event details…</p>}
             <div className="sa-event-detail-meta">
               <span><MdCalendarToday />{viewingEvent.event_date || "Date to be announced"}{viewingEvent.event_time ? ` · ${viewingEvent.event_time}` : ""}</span>
@@ -377,7 +378,7 @@ export default function Events() {
               <div className="sa-event-media-grid">
                 {viewingEvent.media.map((media, index) => (
                   <button key={media.id || media.url || index} type="button" onClick={() => { setLightboxMedia(viewingEvent.media); setLightboxTitle(viewingEvent.title || "event_media"); setLightboxOpen(true); }}>
-                    <img src={media.thumbnail_url || media.url || media.file_url} alt={media.caption || `${viewingEvent.title} media ${index + 1}`} />
+                    <AuthImage src={media.thumbnail_url || media.url || media.file_url} alt={media.caption || `${viewingEvent.title} media ${index + 1}`} />
                   </button>
                 ))}
               </div>

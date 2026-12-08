@@ -14,6 +14,7 @@ import {
 } from "react-icons/md";
 import GlobalModal from "../common/GlobalModal";
 import PdfViewer from "../common/PdfViewer";
+import { AuthImage } from "../common/AuthMedia";
 
 const TYPE_CONFIG = {
   TEXT: { label: "Text Policy", color: "#6366f1", bg: "rgba(99, 102, 241, 0.12)", icon: MdTextFields },
@@ -360,7 +361,7 @@ export default function AmenityTermsModal({
                   <MdClose size={16} />
                 </button>
               </div>
-              <img
+              <AuthImage
                 src={activeImage.file_url}
                 alt={activeImage.file_name}
                 className="max-h-64 w-auto mx-auto rounded-lg object-contain shadow"

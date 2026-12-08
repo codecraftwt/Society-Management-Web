@@ -361,7 +361,7 @@ export default function MediaLightbox({ isOpen, mediaList = [], initialIndex = 0
                 {item.media_type === "VIDEO" ? (
                   <>
                     <img
-                      src={item.thumbnail || item.url}
+                      src={resolveMediaUrl(item.thumbnail || item.thumb_url || item.url)}
                       alt=""
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
@@ -381,7 +381,7 @@ export default function MediaLightbox({ isOpen, mediaList = [], initialIndex = 0
                   </>
                 ) : (
                   <img
-                    src={item.url}
+                    src={resolveMediaUrl(item.url)}
                     alt={`Thumbnail ${idx + 1}`}
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />

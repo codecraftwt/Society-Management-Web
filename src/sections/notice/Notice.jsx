@@ -1,6 +1,7 @@
 // NEW NOTICE SECTION (replaces src/pages/Admin/Notice.jsx)
 import { useState, useEffect, useCallback, useContext, useMemo, useRef } from "react";
 import API from "../../services/api";
+import { AuthImage } from "../../components/common/AuthMedia";
 import socket from "../../services/socket";
 import { AuthContext } from "../../context/AuthContext";
 import { useLang } from "../../context/LanguageContext";
@@ -592,7 +593,7 @@ export default function Notice() {
           {filePreview.isPdf ? (
             <PdfViewer url={filePreview.fullUrl} fileName={filePreview.name} />
           ) : (
-            <img src={filePreview.fullUrl} alt={filePreview.name} style={{ width: "100%", borderRadius: 12 }} />
+            <AuthImage src={filePreview.fullUrl} alt={filePreview.name} style={{ width: "100%", borderRadius: 12 }} />
           )}
         </GlobalModal>
       )}
@@ -710,7 +711,7 @@ export default function Notice() {
             padding: 20,
           }}
         >
-          <img src={lightbox} alt="Preview" style={{ maxWidth: "90%", maxHeight: "90%", borderRadius: 12 }} />
+          <AuthImage src={lightbox} alt="Preview" style={{ maxWidth: "90%", maxHeight: "90%", borderRadius: 12 }} />
         </div>
       )}
     </div>

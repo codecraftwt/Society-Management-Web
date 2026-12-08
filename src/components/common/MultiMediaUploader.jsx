@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaCloudUploadAlt, FaTrash, FaImage, FaVideo, FaTimes, FaPlay } from "react-icons/fa";
 import { UPLOAD_LIMITS } from "../../config/uploadLimits";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import { toast } from "react-toastify";
 
 export default function MultiMediaUploader({
@@ -111,7 +112,7 @@ export default function MultiMediaUploader({
           {/* Existing Photos */}
           {existingPhotos.map((item) => (
             <div key={`exist-img-${item.id}`} style={{ position: "relative", width: "100%", height: 80, borderRadius: 8, overflow: "hidden", border: "1px solid var(--glass-border)" }}>
-              <img src={item.url} alt="Event Photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img src={resolveMediaUrl(item.url)} alt="Event Photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               <button
                 type="button"
                 onClick={() => handleRetainRemove(item.id)}
@@ -202,7 +203,7 @@ export default function MultiMediaUploader({
           {/* Existing Videos */}
           {existingVideos.map((item) => (
             <div key={`exist-vid-${item.id}`} style={{ position: "relative", width: "100%", height: 80, borderRadius: 8, overflow: "hidden", background: "#000", border: "1px solid var(--glass-border)" }}>
-              <video src={item.url} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <video src={resolveMediaUrl(item.url)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.3)", pointerEvents: "none" }}>
                 <FaPlay size={16} color="#fff" />
               </div>

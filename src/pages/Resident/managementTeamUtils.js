@@ -1,4 +1,4 @@
-import { API_BASE } from "../../config/apiConfig";
+import { resolveMediaUrl } from "../../config/apiConfig";
 
 export const DESIGNATION_STYLES = {
   SOCIETY_ADMIN: {
@@ -62,12 +62,8 @@ export function resolveProfilePictureUrl(url) {
   if (!url || typeof url !== "string") return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:")) {
-    return trimmed;
-  }
-  const base = (API_BASE || "").replace(/\/+$/, "");
-  const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-  return base ? `${base}${path}` : path;
+  if (trimmed.startsWith("data:")) return trimmed;
+  return resolveMediaUrl(trimmed);
 }
 
 export function cleanPhoneForTel(phone) {

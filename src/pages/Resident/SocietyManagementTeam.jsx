@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import API from "../../services/api";
+import { AuthImage } from "../../components/common/AuthMedia";
 import { useLang } from "../../context/LanguageContext";
 import ExpandableSearch from "../../components/common/ExpandableSearch";
 import SlidingTabs from "../../components/common/SlidingTabs";
@@ -105,11 +106,10 @@ function MemberPortrait({ name, profilePicture, roleKey }) {
           boxShadow: "0 10px 24px rgba(15, 23, 42, 0.12)",
         }}
       >
-        {resolvedUrl && !imgError ? (
-          <img
-            src={resolvedUrl}
+        {profilePicture && !imgError ? (
+          <AuthImage
+            src={profilePicture}
             alt={name || "Team Member"}
-            onError={() => setImgError(true)}
             style={{
               width: "100%",
               height: "100%",

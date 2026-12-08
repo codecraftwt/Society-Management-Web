@@ -17,6 +17,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { BASE_URL } from "../../config/apiConfig";
 import API from "../../services/api";
 import Select from "../../components/common/Select";
+import { AuthImage } from "../../components/common/AuthMedia";
 import { validateUploadFile } from "../../utils/validators";
 import { listMasterCategories } from "../../services/masterCategoryService";
 
@@ -488,7 +489,7 @@ export default function NoticeForm({
             {existingFileUrl && (
               <div className="notice-upload-card is-existing">
                 {existingImage ? (
-                  <img className="notice-upload-thumb" src={existingImage} alt={t("noticeCurrentPreview", "Current attachment preview")} />
+                  <AuthImage className="notice-upload-thumb" src={existingImage} alt={t("noticeCurrentPreview", "Current attachment preview")} />
                 ) : (
                   <span className="notice-upload-doc" aria-hidden="true">
                     <MdAttachFile size={22} />

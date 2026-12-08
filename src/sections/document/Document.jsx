@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MdCheckCircle, MdWarningAmber, MdDescription, MdFileDownload, MdOpenInNew } from "react-icons/md";
 import API from "../../services/api";
-import { BASE_URL } from "../../config/apiConfig";
+import { AuthImage, AuthIframe, downloadAuthorizedMedia, openAuthorizedMedia } from "../../components/common/AuthMedia";
 import { useLang } from "../../context/LanguageContext";
 import { useAuthContext } from "../../context/AuthContext";
 import { useCustomAlert } from "../../context/CustomAlertContext";
@@ -249,36 +249,25 @@ export default function Document() {
             </div>
 
             <div className="flex items-center gap-2">
-              <a
-                href={
-                  viewDoc.file_url?.startsWith("http")
-                    ? viewDoc.file_url
-                    : `${BASE_URL}/${viewDoc.file_url}`
-                }
-                download={viewDoc.file_name || "document"}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+              <button
+                type="button"
+                onClick={() => downloadAuthorizedMedia(viewDoc.file_url, viewDoc.file_name || "document")}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white flex items-center gap-1.5 transition-colors cursor-pointer border-none"
                 title="Download original document"
               >
                 <MdFileDownload size={15} />
                 <span>Download</span>
-              </a>
+              </button>
 
-              <a
-                href={
-                  viewDoc.file_url?.startsWith("http")
-                    ? viewDoc.file_url
-                    : `${BASE_URL}/${viewDoc.file_url}`
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              <button
+                type="button"
+                onClick={() => openAuthorizedMedia(viewDoc.file_url)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs border-none"
                 title="Open file in new browser window"
               >
                 <MdOpenInNew size={14} />
                 <span>Full Tab</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -286,23 +275,15 @@ export default function Document() {
           <div className="flex-1 w-full h-full relative overflow-hidden bg-slate-950 flex items-center justify-center">
             {/\.(png|jpe?g|webp|gif|svg)$/i.test(viewDoc.file_name || "") ? (
               <div className="w-full h-full p-4 flex items-center justify-center overflow-auto">
-                <img
-                  src={
-                    viewDoc.file_url?.startsWith("http")
-                      ? viewDoc.file_url
-                      : `${BASE_URL}/${viewDoc.file_url}`
-                  }
+                <AuthImage
+                  src={viewDoc.file_url}
                   alt={viewDoc.title}
                   className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                 />
               </div>
             ) : (
-              <iframe
-                src={`${
-                  viewDoc.file_url?.startsWith("http")
-                    ? viewDoc.file_url
-                    : `${BASE_URL}/${viewDoc.file_url}`
-                }#toolbar=1&navpanes=0`}
+              <AuthIframe
+                src={viewDoc.file_url}
                 title={viewDoc.title}
                 width="100%"
                 height="100%"

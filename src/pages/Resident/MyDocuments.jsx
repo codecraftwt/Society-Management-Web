@@ -7,7 +7,6 @@ import useUnsavedDirty from "../../hooks/useUnsavedDirty";
 import ConfirmDiscard from "../../components/common/ConfirmDiscard";
 import { useLang } from "../../context/LanguageContext";
 import API from "../../services/api";
-import { BASE_URL } from "../../config/apiConfig";
 import { AuthIframe, AuthImage, downloadAuthorizedMedia, openAuthorizedMedia } from "../../components/common/AuthMedia";
 import StatCard from "../../components/common/StatCard";
 import { validateUploadFile } from "../../utils/validators";
@@ -46,10 +45,8 @@ const getDocMeta = (type, t) => {
 function ViewModal({ doc, onClose }) {
   const { t } = useLang();
   const meta = getDocMeta(doc.type, t);
-  const fileUrl = doc.file_url?.startsWith("http")
-    ? doc.file_url
-    : `${BASE_URL}/${doc.file_url}`;
-  const ext = doc.file_url?.split(".").pop()?.toLowerCase();
+  const fileUrl = doc.file_url || "";
+  const ext = doc.file_url?.split("?")[0].split(".").pop()?.toLowerCase();
   const isImage = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext);
   const isPdf = ext === "pdf";
 
@@ -96,17 +93,15 @@ function ViewModal({ doc, onClose }) {
             </div>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <a
-              href={fileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
+            <button
+              type="button"
+              onClick={() => downloadAuthorizedMedia(doc.file_url, doc.file_url?.split("?")[0].split("/").pop() || meta.label)}
               className="btn-export"
-              style={{ textDecoration: "none", padding: "7px 14px", display: "inline-flex", alignItems: "center", gap: "5px" }}
+              style={{ padding: "7px 14px", display: "inline-flex", alignItems: "center", gap: "5px", border: "none", cursor: "pointer" }}
             >
               <span style={{ fontSize: "0.75rem" }}>⬇</span>
               <span>{t("mdDownload")}</span>
-            </a>
+            </button>
             <button type="button" onClick={onClose} className="hh-close-btn">
               <MdClose size={16} />
             </button>
@@ -115,14 +110,14 @@ function ViewModal({ doc, onClose }) {
 
         <div className="md-view-body">
           {isImage && (
-            <img
+            <AuthImage
               src={fileUrl}
               alt={meta.label}
               style={{ maxWidth: "100%", maxHeight: "75vh", objectFit: "contain", display: "block" }}
             />
           )}
           {isPdf && (
-            <iframe
+            <AuthIframe
               src={fileUrl}
               title={meta.label}
               style={{ width: "100%", height: "75vh", border: "none", display: "block" }}
@@ -134,15 +129,14 @@ function ViewModal({ doc, onClose }) {
               <p style={{ color: "var(--text-secondary)", fontSize: "14px", margin: "0 0 1rem" }}>
                 {t("mdPreviewUnavailable")}
               </p>
-              <a
-                href={fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => openAuthorizedMedia(doc.file_url)}
                 className="btn-primary"
-                style={{ textDecoration: "none", display: "inline-flex" }}
+                style={{ display: "inline-flex", border: "none", cursor: "pointer" }}
               >
                 {t("mdOpenFile")}
-              </a>
+              </button>
             </div>
           )}
         </div>

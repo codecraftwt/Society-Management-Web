@@ -3,6 +3,7 @@ import { buildMasterUrl } from "../../utils/masterNavigation";
 import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
 import { openAuthorizedMedia } from "../../components/common/AuthMedia";
+import { resolveMediaUrl } from "../../config/apiConfig";
 import {
   BarChart,
   Bar,
@@ -1660,7 +1661,7 @@ function ExpenseDetails({ expense, onClose }) {
     const left = 48;
     const right = 547;
     const societyName = societyTheme?.society_name || user?.society_name || user?.society?.name || "Society Management";
-    const logoUrl = societyTheme?.logo_url || user?.society_logo || user?.society_logo_url || user?.society?.logo_url;
+    const logoUrl = resolveMediaUrl(societyTheme?.logo_url || user?.society_logo || user?.society_logo_url || user?.society?.logo_url);
     const primary = "#4F46E5";
     const dark = "#172033";
     const muted = "#64748B";

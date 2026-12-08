@@ -6,6 +6,8 @@ import { createPortal } from "react-dom";
 
 import API from "../../services/api";
 
+import { AuthImage, openAuthorizedMedia } from "../../components/common/AuthMedia";
+
 import { AuthContext } from "../../context/AuthContext";
 
 import { useLang } from "../../context/LanguageContext";
@@ -773,23 +775,19 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange, requir
 
         {existingUrl && !file && (
 
-          <a
+          <button
 
-            href={existingUrl}
+            type="button"
 
-            target="_blank"
+            onClick={(e) => { e.stopPropagation(); openAuthorizedMedia(existingUrl); }}
 
-            rel="noopener noreferrer"
-
-            onClick={(e) => e.stopPropagation()}
-
-            style={{ fontSize: 11, fontWeight: 600, color: "var(--accent)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+            style={{ fontSize: 11, fontWeight: 600, color: "var(--accent)", background: "none", border: "none", cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
 
           >
 
             <MdVisibility size={14} /> View Current
 
-          </a>
+          </button>
 
         )}
 
@@ -897,7 +895,7 @@ function DocumentUploadField({ label, icon: Icon, accept, file, onChange, requir
 
         ) : (existingUrl && isImageExisting) ? (
 
-          <img src={existingUrl} alt="current" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 8, flexShrink: 0, border: "1px solid rgba(16,185,129,0.3)" }} />
+          <AuthImage src={existingUrl} alt="current" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 8, flexShrink: 0, border: "1px solid rgba(16,185,129,0.3)" }} />
 
         ) : null}
 

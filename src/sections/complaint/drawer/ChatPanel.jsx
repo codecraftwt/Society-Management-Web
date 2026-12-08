@@ -11,7 +11,7 @@ import {
 } from "react-icons/md";
 import { formatTime } from "../complaintHelpers.js";
 import { Spinner } from "../complaintPieces.jsx";
-import { AuthImage, downloadAuthorizedMedia } from "../../../components/common/AuthMedia";
+import { AuthImage, AuthIframe, downloadAuthorizedMedia } from "../../../components/common/AuthMedia";
 
 /* ── ChatPanel ─────────────────────────────────────────────────────────────────
    Kept exactly as-is — all comment logic / socket events are unchanged. */
@@ -365,7 +365,7 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
                 <MdClose size={17} />
               </button>
             </div>
-            <img src={lightbox} alt="attachment"
+            <AuthImage src={lightbox} alt="attachment"
               style={{ width: "100%", borderRadius: 12, objectFit: "contain", maxHeight: "75vh", display: "block" }} />
             <p style={{ textAlign: "center", fontSize: 11, marginTop: 10, color: "rgba(255,255,255,0.3)" }}>
               {t("adminCompTapClose")}
@@ -389,12 +389,12 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
                 <MdFilePresent size={15} /> {filePreview.name}
               </span>
               <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                <a href={filePreview.url} download={filePreview.name}
+                <button type="button" onClick={() => downloadAuthorizedMedia(filePreview.url, filePreview.name)}
                   style={{ padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 600,
-                    color: "white", background: "rgba(255,255,255,0.12)", textDecoration: "none",
+                    color: "white", background: "rgba(255,255,255,0.12)", border: "none", cursor: "pointer",
                     display: "flex", alignItems: "center", gap: 5 }}>
                   <MdDownload size={13} /> {t("docDownload")}
-                </a>
+                </button>
                 <button onClick={() => setFilePreview(null)}
                   style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
                     border: "none", cursor: "pointer", color: "white",
@@ -404,7 +404,7 @@ export default function ChatPanel({ complaintId, societyId, currentUser, onIncom
               </div>
             </div>
             {filePreview.previewUrl ? (
-              <iframe key={filePreview.previewUrl} src={filePreview.previewUrl} title={filePreview.name}
+              <AuthIframe key={filePreview.previewUrl} src={filePreview.previewUrl} title={filePreview.name}
                 style={{ flex: 1, border: "none", borderRadius: 12, background: "white", width: "100%" }} />
             ) : (
               <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center",

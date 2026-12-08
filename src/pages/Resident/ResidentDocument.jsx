@@ -10,7 +10,7 @@ import {
   MdCalendarMonth, MdFolderOpen,
 } from "react-icons/md";
 import API from "../../services/api";
-import { BASE_URL } from "../../config/apiConfig";
+import { AuthIframe, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
 import "../../sections/document/Document.css";
 
 const ALL_CATS = ["All", "Legal", "Meetings", "Guidelines", "Finance", "Security"];
@@ -43,10 +43,7 @@ const getFileExt = (fileName = "") => {
   return ext && ext.length <= 5 ? ext : "file";
 };
 
-const getDocUrl = (fileUrl) => {
-  if (!fileUrl) return "#";
-  return fileUrl.startsWith("http") ? fileUrl : `${BASE_URL}/${fileUrl}`;
-};
+const getDocUrl = (fileUrl) => fileUrl || "";
 
 function SkeletonCard() {
   return (
@@ -153,17 +150,15 @@ function ResidentDocCard({ doc, index, t, categoryLabel, onOpen }) {
           <span>{t("docView", "View Document")}</span>
         </button>
 
-        <a
-          href={fileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          download={doc.file_name || doc.title}
+        <button
+          type="button"
+          onClick={() => downloadAuthorizedMedia(doc.file_url, doc.file_name || doc.title)}
           className="rd-btn-download"
           title={t("docDownload", "Download")}
           aria-label={t("docDownload", "Download")}
         >
           <MdDownload size={17} />
-        </a>
+        </button>
       </div>
     </div>
   );
@@ -413,8 +408,8 @@ export default function ResidentDocument() {
       >
         <div style={{ height: "70vh", width: "100%", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
           {viewDoc && (
-            <iframe
-              src={viewDoc.file_url?.startsWith("http") ? viewDoc.file_url : `${BASE_URL}/${viewDoc.file_url}`}
+            <AuthIframe
+              src={viewDoc.file_url}
               title={viewDoc.title}
               width="100%"
               height="100%"

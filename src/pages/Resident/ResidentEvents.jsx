@@ -176,7 +176,7 @@ export default function ResidentEvents() {
               {/* Cover Media */}
               <div style={{ position: "relative", width: "100%", height: 160, background: "#1a1a2e" }}>
                 {evt.cover_url ? (
-                  <img src={evt.cover_url} alt={evt.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img src={resolveMediaUrl(evt.cover_url)} alt={evt.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
                   <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <MdEventAvailable size={40} color="var(--text-tertiary)" />

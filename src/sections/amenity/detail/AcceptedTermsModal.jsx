@@ -16,6 +16,7 @@ import {
 } from "react-icons/md";
 import GlobalModal from "../../../components/common/GlobalModal";
 import PdfViewer from "../../../components/common/PdfViewer";
+import { AuthImage } from "../../../components/common/AuthMedia";
 import { Spinner } from "../amenityHelpers.jsx";
 import { getBookingAcceptedTerms } from "../../../services/amenityService";
 
@@ -447,7 +448,7 @@ export default function AcceptedTermsModal({ bookingId, isOpen, onClose }) {
                   <MdClose size={16} />
                 </button>
               </div>
-              <img
+              <AuthImage
                 src={activeImage.file_url || activeImage}
                 alt={activeImage.file_name || "Policy"}
                 className="max-h-72 w-auto mx-auto rounded-lg object-contain shadow"

@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import API from "../../services/api";
+import { AuthImage } from "../../components/common/AuthMedia";
 import { AuthContext } from "../../context/AuthContext";
 import { useLang } from "../../context/LanguageContext";
 import { getSocket } from "../../services/socket";
@@ -905,7 +906,7 @@ export default function Complaint() {
             </div>
             <div style={{ borderRadius: 16, border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden" }}
               onClick={e => e.stopPropagation()}>
-              <img src={lightboxPhoto} alt="complaint"
+              <AuthImage src={lightboxPhoto} alt="complaint"
                 style={{ width: "100%", display: "block", objectFit: "contain", maxHeight: "65vh" }} />
             </div>
             <p style={{ textAlign: "center", fontSize: 11, marginTop: 12, color: "rgba(255,255,255,0.3)", margin: "12px 0 0" }}>

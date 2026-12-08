@@ -8,7 +8,7 @@ import SlidingTabs from "../../components/common/SlidingTabs";
 import ExpandableSearch from "../../components/common/ExpandableSearch";
 import DateRangeFilter from "../../components/common/DateRangeFilter";
 import FieldError from "../../components/common/FieldError";
-import { AuthImage, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
+import { AuthImage, AuthIframe, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
 import { getTitleError, getDescriptionError, validateUploadFile } from "../../utils/validators";
 import {
   MdAdd, MdFilterList, MdOutlineInbox, MdSearch,
@@ -286,15 +286,6 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
   };
   const canDelete = (c) => isMe(c);
 
-  const getDownloadUrl = (attachmentUrl, attachmentName, mode) => {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
-    return (
-      `${baseUrl}/download?url=${encodeURIComponent(attachmentUrl)}` +
-      `&name=${encodeURIComponent(attachmentName || "attachment")}` +
-      `&mode=${mode}`
-    );
-  };
-
   const getPreviewUrl = (attachmentUrl, attachmentName) => {
     const ext = (attachmentName || "").split(".").pop().toLowerCase();
     if (["xls", "xlsx"].includes(ext)) {
@@ -330,8 +321,6 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
       );
     }
 
-    const dlUrl = getDownloadUrl(attachment_url, attachment_name, "download");
-
     return (
       <div style={{
         marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6,
@@ -347,7 +336,7 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
           {attachment_name || "Attachment"}
         </span>
         <button
-          onClick={() => setFilePreview({ url: attachment_url, name: attachment_name, dlUrl })}
+          onClick={() => setFilePreview({ url: attachment_url, name: attachment_name })}
           title={t("docView")}
           style={{
             background: "none", border: "none", cursor: "pointer", color: "inherit",
@@ -355,13 +344,15 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
           }}>
           👁
         </button>
-        <a href={dlUrl} download={attachment_name || "attachment"} title={t("docDownload")}
+        <button
+          onClick={() => downloadAuthorizedMedia(attachment_url, attachment_name || "attachment")}
+          title={t("docDownload")}
           style={{
             color: "inherit", fontSize: 14, opacity: 0.8, display: "flex",
-            alignItems: "center", flexShrink: 0, textDecoration: "none"
+            alignItems: "center", flexShrink: 0, background: "none", border: "none", cursor: "pointer"
           }}>
           ↓
-        </a>
+        </button>
       </div>
     );
   };
@@ -546,7 +537,7 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
                 <MdClose size={17} />
               </button>
             </div>
-            <img src={lightbox} alt="attachment"
+            <AuthImage src={lightbox} alt="attachment"
               style={{ width: "100%", borderRadius: 12, objectFit: "contain", maxHeight: "75vh", display: "block" }} />
             <p style={{ textAlign: "center", fontSize: 11, marginTop: 10, color: "rgba(255,255,255,0.3)" }}>
               {t("chatTapClose")}
@@ -576,14 +567,14 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
                 📄 {filePreview.name}
               </span>
               <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                <a href={filePreview.dlUrl} download={filePreview.name}
+                <button type="button" onClick={() => downloadAuthorizedMedia(filePreview.url, filePreview.name)}
                   style={{
                     padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 600,
-                    color: "white", background: "rgba(255,255,255,0.12)", textDecoration: "none",
+                    color: "white", background: "rgba(255,255,255,0.12)", border: "none", cursor: "pointer",
                     display: "flex", alignItems: "center", gap: 5
                   }}>
                   ↓ {t("docDownload")}
-                </a>
+                </button>
                 <button onClick={() => setFilePreview(null)}
                   style={{
                     width: 34, height: 34, borderRadius: "50%", background: "rgba(255,255,255,0.12)",
@@ -606,19 +597,19 @@ function ChatPanel({ complaintId, currentUser, onIncomingMessage }) {
                     <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 13, margin: 0 }}>
                       Preview not available for this file type
                     </p>
-                    <a href={filePreview.dlUrl} download={filePreview.name}
+                    <button type="button" onClick={() => downloadAuthorizedMedia(filePreview.url, filePreview.name)}
                       style={{
                         padding: "8px 20px", borderRadius: 999, background: "var(--accent)",
-                        color: "white", fontSize: 13, fontWeight: 600, textDecoration: "none"
+                        color: "white", fontSize: 13, fontWeight: 600, border: "none", cursor: "pointer"
                       }}>
                       ↓ Download file
-                    </a>
+                    </button>
                   </div>
                 );
               }
               const iframeSrc = getPreviewUrl(filePreview.url, filePreview.name);
               return (
-                <iframe key={iframeSrc} src={iframeSrc} title={filePreview.name}
+                <AuthIframe key={iframeSrc} src={iframeSrc} title={filePreview.name}
                   style={{ flex: 1, border: "none", borderRadius: 12, background: "white", width: "100%" }} />
               );
             })()}
@@ -2167,7 +2158,7 @@ export default function ResidentComplaints() {
               </button>
             </div>
             <div style={{ borderRadius: 16, border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden" }}>
-              <img src={lightboxUrl} alt="Complaint" style={{ width: "100%", display: "block", objectFit: "contain", maxHeight: "70vh" }} />
+              <AuthImage src={lightboxUrl} alt="Complaint" style={{ width: "100%", display: "block", objectFit: "contain", maxHeight: "70vh" }} />
             </div>
             <p style={{ textAlign: "center", fontSize: 11, marginTop: 12, color: "rgba(255,255,255,0.3)" }}>
               {t("chatTapClose")}

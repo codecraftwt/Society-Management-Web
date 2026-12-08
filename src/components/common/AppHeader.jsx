@@ -196,7 +196,7 @@ export default function AppHeader({
                             <span className="header-society-icon-container header-society-icon-container--item">
                               {soc.logo_url ? (
                                 <img
-                                  src={soc.logo_url}
+                                  src={resolveMediaUrl(soc.logo_url)}
                                   alt=""
                                   className="header-society-logo-img"
                                   onError={(e) => {
