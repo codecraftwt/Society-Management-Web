@@ -172,7 +172,7 @@ function ApprovalPendingModal({ onClose, t = (k, fb) => fb || k }) {
       <div className="approval-pending-card animate-scaleIn">
         <div className="approval-pending-accent" />
         <div className="login-center-logo-box">
-          <img src={maziHorizontalLogo} alt="Mazi Society" className="login-center-logo-img" />
+          <img src={maziHorizontalLogo} alt="SocietyStation" className="login-center-logo-img" />
         </div>
         <div className="approval-pending-icon">⏳</div>
         <span className="approval-pending-badge">{t("authAccountReview") || "ACCOUNT REVIEW"}</span>
@@ -511,7 +511,7 @@ function Login() {
             <img src={compLogoImg} alt={t("homeCompanyLogoAlt") || "Logo"} className="login-hero-logo-clean" />
             <div className="login-hero-brand-divider" aria-hidden="true" />
             <span className="login-hero-brand-copy">
-              <strong>{t("homeBrandTitle") || "Mazi Society"}</strong>
+              <strong>{t("homeBrandTitle") || "SocietyStation"}</strong>
               <small>{t("homeBrandSubtitle") || "Your Society, Smarter Living."}</small>
             </span>
           </Link>
@@ -1371,7 +1371,7 @@ function Login() {
       {!approvalPending && !rejection && (
         <form className="form" onSubmit={handleLogin}>
           <div className="login-center-logo-box">
-            <img src={maziHorizontalLogo} alt="Mazi Society" className="login-center-logo-img" />
+            <img src={maziHorizontalLogo} alt="SocietyStation" className="login-center-logo-img" />
           </div>
           <div className="login-heading-block" style={{ marginBottom: 22 }}>
             <h1 id="heading" className="login-form-title">{t("authWelcomeTitle") || "Welcome Back"}</h1>

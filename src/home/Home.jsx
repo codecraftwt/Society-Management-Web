@@ -381,7 +381,7 @@ const Home = () => {
               <Link to="/" className="home-brand-logo" aria-label={t("homeBrandHomeLabel")}>
                 <img
                   src={compLogoImg}
-                  alt={t("homeBrandTitle") || "Mazi Society"}
+                  alt={t("homeBrandTitle") || "SocietyStation"}
                   className="home-brand-comp-logo"
                 />
               </Link>

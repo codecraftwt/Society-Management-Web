@@ -776,7 +776,7 @@ function Register() {
               <img src={compLogoImg} alt={t("homeCompanyLogoAlt") || "Logo"} className="login-hero-logo-clean" />
               <div className="login-hero-brand-divider" aria-hidden="true" />
               <span className="login-hero-brand-copy">
-                <strong>{t("homeBrandTitle") || "Mazi Society"}</strong>
+                <strong>{t("homeBrandTitle") || "SocietyStation"}</strong>
                 <small>{t("homeBrandSubtitle") || "Your Society, Smarter Living."}</small>
               </span>
             </Link>
@@ -866,7 +866,7 @@ function Register() {
 
         <div className="reg-header-titles">
           <div className="login-center-logo-box" style={{ margin: "0 auto 12px" }}>
-            <img src={maziHorizontalLogo} alt="Mazi Society" className="login-center-logo-img" />
+            <img src={maziHorizontalLogo} alt="SocietyStation" className="login-center-logo-img" />
           </div>
           <h1 className="reg-title">{t("regTitle") || "Join Your Community"}</h1>
           <p className="reg-subtitle">
