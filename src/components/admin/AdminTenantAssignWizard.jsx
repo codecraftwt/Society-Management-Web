@@ -82,6 +82,8 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
   const [panFile, setPanFile] = useState(null);
   const [photoFile, setPhotoFile] = useState(null);
   const [cropTargetFile, setCropTargetFile] = useState(null);
+  const [processingDocument, setProcessingDocument] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -190,6 +192,7 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
     }
 
     setSubmitting(true);
+    setUploadProgress(0);
     try {
       const fd = new FormData();
       fd.append("flat_id", String(selectedFlatId));
@@ -213,6 +216,10 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
 
       await API.post("/admin/assign-tenant", fd, {
         headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (event) => {
+          if (!event.total) return;
+          setUploadProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+        },
       });
 
       toast.success("Tenant assigned to vacant property successfully.");
@@ -222,6 +229,20 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
       setError(err?.response?.data?.message || "Failed to assign tenant.");
     } finally {
       setSubmitting(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const handleDocumentChange = async (event, setter, label) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setProcessingDocument(label);
+    try {
+      setter(await compressImageFile(file, 1280, 0.78));
+    } finally {
+      setProcessingDocument("");
     }
   };
 
@@ -572,7 +593,7 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
                       Profile Photo (Optional)
                     </p>
                     <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
-                      {photoFile ? `${photoFile.name} (${Math.round(photoFile.size / 1024)} KB)` : "Auto-compressed before upload"}
+                    {photoFile ? `${photoFile.name} (${Math.round(photoFile.size / 1024)} KB)` : "Auto-compressed before upload"}
                     </p>
                   </div>
                 </div>
@@ -646,16 +667,19 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
                       {doc.label}
                     </span>
                     <span className="text-[11px] truncate max-w-full" style={{ color: "var(--text-secondary)" }}>
-                      {doc.file ? `${doc.file.name} (${Math.round(doc.file.size / 1024)} KB)` : "Click to upload (Image / PDF)"}
+                    {processingDocument === doc.label ? (
+                      <span className="inline-flex items-center gap-1.5" style={{ color: "var(--accent)" }}>
+                        <span className="h-3 w-3 rounded-full border-2 border-current border-t-transparent" style={{ animation: "spin 0.7s linear infinite" }} />
+                        Preparing document…
+                      </span>
+                    ) : doc.file ? `${doc.file.name} (${Math.round(doc.file.size / 1024)} KB)` : "Click to upload (Image / PDF)"}
                     </span>
                     <input
                       type="file"
                       accept="image/*,.pdf"
                       className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        doc.setter(f ? await compressImageFile(f, 1280, 0.78) : null);
-                      }}
+                      disabled={Boolean(processingDocument) || submitting}
+                      onChange={(e) => handleDocumentChange(e, doc.setter, doc.label)}
                     />
                   </label>
                 ))}
@@ -723,6 +747,29 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
               </p>
             </div>
           )}
+
+          {submitting && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border px-3 py-2.5"
+              style={{ borderColor: "rgba(59,130,246,0.35)", background: "rgba(59,130,246,0.08)" }}
+            >
+              <div className="flex items-center gap-2 text-xs font-bold" style={{ color: "var(--accent)" }}>
+                <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent" style={{ animation: "spin 0.7s linear infinite" }} />
+                Uploading tenant documents… {uploadProgress > 0 ? `${uploadProgress}%` : ""}
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(148,163,184,0.2)" }}>
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(uploadProgress, 5)}%`, background: "linear-gradient(90deg, #2563eb, #06b6d4)" }}
+                />
+              </div>
+              <p className="mt-1 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+                Please keep this window open until the upload is complete.
+              </p>
+            </div>
+          )}
         </>
       )}
 
@@ -734,6 +781,7 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
           variant="cancel"
           icon={step > 1 ? MdArrowBack : MdClose}
           onClick={() => (step > 1 ? setStep((s) => s - 1) : onClose?.())}
+          disabled={submitting || Boolean(processingDocument)}
         >
           {step > 1 ? "Back" : "Cancel"}
         </GlobalButton>
@@ -742,7 +790,7 @@ export default function AdminTenantAssignWizard({ onClose, onSuccess, onSwitchTo
             type="button"
             variant="add"
             icon={MdArrowForward}
-            disabled={!canProceed()}
+            disabled={!canProceed() || submitting || Boolean(processingDocument)}
             onClick={() => setStep((s) => s + 1)}
           >
             Next
