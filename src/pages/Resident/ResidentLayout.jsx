@@ -285,7 +285,7 @@ function ResidentLayoutInner() {
 
       icon: FaCar,
 
-      group: "ACTIVITY & VISITORS",
+      group: "SERVICES & PROFILE",
 
     },
 
@@ -323,13 +323,13 @@ function ResidentLayoutInner() {
 
     {
 
-      label: t("menuMyCollection"),
+      label: t("menuParcel", "Parcel"),
 
       path: `${base}/my-collection`,
 
       icon: MdOutlineCardGiftcard,
 
-      group: "SERVICES & PROFILE",
+      group: "ACTIVITY & VISITORS",
 
     },
 

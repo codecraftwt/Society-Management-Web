@@ -706,7 +706,7 @@ export default function ResidentPreApproval() {
 
             {/* Allowed time inside (dwell) */}
             <div className="sm:w-full">
-              <label className="text-xs text-secondary mb-1.5 block">{t("preapAllowedTime")}</label>
+              <label className="text-xs text-secondary mb-1.5 block">{t("preapAllowedTime", "Allowed Time")}</label>
               <Select
                 className="input h-11 w-full"
                 value={dwellChoice}
