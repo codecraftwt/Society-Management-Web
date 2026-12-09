@@ -18,6 +18,7 @@ export default function NotificationBell() {
   const [notifications,    setNotifications]    = useState([]);
   const [open,             setOpen]             = useState(false);
   const [actionLoading,    setActionLoading]    = useState({});
+  const [clearLoading,     setClearLoading]     = useState(false);
   const [rejectTarget,     setRejectTarget]     = useState(null);
   const [rejectReason,     setRejectReason]     = useState("");
   const [rejectSubmitting, setRejectSubmitting] = useState(false);
@@ -151,12 +152,18 @@ export default function NotificationBell() {
      CLEAR ALL
   ═══════════════════════ */
   const clearAll = async () => {
+    if (clearLoading) return;
+    setClearLoading(true);
     try {
       await API.delete("/notifications/clear");
       setNotifications([]);
+      notificationFetchCache.delete(notificationCacheKey(user));
       setOpen(false);
     } catch (err) {
       console.error("[NotificationBell] clearAll failed:", err);
+      toast.error("Unable to clear notifications. Please try again.");
+    } finally {
+      setClearLoading(false);
     }
   };
 
@@ -325,8 +332,55 @@ export default function NotificationBell() {
                   )}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <button onClick={clearAll} className="text-accent text-sm hover:underline">
-                    Clear All
+                  <button
+                    onClick={clearAll}
+                    disabled={clearLoading || notifications.length === 0}
+                    aria-busy={clearLoading}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 7,
+                      minWidth: 92,
+                      height: 34,
+                      padding: "0 13px",
+                      borderRadius: 9,
+                      border: clearLoading
+                        ? "1px solid rgba(148,163,184,0.35)"
+                        : "1px solid rgba(239,68,68,0.35)",
+                      background: clearLoading
+                        ? "rgba(148,163,184,0.12)"
+                        : "linear-gradient(135deg, rgba(239,68,68,0.14), rgba(244,63,94,0.08))",
+                      color: clearLoading ? "var(--text-secondary)" : "#ef4444",
+                      cursor: clearLoading || notifications.length === 0 ? "not-allowed" : "pointer",
+                      opacity: notifications.length === 0 ? 0.5 : 1,
+                      fontSize: 12,
+                      fontWeight: 800,
+                      letterSpacing: "0.01em",
+                      transition: "all 160ms ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!clearLoading && notifications.length > 0) {
+                        e.currentTarget.style.background = "linear-gradient(135deg, #ef4444, #f43f5e)";
+                        e.currentTarget.style.color = "#fff";
+                        e.currentTarget.style.boxShadow = "0 5px 14px rgba(239,68,68,0.28)";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!clearLoading) {
+                        e.currentTarget.style.background = "linear-gradient(135deg, rgba(239,68,68,0.14), rgba(244,63,94,0.08))";
+                        e.currentTarget.style.color = "#ef4444";
+                        e.currentTarget.style.boxShadow = "none";
+                      }
+                    }}
+                  >
+                    {clearLoading && (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ animation: "spin 0.7s linear infinite" }}>
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.25" />
+                        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                      </svg>
+                    )}
+                    {clearLoading ? "Clearing…" : "Clear All"}
                   </button>
                   <button
                     onClick={() => setOpen(false)}
