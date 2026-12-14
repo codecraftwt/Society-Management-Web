@@ -32,7 +32,7 @@ import {
 } from "react-icons/hi2";
 import compLogoImg from "../assets/Photos/Home/mazi_icon.png";
 import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
-import smartEsocietyLogoImg from "../../../smartEsociety_logo.png";
+import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_logo_1.png";
 import "../home/Home.css";
 import {
   MdHome,

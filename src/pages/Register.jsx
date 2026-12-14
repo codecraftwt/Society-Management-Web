@@ -57,7 +57,7 @@ import loginBackgroundDark from "../assets/Photos/Login_page/Login_BG_dark.png";
 import loginBackgroundMobile from "../assets/Photos/Login_page/Login_BG_mobile.jpg";
 import compLogoImg from "../assets/Photos/Home/mazi_icon.png";
 import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
-import homeBrandLogo from "../../../smartEsociety_logo.png";
+import homeBrandLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
 import "./Register.css";
 import "./Login.css";
 
