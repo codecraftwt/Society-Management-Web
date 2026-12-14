@@ -38,7 +38,8 @@ import {
 import { FaWhatsapp, FaFacebookF, FaInstagram, FaXTwitter, FaYoutube, FaLinkedinIn, FaPhone, FaEnvelope, FaCar } from "react-icons/fa6";
 
 /* Image imports from assets/Photos/Home */
-import compLogoImg from "../assets/Photos/Home/mazi_logo.png";
+import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_logo_1.png";
+import smartEsocietyLogoLightImg from "../assets/Photos/Home/smartEsociety_logo_light.png";
 import homeBannerImg from "../assets/Photos/Home/society-hero-residence.png";
 import featuresBgImg from "../assets/Photos/Home/Features.avif";
 import howItWorksBgImg from "../assets/Photos/Home/HowItWorks.avif";
@@ -50,6 +51,9 @@ import guardImg from "../assets/Photos/Home/Guard.png";
 import securityGuardImg from "../assets/Photos/Home/Guard1.png";
 import accountantImg from "../assets/Photos/Home/Accountant.png";
 import societyHeroCampusImg from "../assets/Photos/Home/society-hero-campus.png";
+import heroDevicesMockup from "../assets/Photos/Home/hero-devices-mockup.png";
+import heroBgLight from "../assets/Photos/Home/Home bg img light theme.png";
+import heroBgDark from "../assets/Photos/Home/Home bg dark theme.png";
 import securityFeatureImg from "../assets/Photos/Home/features/security.png";
 import sosFeatureImg from "../assets/Photos/Home/features/sos.png";
 import maintenanceFeatureImg from "../assets/Photos/Home/features/Maintenance.png";
@@ -64,6 +68,7 @@ import LanguageSelector from "../components/common/LanguageSelector";
 import { useLang } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import "./Home.css";
+import FeaturesShowcase from "./FeaturesShowcase";
 
 /* ==========================================================================
    SAFE IMAGE COMPONENT
@@ -116,6 +121,11 @@ const homeFeatureCards = [
   { image: financeFeatureImg, icon: HiOutlineCalculator, tone: "mint", titleKey: "homeFeatureCard9Title", descKey: "homeFeatureCard9Desc" },
 ];
 
+const heroDemoImages = [
+  adminImg, residentImg, committeeImg, securityGuardImg, accountantImg, societyHeroCampusImg,
+  guardImg, homeBannerImg, userRolesBgImg, featuresBgImg, howItWorksBgImg, homeBannerImg,
+];
+
 /* ==========================================================================
    HOME PAGE REACT COMPONENT
    ========================================================================== */
@@ -130,6 +140,9 @@ const Home = () => {
   const loggedIn = Boolean(localStorage.getItem("token"));
 
   const goToApp = () => navigate("/login");
+  const connectOnWhatsApp = () => {
+    window.open("https://wa.me/919665784568", "_blank", "noopener,noreferrer");
+  };
   const prefersReduced = useReducedMotion();
 
   // Sticky Under-Page Footer Reveal Coordinator (motion.dev Pattern)
@@ -351,14 +364,14 @@ const Home = () => {
         <div className="home-topbar">
           <div className="home-container home-topbar-inner">
             <div className="home-contact-items">
-              <a href="tel:+919000000001" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 90000 00001</span></a>
+              <a href="tel:+919665784568" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 9665784568</span></a>
               <span className="home-contact-separator" aria-hidden="true" />
               <a href="mailto:codecraftwt@gmail.com" className="home-contact-item"><FaEnvelope aria-hidden="true" /><span>codecraftwt@gmail.com</span></a>
             </div>
             <div className="home-social-items" aria-label={t("homeConnectWithUs") || "Connect with Us"}>
               <span className="home-connect-label">{t("homeConnectWithUs") || "Connect with Us"}</span>
               <div className="home-social-icons">
-                <a href="https://wa.me/919000000001" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="WhatsApp">
+                <a href="https://wa.me/919665784568" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="WhatsApp">
                   <FaWhatsapp />
                 </a>
                 <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="Facebook">
@@ -380,8 +393,8 @@ const Home = () => {
               {/* Brand Identity */}
               <Link to="/" className="home-brand-logo" aria-label={t("homeBrandHomeLabel")}>
                 <img
-                  src={compLogoImg}
-                  alt={t("homeBrandTitle") || "SocietyStation"}
+                  src={smartEsocietyLogoImg}
+                  alt="SmartEsociety"
                   className="home-brand-comp-logo"
                 />
               </Link>
@@ -480,16 +493,25 @@ const Home = () => {
         <section
           className={`home-hero-banner ${isDark ? "home-hero--dark" : "home-hero--light"}`}
           aria-label="Hero Overview"
+          style={{
+            "--hero-bg-image": `url("${isDark ? heroBgDark : heroBgLight}")`,
+          }}
         >
           {/* Authentic residential society background image */}
-          <div className="home-hero-bg-layer" aria-hidden="true">
+          <motion.div
+            className="home-hero-demo-visual"
+            aria-label="SmartEsociety platform preview"
+            initial={{ opacity: 0, x: 48, scale: 0.95 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
             <img
-              src={homeBannerImg}
-              alt=""
-              className="home-hero-bg-image"
+              src={heroDevicesMockup}
+              alt="SmartEsociety web dashboard and mobile app preview"
+              className="home-hero-mockup-img"
               loading="eager"
             />
-          </div>
+          </motion.div>
 
               <div className="home-container home-hero-content-wrap">
                 <div className="home-hero-content">
@@ -512,7 +534,7 @@ const Home = () => {
                       animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                       transition={{ duration: 0.8, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      {t("homeLandingTitle1") || "Your Society."}
+                      {t("homeLandingTitle1") || "One Community."}
                     </motion.span>
                     <motion.span
                       className="home-hero-heading-line2"
@@ -520,7 +542,7 @@ const Home = () => {
                       animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                       transition={{ duration: 0.85, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      {t("homeLandingTitle2") || "Managed Smarter."}
+                      {t("homeLandingTitle2") || "A Smarter Way to Live."}
                     </motion.span>
                   </h1>
 
@@ -531,7 +553,7 @@ const Home = () => {
                     transition={{ duration: 0.75, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
                     className="home-hero-description"
                   >
-                    {t("homeLandingDescription") || "Everything your community needs to run smoothly. Manage residents, maintenance, payments, security, parking and everyday operations from one intelligent platform."}
+                    {t("homeLandingDescription") || "Everything your community needs, connected in one intelligent platform. Manage residents, maintenance, payments, security and everyday operations with simplicity and confidence."}
                   </motion.p>
 
                   {/* Action Buttons with Staggered Spring Elasticity */}
@@ -542,11 +564,12 @@ const Home = () => {
                       transition={{ duration: 0.55, delay: 0.72, ease: [0.34, 1.56, 0.64, 1] }}
                       whileHover={{ scale: 1.04, translateY: -2 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={goToApp}
+                      onClick={connectOnWhatsApp}
                       className="home-btn-hero-primary"
-                      aria-label={t("homeExploreDashboard") || "Explore Dashboard"}
+                      aria-label={t("homeConnectWhatsApp") || "Connect on WhatsApp"}
                     >
-                      <span>{t("homeExploreDashboard") || "Explore Dashboard"}</span>
+                      <FaWhatsapp className="home-whatsapp-icon" aria-hidden="true" />
+                      <span>{t("homeConnectWhatsApp") || "Connect on WhatsApp"}</span>
                       <HiOutlineArrowRight className="home-btn-arrow-icon" aria-hidden="true" />
                     </motion.button>
 
@@ -560,10 +583,14 @@ const Home = () => {
                       className="home-btn-hero-secondary"
                       aria-label={t("homeExploreFeatures") || "Explore Features"}
                     >
-                      <span>{t("homeExploreFeatures") || "Explore Features"}</span>
+                      <span>{t("homeDiscoverFeatures") || "Discover Features"}</span>
                       <HiOutlineArrowRight className="home-btn-arrow-icon" aria-hidden="true" />
                     </motion.button>
                   </div>
+
+                  <p className="home-hero-subnote">
+                    {t("homeHeroSubnote") || "Designed for modern residential communities."}
+                  </p>
                 </div>
               </div>
             </section>
@@ -571,76 +598,7 @@ const Home = () => {
         {/* ==========================================================================
          3. FEATURES SHOWCASE
          ========================================================================== */}
-        <section
-          id="features"
-          className="home-features-section"
-        >
-          {/* Ambient Background Atmosphere */}
-          <div className="home-features-bg-effects" aria-hidden="true">
-            <div className="home-features-bg-grid" />
-            <div className="home-features-glow-left" />
-            <div className="home-features-glow-right" />
-          </div>
-
-          <div className="home-container home-features-container">
-            {/* Section Header */}
-            <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="home-features-header"
-            >
-              <div className="home-features-eyebrow">
-                <HiOutlineShieldCheck className="home-features-eyebrow-icon" />
-                <span>{t("homeFeaturesEyebrow") || "POWERFUL FEATURES"}</span>
-              </div>
-              <h2 className="home-features-title">
-                {(() => {
-                  const fullTitle = t("homeFeaturesTitle") || "Everything Your Community Needs.";
-                  const parts = fullTitle.trim().split(" ");
-                  if (parts.length <= 1) return fullTitle;
-                  const lastWord = parts.pop();
-                  return (
-                    <>
-                      {parts.join(" ")} <span>{lastWord}</span>
-                    </>
-                  );
-                })()}
-              </h2>
-              <p className="home-features-subtitle">
-                {t("homeFeaturesSubtitle") || "Everything you need to manage your society, all in one place."}
-              </p>
-            </motion.div>
-
-            {/* Premium 3x3 photographic feature grid */}
-            <div className="home-features-grid">
-              {homeFeatureCards.map(({ image, icon: Icon, tone, titleKey, descKey }, index) => {
-                const title = t(titleKey);
-                return (
-                  <motion.article
-                    key={title}
-                    initial={{ opacity: 0, y: 22 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.5, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                    className={`home-feature-card home-feature-card--${tone}`}
-                  >
-                    <div className="home-feature-card-image-wrap">
-                      <img src={image} alt={title} className="home-feature-card-image" />
-                    </div>
-                    <div className="home-feature-card-content">
-                      <div className="home-feature-card-icon-wrap"><Icon aria-hidden="true" /></div>
-                      <h3 className="home-feature-card-title">{title}</h3>
-                      <p className="home-feature-card-desc">{t(descKey)}</p>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-
-          </div>
-        </section>
+        <FeaturesShowcase />
 
         {/* ==========================================================================
          4. A SMARTER COMMUNITY / HOW IT WORKS SHOWCASE
@@ -1068,43 +1026,39 @@ const Home = () => {
           <div className="home-footer-frost" aria-hidden="true" />
           <div className="home-container">
             <div className="home-footer-grid">
-              {/* Col 1: Company Info */}
+              {/* Col 1: Brand & Contact Info */}
               <div className="home-footer-brand">
-                <Link to="/" className="home-footer-logo">
-                  <div className="home-brand-icon-box" style={{ width: 36, height: 36, fontSize: "1.1rem" }}>
-                    <HiOutlineBuildingOffice2 />
-                  </div>
-                  <span>{t("homeFooterBrand")}</span>
+                <Link to="/" className="home-footer-logo-link" aria-label={t("homeBrandHomeLabel")}>
+                  <img src={smartEsocietyLogoLightImg} alt="SmartEsociety" className="home-footer-logo-img" />
                 </Link>
                 <p className="home-footer-desc">
                   {t("homeHeroSubtitle")}
                 </p>
+                <div className="home-footer-contact-list">
+                  <a href="tel:+919665784568" className="home-footer-contact-item">
+                    <FaPhone className="home-footer-contact-icon" />
+                    <span>+91 9665784568</span>
+                  </a>
+                  <a href="mailto:codecraftwt@gmail.com" className="home-footer-contact-item">
+                    <FaEnvelope className="home-footer-contact-icon" />
+                    <span>codecraftwt@gmail.com</span>
+                  </a>
+                </div>
               </div>
 
-              {/* Col 2: Product */}
+              {/* Col 2: Quick Links */}
               <div>
-                <h4 className="home-footer-col-title">{t("homeFooterProduct")}</h4>
+                <h4 className="home-footer-col-title">{t("homeFooterQuickLinks") !== "homeFooterQuickLinks" ? t("homeFooterQuickLinks") : "Quick Links"}</h4>
                 <ul className="home-footer-links">
+                  <li><span className="home-footer-link" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{t("homeNavHome")}</span></li>
                   <li><span className="home-footer-link" onClick={() => scrollToSection("features")}>{t("homeNavFeatures")}</span></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterResidentPortal")}</Link></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterAdminDashboard")}</Link></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterSecurityApp")}</Link></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterAccountantPortal")}</Link></li>
-                </ul>
-              </div>
-
-              {/* Col 3: Company */}
-              <div>
-                <h4 className="home-footer-col-title">{t("homeFooterCompany")}</h4>
-                <ul className="home-footer-links">
-                  <li><span className="home-footer-link" onClick={() => scrollToSection("roles")}>{t("homeFooterAboutUs")}</span></li>
                   <li><span className="home-footer-link" onClick={() => scrollToSection("how-it-works")}>{t("homeNavHowItWorks")}</span></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterCareers")}</Link></li>
-                  <li><Link to="/login" className="home-footer-link">{t("homeFooterContactUs")}</Link></li>
+                  <li><span className="home-footer-link" onClick={() => scrollToSection("roles")}>{t("homeNavUserRoles")}</span></li>
+                  <li><Link to="/login" className="home-footer-link">{t("homeLogin")}</Link></li>
                 </ul>
               </div>
 
-              {/* Col 4: Legal */}
+              {/* Col 3: Legal */}
               <div>
                 <h4 className="home-footer-col-title">{t("homeFooterLegal")}</h4>
                 <ul className="home-footer-links">
@@ -1118,12 +1072,14 @@ const Home = () => {
 
             {/* Footer Bottom Bar */}
             <div className="home-footer-bottom">
-              <span>© {new Date().getFullYear()} {t("homeFooterBrand")}. {t("homeFooterRights")}.</span>
+              <span className="home-footer-copyright">
+                © {new Date().getFullYear()} {t("homeFooterDesignedBy") && t("homeFooterDesignedBy") !== "homeFooterDesignedBy" ? t("homeFooterDesignedBy") : "Designed by Walstarmedia and Developed by Walstar Technologies"}
+              </span>
               <div className="home-social-links">
-                <a href="#youtube" className="home-social-icon" aria-label="YouTube"><FaYoutube /></a>
-                <a href="#facebook" className="home-social-icon" aria-label="Facebook"><FaFacebookF /></a>
-                <a href="#instagram" className="home-social-icon" aria-label="Instagram"><FaInstagram /></a>
-                <a href="#linkedin" className="home-social-icon" aria-label="LinkedIn"><FaLinkedinIn /></a>
+                <a href="https://wa.me/919665784568" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="WhatsApp"><FaWhatsapp /></a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Facebook"><FaFacebookF /></a>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="X (Twitter)"><FaXTwitter /></a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Instagram"><FaInstagram /></a>
               </div>
             </div>
           </div>

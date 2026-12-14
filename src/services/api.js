@@ -3,9 +3,10 @@
 
 import axios from "axios";
 import { customAlert } from "../context/CustomAlertContext";
+import { API_BASE } from "../config/apiConfig";
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: API_BASE,
 });
 
 API.interceptors.request.use((config) => {

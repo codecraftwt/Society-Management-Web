@@ -1,9 +1,7 @@
 import { io } from "socket.io-client";
+import { BASE_URL } from "../config/apiConfig";
 
-const SOCKET_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(
-  /\/api\/?$/,
-  ""
-);
+const SOCKET_URL = BASE_URL;
 
 /**
  * Shared socket instance for the whole web app.

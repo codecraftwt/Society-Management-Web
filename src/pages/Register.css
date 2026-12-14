@@ -1966,6 +1966,343 @@ html:not(.light) .reg-form-scroll::-webkit-scrollbar-thumb { background: #465873
   .reg-btn-check { min-height: 36px; }
 }
 
+/* Registration uses the same premium authentication surface as Login. */
+.reg-root {
+  position: relative !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  padding: 24px !important;
+  overflow: visible !important;
+  background-image: var(--auth-bg-light) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+html:not(.light) .reg-root { background-image: var(--auth-bg-dark) !important; }
+
+.reg-root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.reg-background-image {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  pointer-events: none !important;
+}
+
+html:not(.light) .reg-background-image { content: url("../assets/Photos/Login_page/Login_BG_dark.png") !important; }
+
+.reg-bg-photo,
+.reg-glow-orb,
+.reg-visual-panel {
+  display: none !important;
+}
+
+.reg-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.reg-card {
+  position: relative !important;
+  width: min(760px, calc(100vw - 48px)) !important;
+  max-width: 760px !important;
+  height: min(900px, calc(100dvh - 48px)) !important;
+  min-height: 0 !important;
+  padding: 34px clamp(28px, 4vw, 58px) 28px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(231, 163, 33, 0.55) !important;
+  border-radius: 32px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 24px 70px rgba(16, 45, 80, 0.28) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+html:not(.light) .reg-card {
+  background: rgba(9, 33, 63, 0.96) !important;
+  border-color: rgba(231, 163, 33, 0.65) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
+}
+
+.reg-panel-top { position: relative !important; top: auto !important; left: auto !important; right: auto !important; margin-bottom: 12px !important; }
+.reg-header-titles { text-align: center !important; }
+.reg-header-titles .login-center-logo-box { margin: 0 auto 12px !important; }
+.reg-title { color: #102d57 !important; font-weight: 800 !important; }
+.reg-subtitle { color: #64748b !important; }
+html:not(.light) .reg-title { color: #f8fafc !important; }
+html:not(.light) .reg-subtitle { color: #aab8cc !important; }
+
+.reg-steps-wizard { margin: 18px auto 22px !important; }
+.reg-form-scroll { width: 100% !important; max-width: none !important; flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; padding-right: 4px !important; }
+.reg-footer { width: 100% !important; max-width: none !important; }
+
+@media (max-width: 768px) {
+  .reg-root { min-height: 100dvh !important; height: auto !important; padding: 12px !important; overflow: visible !important; }
+  .reg-layout { min-height: 0 !important; }
+  .reg-card { width: 100% !important; max-width: 760px !important; height: auto !important; min-height: calc(100dvh - 24px) !important; max-height: none !important; padding: 24px 18px !important; border-radius: 26px !important; }
+  .reg-form-scroll { overflow: visible !important; }
+}
+
+/* Final step-content positioning: never clip the first field under the wizard. */
+.reg-form-scroll {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 16px 8px 24px 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  justify-content: flex-start !important;
+  scroll-behavior: auto !important;
+}
+
+.reg-form-scroll > .reg-fields {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  transform: none !important;
+}
+
+.reg-selected-mint-banner {
+  position: relative !important;
+  top: 0 !important;
+  margin-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+  .reg-form-scroll {
+    padding: 12px 0 20px !important;
+    overflow: visible !important;
+  }
+}
+
+/* Keep every registration step below the wizard and allow the form itself to scroll. */
+.reg-card {
+  overflow: hidden !important;
+  min-height: 0 !important;
+}
+
+.reg-steps-wizard {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  margin: 10px auto 10px !important;
+}
+
+.reg-form-scroll {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 16px 8px 24px 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scroll-padding-top: 16px !important;
+}
+
+.reg-form-scroll > * {
+  margin-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+  .reg-form-scroll {
+    padding: 12px 0 20px !important;
+    overflow: visible !important;
+  }
+}
+
+/* Registration controls aligned with the Login visual system. */
+.reg-panel-top { display: flex !important; align-items: center !important; justify-content: space-between !important; }
+.reg-top-left-actions { display: flex !important; align-items: center !important; gap: 12px !important; }
+.reg-back-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  border: 1px solid #d7e2f2 !important;
+  border-radius: 50% !important;
+  color: #102d57 !important;
+  background: rgba(255, 255, 255, 0.76) !important;
+  cursor: pointer !important;
+  box-shadow: 0 5px 14px rgba(16, 45, 87, 0.08) !important;
+}
+.reg-back-btn:hover { transform: translateX(-2px); border-color: #e7a321 !important; }
+.reg-resident-reg-pill { margin: 0 !important; }
+
+.reg-panel-top { position: relative !important; }
+.reg-back-btn { position: absolute !important; left: -70px !important; top: 0 !important; }
+.reg-brand-logo-box { position: absolute !important; z-index: 5 !important; top: -76px !important; left: 50% !important; transform: translateX(-50%) !important; display: flex !important; justify-content: center !important; margin: 0 !important; padding: 8px 16px !important; border-radius: 18px !important; background: rgba(255,255,255,.88) !important; box-shadow: 0 10px 24px rgba(16,45,87,.14) !important; }
+.reg-brand-logo { display: block !important; width: min(260px, 58vw) !important; height: 58px !important; object-fit: contain !important; mix-blend-mode: multiply !important; }
+html:not(.light) .reg-brand-logo { mix-blend-mode: screen !important; }
+
+.reg-header-titles .reg-title { margin-top: 0 !important; }
+.reg-search-wrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 52px !important;
+  margin: 0 0 16px !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #d7e2f2 !important;
+  border-radius: 16px !important;
+  background: #f8fbff !important;
+  transition: border-color .2s ease, box-shadow .2s ease !important;
+}
+.reg-search-wrap:focus-within { border-color: #e7a321 !important; box-shadow: 0 0 0 3px rgba(231, 163, 33, .12) !important; }
+.reg-search-icon { color: #8297b3 !important; flex: 0 0 auto !important; }
+.reg-search-input { width: 100% !important; height: 100% !important; padding: 0 10px !important; border: 0 !important; outline: 0 !important; background: transparent !important; color: #102d57 !important; font-size: 1rem !important; }
+.reg-search-input::placeholder { color: #91a5bf !important; }
+.reg-clear-btn { border: 0 !important; background: transparent !important; color: #8297b3 !important; cursor: pointer !important; }
+
+.reg-society-grid { gap: 12px !important; padding-right: 4px !important; }
+.reg-society-card { min-height: 76px !important; border-radius: 16px !important; border-color: #d7e2f2 !important; background: rgba(255,255,255,.72) !important; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important; }
+.reg-society-card:hover { transform: translateY(-1px) !important; border-color: #9db8da !important; box-shadow: 0 8px 20px rgba(16,45,87,.08) !important; }
+.reg-soc-card-check { width: 24px !important; height: 24px !important; border: 2px solid #c6d4e5 !important; border-radius: 50% !important; }
+.reg-society-card.selected { border-color: #e7a321 !important; box-shadow: 0 0 0 3px rgba(231,163,33,.12) !important; }
+
+.reg-btn-row button,
+.reg-next-btn,
+.reg-submit-btn { border-radius: 999px !important; }
+html:not(.light) .reg-card { color: #f8fafc !important; }
+html:not(.light) .reg-search-wrap { background: #152a46 !important; border-color: #344761 !important; }
+html:not(.light) .reg-search-input { color: #f8fafc !important; }
+html:not(.light) .reg-society-card { background: rgba(21,42,70,.92) !important; border-color: #344761 !important; }
+
+@media (max-width: 768px) {
+  .reg-panel-top { align-items: flex-start !important; }
+  .reg-brand-logo { width: 220px !important; }
+}
+
+/* Premium shared authentication surface */
+.reg-root {
+  position: relative !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background-image: var(--auth-bg-light) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.reg-root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, rgba(9, 33, 63, 0.34), rgba(9, 33, 63, 0.04) 62%);
+  pointer-events: none;
+}
+
+html:not(.light) .reg-root {
+  background-image: var(--auth-bg-dark) !important;
+}
+
+.reg-bg-photo,
+.reg-glow-orb,
+.reg-visual-image,
+.reg-visual-overlay,
+.reg-visual-panel .login-feature-cards {
+  display: none !important;
+}
+
+.reg-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: clamp(24px, 6vw, 90px) !important;
+  width: 100% !important;
+  min-height: 100dvh !important;
+  padding: clamp(24px, 5vw, 76px) clamp(24px, 6vw, 96px) !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.reg-visual-panel {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 620px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.reg-card {
+  flex: 0 0 min(560px, 44vw) !important;
+  width: min(560px, 44vw) !important;
+  max-width: 560px !important;
+  height: auto !important;
+  max-height: calc(100dvh - 48px) !important;
+  padding: 34px clamp(26px, 3vw, 46px) !important;
+  border-radius: 28px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 24px 70px rgba(19, 55, 96, 0.25) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+html:not(.light) .reg-card {
+  background: rgba(16, 35, 63, 0.95) !important;
+  border-color: #344761 !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4) !important;
+}
+
+.reg-form-scroll {
+  max-height: calc(100dvh - 220px) !important;
+}
+
+@media (max-width: 900px) {
+  .reg-layout { padding: 24px !important; gap: 24px !important; }
+  .reg-visual-panel { max-width: 48% !important; }
+  .reg-card { flex-basis: min(520px, 50vw) !important; width: min(520px, 50vw) !important; }
+}
+
+@media (max-width: 768px) {
+  .reg-root { height: auto !important; min-height: 100dvh !important; overflow: visible !important; }
+  .reg-layout { display: block !important; min-height: 0 !important; padding: 28px 14px !important; }
+  .reg-visual-panel { display: flex !important; max-width: none !important; min-height: 220px !important; padding: 44px 14px 24px !important; }
+  .reg-card { width: 100% !important; max-width: none !important; max-height: none !important; padding: 24px 18px !important; border-radius: 24px !important; }
+  .reg-form-scroll { max-height: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-root *, .reg-root *::before, .reg-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reg-root *,
   .reg-root *::before,
@@ -6092,4 +6429,331 @@ html:not(.light) .auth-lang-option.active {
   .reg-step-label {
     font-size: 0.5rem !important;
   }
+}
+
+/* New registration shell — intentionally overrides the legacy split layout. */
+html:has(.reg-root),
+body:has(.reg-root) {
+  overflow: hidden !important;
+}
+
+.reg-root {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  padding: 24px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background-image: var(--auth-bg-light) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+html:not(.light) .reg-root { background-image: var(--auth-bg-dark) !important; }
+
+.reg-root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.reg-root .reg-bg-photo,
+.reg-root .reg-glow-orb,
+.reg-root .reg-visual-panel { display: none !important; }
+
+.reg-layout {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.reg-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(780px, calc(100vw - 48px)) !important;
+  max-width: 780px !important;
+  height: calc(100dvh - 48px) !important;
+  min-height: 0 !important;
+  padding: 28px clamp(28px, 4vw, 58px) 24px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(231, 163, 33, 0.58) !important;
+  border-radius: 32px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 24px 70px rgba(16, 45, 80, 0.3) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+html:not(.light) .reg-card {
+  background: rgba(9, 33, 63, 0.97) !important;
+  border-color: rgba(231, 163, 33, 0.65) !important;
+}
+
+.reg-panel-top { flex: 0 0 auto !important; width: 100% !important; margin: 0 0 8px !important; }
+.reg-header-titles { flex: 0 0 auto !important; text-align: center !important; }
+.reg-header-titles .login-center-logo-box { margin: 0 auto 8px !important; }
+.reg-header-titles .login-center-logo-box { display: none !important; }
+.reg-title { font-size: clamp(1.8rem, 3vw, 2.5rem) !important; color: #102d57 !important; }
+.reg-subtitle { color: #64748b !important; }
+html:not(.light) .reg-title { color: #f8fafc !important; }
+html:not(.light) .reg-subtitle { color: #aab8cc !important; }
+
+.reg-steps-wizard { flex: 0 0 auto !important; margin: 14px auto 18px !important; }
+.reg-form-scroll { flex: 1 1 auto !important; width: 100% !important; max-width: none !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; padding: 0 4px 4px 0 !important; }
+.reg-footer { flex: 0 0 auto !important; width: 100% !important; max-width: none !important; }
+
+@media (max-width: 768px) {
+  html:has(.reg-root), body:has(.reg-root) { overflow: auto !important; }
+  .reg-root { height: auto !important; min-height: 100dvh !important; padding: 12px !important; overflow: visible !important; }
+  .reg-layout { height: auto !important; min-height: calc(100dvh - 24px) !important; }
+  .reg-card { width: 100% !important; height: auto !important; min-height: calc(100dvh - 24px) !important; max-height: none !important; border-radius: 26px !important; padding: 22px 18px !important; }
+  .reg-form-scroll { overflow: visible !important; }
+}
+
+/* Step 4 KYC: Profile Photo full-width (1), Aadhaar + PAN side-by-side (2) */
+.reg-kyc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .reg-kyc-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   MODERN REGISTRATION CARD POLISH (NAVY + GOLD + FROSTED GLASS)
+   ============================================================================ */
+.reg-card,
+.register-card {
+  border-radius: 28px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(229, 165, 43, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(11, 25, 46, 0.16) !important;
+}
+
+.reg-btn-primary,
+.reg-next-btn {
+  background: #0B2348 !important;
+  border-color: #0B2348 !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+}
+
+.reg-btn-primary:hover,
+.reg-next-btn:hover {
+  background: #123F7A !important;
+}
+
+/* ============================================================================
+   REGISTRATION THEME BACKGROUNDS (LIGHT / DARK / MOBILE) + NAVY & GOLD UI
+   ============================================================================ */
+.reg-background-image,
+.reg-glow-orb {
+  display: none !important;
+}
+
+html.light .reg-root,
+.reg-root {
+  background-image: var(--auth-bg-light) !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  min-height: 100dvh !important;
+}
+
+html:not(.light) .reg-root,
+html.dark .reg-root {
+  background-image: var(--auth-bg-dark) !important;
+}
+
+@media (max-width: 768px) {
+  html.light .reg-root,
+  html:not(.light) .reg-root,
+  html.dark .reg-root,
+  .reg-root {
+    background-image: var(--auth-bg-mobile) !important;
+    background-position: center top !important;
+  }
+}
+
+html:not(.light) .reg-card,
+html.dark .reg-card {
+  background: rgba(11, 25, 46, 0.90) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(229, 165, 43, 0.28) !important;
+}
+
+html:not(.light) .reg-card h1,
+html:not(.light) .reg-card h2,
+html:not(.light) .reg-card h4,
+html:not(.light) .reg-label,
+html.dark .reg-card h1,
+html.dark .reg-card h2,
+html.dark .reg-card h4,
+html.dark .reg-label {
+  color: #FFFFFF !important;
+}
+
+html:not(.light) .reg-card input,
+html:not(.light) .reg-card select,
+html.dark .reg-card input,
+html.dark .reg-card select {
+  background: rgba(16, 35, 63, 0.90) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+html:not(.light) .reg-btn-primary,
+html:not(.light) .reg-next-btn,
+html.dark .reg-btn-primary,
+html.dark .reg-next-btn {
+  background: #E5A52B !important;
+  border-color: #E5A52B !important;
+  color: #0B192E !important;
+}
+
+/* ============================================================================
+   FULL CROSS-PLATFORM RESPONSIVE BREAKPOINTS (LAPTOP / TABLET / MOBILE)
+   ============================================================================ */
+.reg-root {
+  overflow-x: hidden !important;
+}
+
+@media (max-width: 960px) {
+  .reg-root {
+    padding: 1.5rem 1rem 2.5rem !important;
+  }
+  .reg-card {
+    width: 100% !important;
+    max-width: 680px !important;
+    margin: 0 auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .reg-root {
+    padding: 0.85rem 0.75rem 2rem !important;
+  }
+  .reg-card {
+    border-radius: 22px !important;
+    padding: 1.25rem 1rem !important;
+  }
+  .reg-actions,
+  .reg-btn-row {
+    flex-direction: column-reverse !important;
+    gap: 0.75rem !important;
+  }
+  .reg-actions button,
+  .reg-btn-row button {
+    width: 100% !important;
+  }
+}
+
+/* ============================================================================
+   FIX SEARCH BAR CLIPPING & BOTTOM "SIGN IN" LINK CUTOFF IN REGISTER.CSS
+   ============================================================================ */
+.reg-card {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 1.75rem !important;
+}
+
+.reg-card *,
+.reg-search-wrap,
+.reg-search-input {
+  box-sizing: border-box !important;
+}
+
+.reg-search-wrap,
+.reg-search-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+
+.reg-search-input {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.reg-footer-link,
+.reg-signin-row {
+  margin-top: 0.75rem !important;
+  padding-bottom: 0.25rem !important;
+}
+
+/* Prevent step body container from clipping top border of search bar */
+.reg-step-body,
+.reg-step-content,
+.reg-form-body,
+.reg-society-list-wrap {
+  padding-top: 0.5rem !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+/* ============================================================================
+   MODERN NAVY & GOLD REGISTRATION CARD POLISH
+   ============================================================================ */
+.reg-card {
+  border-radius: 28px !important;
+  padding: 2rem 2.25rem !important;
+  margin: 1.5rem auto !important;
+  border: 1px solid rgba(229, 165, 43, 0.30) !important;
+  box-shadow: 0 24px 60px rgba(11, 25, 46, 0.16) !important;
+}
+
+.reg-badge,
+.reg-eyebrow {
+  background: rgba(229, 165, 43, 0.14) !important;
+  color: #0B2348 !important;
+  border: 1px solid rgba(229, 165, 43, 0.45) !important;
+}
+
+.reg-society-item:hover,
+.reg-society-card:hover {
+  border-color: #0B2348 !important;
+  background: #F8FAFC !important;
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+}
+
+.reg-btn-primary:not(:disabled),
+.reg-next-btn:not(:disabled) {
+  background: linear-gradient(90deg, #0B2348, #123F7A) !important;
+  border-color: #0B2348 !important;
+  box-shadow: 0 8px 20px rgba(11, 35, 72, 0.22) !important;
+}
+
+/* Crisp 32px curved borders on registration card */
+section.reg-card,
+section.reg-card.reg-visible {
+  border-radius: 32px !important;
+  overflow: hidden !important;
+  border: 1.5px solid rgba(229, 165, 43, 0.35) !important;
+  padding: 2rem 2.25rem !important;
 }

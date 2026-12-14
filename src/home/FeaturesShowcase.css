@@ -1,0 +1,759 @@
+
+/* ==========================================================
+   SMARTESOCIETY — FINAL PREMIUM FEATURES SHOWCASE
+   65% White Image Area | 35% Navy Gradient Area
+   Seamless Infinite Marquee | Premium 3D Cards
+   ========================================================== */
+
+:root {
+  --feature-navy: #071b32;
+  --feature-navy-dark: #041426;
+  --feature-blue: #1554bd;
+  --feature-gold: #f6bd36;
+  --feature-gap: 26px;
+}
+
+/* ================= SECTION ================= */
+
+.features-showcase {
+  position: relative;
+  width: 100%;
+  padding: 85px 0 70px;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    145deg,
+    #f8fbff 0%,
+    #ffffff 55%,
+    #edf3fa 100%
+  );
+}
+
+.features-showcase *,
+.features-showcase *::before,
+.features-showcase *::after {
+  box-sizing: border-box;
+}
+
+/* ================= HEADING ================= */
+
+.features-showcase-heading {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto 48px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.features-showcase-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 19px;
+
+  border: 1px solid rgba(229, 165, 43, 0.55);
+  border-radius: 999px;
+
+  background: #fff;
+  color: #1554bd;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.features-showcase-eyebrow span {
+  color: var(--feature-gold);
+}
+
+.features-showcase-heading h2 {
+  margin: 18px 0 12px;
+
+  color: var(--feature-navy);
+
+  font-size: clamp(30px, 4vw, 50px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.features-showcase-heading p {
+  max-width: 740px;
+  margin: 0 auto;
+
+  color: #52647b;
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.65;
+}
+
+/* ================= MARQUEE VIEWPORT ================= */
+
+.features-showcase-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+
+  padding: 20px 0 40px;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  cursor: grab;
+  user-select: none;
+
+  touch-action: pan-y;
+}
+
+.features-showcase-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.features-showcase-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+/* ================= MARQUEE TRACK ================= */
+
+/*
+  IMPORTANT:
+  Use two identical groups inside this track.
+  Each group must contain the same cards in the same order.
+*/
+
+.features-showcase-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+
+  width: max-content;
+  max-width: none;
+
+  gap: 0;
+  padding: 10px 0 20px;
+
+  animation: features-marquee 55s linear infinite;
+
+  will-change: transform;
+}
+
+/* Each group contains one complete sequence */
+
+.features-showcase-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+
+  gap: var(--feature-gap);
+
+  padding-right: var(--feature-gap);
+}
+
+/* Seamless transition between duplicate groups */
+
+@keyframes features-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Pause automatic movement while interacting */
+
+.features-showcase-viewport:hover .features-showcase-track,
+.features-showcase-viewport.is-dragging .features-showcase-track {
+  animation-play-state: paused;
+}
+
+/* ================= PREMIUM CARD ================= */
+
+.features-showcase-card,
+.features-showcase-card:hover {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex: 0 0 410px;
+  flex-direction: column;
+
+  width: 410px;
+  height: 560px;
+  min-height: 560px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 29px;
+
+  background: #f9fbfd;
+
+  box-shadow:
+    0 24px 55px rgba(12, 37, 67, 0.13),
+    0 8px 18px rgba(12, 37, 67, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  transform: none;
+  transition: none;
+}
+
+/* ================= IMAGE AREA ================= */
+
+.features-showcase-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  padding: 12px 12px 0;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #ffffff 68%,
+    #f7f9fc 100%
+  );
+}
+
+/* ================= PHONE / FEATURE IMAGE ================= */
+
+.features-showcase-image,
+.features-showcase-visual img,
+.features-showcase-placeholder-image {
+  display: block;
+
+  position: relative;
+
+  width: 100%;
+  height: 88%;
+  max-width: 100%;
+  max-height: 88%;
+
+  margin: 0;
+  padding: 0;
+
+  object-fit: contain;
+  object-position: center top;
+
+  transform: none;
+
+  filter:
+    drop-shadow(0 17px 21px rgba(9, 26, 47, 0.15))
+    drop-shadow(0 4px 9px rgba(9, 26, 47, 0.07));
+}
+
+/* Natural lighting without artificial image blur */
+
+.features-showcase-visual::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background: radial-gradient(
+    ellipse at 50% 32%,
+    rgba(255, 255, 255, 0.10),
+    transparent 66%
+  );
+}
+
+/* ================= 65% WHITE / 35% DARK GRADIENT ================= */
+
+/*
+  65% of card: bright image presentation.
+  35% of card: dark navy content presentation.
+  Gradient blends smoothly across the transition.
+*/
+
+.features-showcase-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+
+    rgba(7, 27, 50, 0) 0%,
+    rgba(7, 27, 50, 0) 57%,
+
+    rgba(7, 27, 50, 0.025) 61%,
+    rgba(7, 27, 50, 0.10) 65%,
+
+    rgba(7, 27, 50, 0.28) 70%,
+    rgba(7, 27, 50, 0.58) 76%,
+
+    rgba(6, 25, 46, 0.86) 84%,
+    rgba(4, 20, 38, 0.97) 94%,
+    #041426 100%
+  );
+}
+
+/* ================= CONTENT AREA ================= */
+
+.features-showcase-card-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  width: 100%;
+
+  padding: 23px 25px 25px;
+
+  background: transparent;
+  border-radius: 0 0 28px 28px;
+}
+
+/* ================= TITLE + ARROW ================= */
+
+.features-showcase-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  gap: 12px;
+}
+
+.features-showcase-card h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--feature-gold);
+
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+
+  overflow-wrap: break-word;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* ================= DESCRIPTION ================= */
+
+.features-showcase-card p {
+  width: 100%;
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.96);
+
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+}
+
+/* ================= GOLD CIRCULAR ARROW ================= */
+
+.features-showcase-cta {
+  flex: 0 0 44px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: var(--feature-gold);
+  color: #071827;
+
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+
+  cursor: pointer;
+}
+
+.features-showcase-cta svg {
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: currentColor;
+
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ================= OPTIONAL EXPLORE LINK ================= */
+
+.features-showcase-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+  min-height: 40px;
+
+  padding: 0 16px;
+
+  border: 1px solid rgba(246, 189, 54, 0.9);
+  border-radius: 999px;
+
+  background: rgba(7, 27, 50, 0.14);
+
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+
+  text-decoration: none;
+}
+
+/* ================= REMOVE HOVER EFFECTS ================= */
+
+.features-showcase-card:hover,
+.features-showcase-card:focus-within {
+  transform: none;
+}
+
+.features-showcase-card,
+.features-showcase-card * {
+  transition-property: none;
+}
+
+/* ================= TABLET ================= */
+
+@media (max-width: 1024px) {
+
+  .features-showcase {
+    padding: 65px 0;
+  }
+
+  .features-showcase-heading {
+    margin-bottom: 38px;
+  }
+
+  .features-showcase-card,
+  .features-showcase-card:hover {
+    flex-basis: 370px;
+    width: 370px;
+
+    height: 530px;
+    min-height: 530px;
+
+    border-radius: 26px;
+  }
+
+  .features-showcase-group {
+    gap: 22px;
+    padding-right: 22px;
+  }
+
+  .features-showcase-card-body {
+    padding: 21px 22px 23px;
+  }
+
+  .features-showcase-card h3 {
+    font-size: 23px;
+  }
+
+  .features-showcase-card p {
+    font-size: 15px;
+  }
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+
+  .features-showcase {
+    padding: 50px 0 45px;
+  }
+
+  .features-showcase-heading {
+    margin-bottom: 28px;
+    padding: 0 20px;
+  }
+
+  .features-showcase-heading h2 {
+    font-size: 29px;
+    letter-spacing: -0.8px;
+  }
+
+  .features-showcase-heading p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .features-showcase-viewport {
+    padding: 12px 0 25px;
+  }
+
+  .features-showcase-group {
+    gap: 16px;
+    padding-right: 16px;
+  }
+
+  .features-showcase-track {
+    padding: 8px 0 15px;
+    animation-duration: 45s;
+  }
+
+  .features-showcase-card,
+  .features-showcase-card:hover {
+    flex: 0 0 86vw;
+
+    width: 86vw;
+
+    height: 510px;
+    min-height: 510px;
+
+    border-radius: 25px;
+  }
+
+  .features-showcase-visual {
+    padding: 9px 9px 0;
+  }
+
+  .features-showcase-image,
+  .features-showcase-visual img,
+  .features-showcase-placeholder-image {
+    width: 100%;
+    height: 82%;
+    max-height: 82%;
+
+    object-fit: contain;
+    object-position: center top;
+
+    transform: none;
+  }
+
+  .features-showcase-overlay {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 57%,
+      rgba(7, 27, 50, 0.04) 62%,
+      rgba(7, 27, 50, 0.20) 67%,
+      rgba(7, 27, 50, 0.55) 76%,
+      rgba(5, 23, 42, 0.90) 87%,
+      #041426 100%
+    );
+  }
+
+  .features-showcase-card-body {
+    padding: 19px 19px 21px;
+    gap: 10px;
+  }
+
+  .features-showcase-card h3 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .features-showcase-card p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .features-showcase-cta {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+
+/* ================= EXTRA SMALL MOBILE ================= */
+
+@media (max-width: 380px) {
+
+  .features-showcase-card,
+  .features-showcase-card:hover {
+    flex-basis: 88vw;
+    width: 88vw;
+
+    height: 485px;
+    min-height: 485px;
+  }
+
+  .features-showcase-card-body {
+    padding: 17px 16px 19px;
+  }
+
+  .features-showcase-card h3 {
+    font-size: 19px;
+  }
+
+  .features-showcase-card p {
+    font-size: 13px;
+  }
+}
+
+/* Match the public showcase to the dark application theme. */
+html:not(.light) .features-showcase {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(28, 83, 150, 0.28), transparent 34%),
+    linear-gradient(145deg, #06172d 0%, #0a2341 52%, #041426 100%);
+}
+
+html:not(.light) .features-showcase-heading h2 {
+  color: #f8fafc;
+}
+
+html:not(.light) .features-showcase-heading p {
+  color: #b7c8dc;
+}
+
+html:not(.light) .features-showcase-eyebrow {
+  border-color: rgba(246, 189, 54, 0.55);
+  background: rgba(255, 255, 255, 0.07);
+  color: #dbeafe;
+}
+
+html:not(.light) .features-showcase-card,
+html:not(.light) .features-showcase-card:hover {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #0b203a;
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.3),
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html:not(.light) .features-showcase-visual {
+  background: linear-gradient(180deg, #f8fbff 0%, #edf3fa 68%, #cbd7e5 100%);
+}
+
+html:not(.light) .features-showcase-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 27, 50, 0) 0%,
+    rgba(7, 27, 50, 0) 54%,
+    rgba(7, 27, 50, 0.16) 64%,
+    rgba(4, 20, 38, 0.72) 80%,
+    #020d1c 100%
+  );
+}
+
+html:not(.light) .features-showcase-cta {
+  background: #f6bd36;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+/* ================= ACCESSIBILITY ================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .features-showcase-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   CLEAN CIRCULAR GOLD ARROW + COMPACT HEADING + BALANCED CARD GAP
+   ============================================================================ */
+.features-showcase {
+  padding-top: 2.5rem !important;
+}
+
+.features-showcase-heading {
+  margin-bottom: 1.25rem !important;
+}
+
+.features-showcase-heading h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem) !important;
+  line-height: 1.2 !important;
+}
+
+.features-showcase-heading p {
+  font-size: 1rem !important;
+  max-width: 58ch !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.features-showcase-track {
+  gap: 0 !important;
+  animation: none !important;
+}
+
+/* Keep each repeated 10-card sequence self-contained for a seamless loop. */
+.features-showcase-group {
+  gap: 1.75rem;
+  padding-right: 1.75rem;
+}
+
+/* Hide any inner text/span inside the circular gold arrow button */
+.features-showcase-card .features-showcase-cta *,
+.features-showcase-card a *,
+.features-showcase-card button * {
+  display: none !important;
+}
+
+/* Ensure diagonal arrow is always visible & centered inside the gold circle */
+.features-showcase-card .features-showcase-cta::after,
+.features-showcase-card a::after,
+.features-showcase-card button::after {
+  content: "↗" !important;
+  display: block !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #0B192E !important;
+  line-height: 1 !important;
+}
+
+/* Center the features viewport within the page container with clean edge fades */
+.features-showcase-viewport {
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+}
+
+/* Enable horizontal drag/scroll in both directions while hiding scrollbar */
+.features-showcase-viewport {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.features-showcase-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* Remove white edge shading mask */
+.features-showcase-viewport {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}

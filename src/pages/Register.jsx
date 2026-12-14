@@ -52,8 +52,12 @@ import { getTitleError, getEmailError, getMobileError } from "../utils/validator
 
 import homeBannerImg from "../assets/Photos/Home/Home.png";
 import loginVisualImg from "../assets/Photos/Home/login_right_side_img.png";
+import loginBackgroundLight from "../assets/Photos/Login_page/Login_BG_light.png";
+import loginBackgroundDark from "../assets/Photos/Login_page/Login_BG_dark.png";
+import loginBackgroundMobile from "../assets/Photos/Login_page/Login_BG_mobile.jpg";
 import compLogoImg from "../assets/Photos/Home/mazi_icon.png";
-import maziHorizontalLogo from "../assets/Photos/Home/mazi_logo.png";
+import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
+import homeBrandLogo from "../../../smartEsociety_logo.png";
 import "./Register.css";
 import "./Login.css";
 
@@ -149,7 +153,12 @@ function Register() {
   const formScrollRef = useRef(null);
 
   useEffect(() => {
-    formScrollRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+    // Reset immediately after changing steps so the first field is never
+    // left partially hidden by the wizard above it.
+    if (formScrollRef.current) {
+      formScrollRef.current.scrollTop = 0;
+      formScrollRef.current.scrollTo?.({ top: 0, behavior: "auto" });
+    }
   }, [step]);
 
   // Email Check Status
@@ -759,7 +768,15 @@ function Register() {
   const currentVisual = stepVisuals[step - 1];
 
   return (
-    <div className="reg-root">
+    <div
+      className="reg-root"
+      style={{
+        "--auth-bg-light": `url("${loginBackgroundLight}")`,
+        "--auth-bg-dark": `url("${loginBackgroundDark}")`,
+        "--auth-bg-mobile": `url("${loginBackgroundMobile}")`,
+      }}
+    >
+      <img className="reg-background-image" src={loginBackgroundLight} alt="" aria-hidden="true" />
       {/* Ambient Glow */}
       <div className="reg-glow-orb orb-1" />
       <div className="reg-glow-orb orb-2" />
@@ -829,6 +846,14 @@ function Register() {
       <section className={`reg-card ${visible ? "reg-visible" : ""}`}>
         <div className="reg-panel-top">
           <div className="reg-top-left-actions">
+            <button
+              type="button"
+              className="reg-back-btn"
+              onClick={() => navigate("/login")}
+              aria-label="Back to login"
+            >
+              <FiArrowLeft size={20} />
+            </button>
             <div className="reg-resident-reg-pill">
               « {t("regPill") || "RESIDENT REGISTRATION"}
             </div>
@@ -865,8 +890,8 @@ function Register() {
         </div>
 
         <div className="reg-header-titles">
-          <div className="login-center-logo-box" style={{ margin: "0 auto 12px" }}>
-            <img src={maziHorizontalLogo} alt="SocietyStation" className="login-center-logo-img" />
+          <div className="reg-brand-logo-box">
+            <img src={homeBrandLogo} alt="SmartEsociety" className="reg-brand-logo" />
           </div>
           <h1 className="reg-title">{t("regTitle") || "Join Your Community"}</h1>
           <p className="reg-subtitle">
@@ -998,26 +1023,7 @@ function Register() {
              ═══════════════════════════════════════════════════════════ */}
           {step === 2 && (
             <div className="reg-fields animate-fadeIn">
-              {/* Selected Society Mint Banner */}
-              {selectedSocietyObj && (
-                <div className="reg-selected-mint-banner">
-                  <div className="reg-mint-info">
-                    <div className="reg-mint-check">
-                      <FiCheck size={12} strokeWidth={3} />
-                    </div>
-                    <span>
-                      {t("regSocietyLabel") || "Society:"} <strong>{selectedSocietyObj.name}</strong>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="reg-mint-change-btn"
-                  >
-                    {t("regChange") || "Change"}
-                  </button>
-                </div>
-              )}
+
 
               {/* Email Address with Check Button */}
               <div className="reg-field">
@@ -1479,6 +1485,7 @@ function Register() {
                 </div>
               </div>
 
+              <div className="reg-kyc-two-col">
               {/* Aadhaar Card Uploader */}
               <div className="reg-doc-upload-card">
                 <div className="reg-doc-card-header">
@@ -1591,6 +1598,7 @@ function Register() {
                   style={{ display: "none" }}
                   onChange={handlePanChange}
                 />
+              </div>
               </div>
 
               <div className="reg-btn-row">
@@ -2057,7 +2065,7 @@ function Register() {
                             type="button"
                             onClick={() => {
                               const docUrl = rule.current_version?.id
-                                ? `${API.defaults.baseURL || "http://localhost:5000/api"}/auth/registration-rules/${rule.current_version.id}/document`
+                                ? `${API.defaults.baseURL || "https://api.smartesociety.com/api"}/auth/registration-rules/${rule.current_version.id}/document`
                                 : resolveMediaUrl(rule.current_version.file_url);
                               setPreviewPdfUrl(docUrl);
                               setPreviewPdfName(
