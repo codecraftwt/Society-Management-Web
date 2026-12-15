@@ -492,60 +492,60 @@
 @media (max-width: 600px) {
 
   .features-showcase {
-    padding: 50px 0 45px;
+    padding: 36px 0 32px;
   }
 
   .features-showcase-heading {
-    margin-bottom: 28px;
-    padding: 0 20px;
+    margin-bottom: 20px;
+    padding: 0 16px;
   }
 
   .features-showcase-heading h2 {
-    font-size: 29px;
-    letter-spacing: -0.8px;
+    font-size: 26px;
+    letter-spacing: -0.6px;
   }
 
   .features-showcase-heading p {
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 13.5px;
+    line-height: 1.55;
   }
 
   .features-showcase-viewport {
-    padding: 12px 0 25px;
+    padding: 8px 0 20px;
   }
 
   .features-showcase-group {
-    gap: 16px;
-    padding-right: 16px;
+    gap: 14px;
+    padding-right: 14px;
   }
 
   .features-showcase-track {
-    padding: 8px 0 15px;
+    padding: 6px 0 12px;
     animation-duration: 45s;
   }
 
   .features-showcase-card,
   .features-showcase-card:hover {
-    flex: 0 0 86vw;
+    flex: 0 0 min(74vw, 276px);
 
-    width: 86vw;
+    width: min(74vw, 276px);
 
-    height: 510px;
-    min-height: 510px;
+    height: 375px;
+    min-height: 375px;
 
-    border-radius: 25px;
+    border-radius: 20px;
   }
 
   .features-showcase-visual {
-    padding: 9px 9px 0;
+    padding: 8px 8px 0;
   }
 
   .features-showcase-image,
   .features-showcase-visual img,
   .features-showcase-placeholder-image {
     width: 100%;
-    height: 82%;
-    max-height: 82%;
+    height: 78%;
+    max-height: 78%;
 
     object-fit: contain;
     object-position: center top;
@@ -557,34 +557,40 @@
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 57%,
-      rgba(7, 27, 50, 0.04) 62%,
-      rgba(7, 27, 50, 0.20) 67%,
-      rgba(7, 27, 50, 0.55) 76%,
-      rgba(5, 23, 42, 0.90) 87%,
+      transparent 55%,
+      rgba(7, 27, 50, 0.05) 60%,
+      rgba(7, 27, 50, 0.22) 66%,
+      rgba(7, 27, 50, 0.58) 75%,
+      rgba(5, 23, 42, 0.92) 86%,
       #041426 100%
     );
   }
 
   .features-showcase-card-body {
-    padding: 19px 19px 21px;
-    gap: 10px;
+    padding: 14px 15px 16px;
+    gap: 6px;
+    border-radius: 0 0 20px 20px;
   }
 
   .features-showcase-card h3 {
-    font-size: 21px;
+    font-size: 17px;
     line-height: 1.2;
   }
 
   .features-showcase-card p {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 12.5px;
+    line-height: 1.4;
   }
 
   .features-showcase-cta {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .features-showcase-cta svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
@@ -594,23 +600,23 @@
 
   .features-showcase-card,
   .features-showcase-card:hover {
-    flex-basis: 88vw;
-    width: 88vw;
+    flex-basis: min(76vw, 248px);
+    width: min(76vw, 248px);
 
-    height: 485px;
-    min-height: 485px;
+    height: 350px;
+    min-height: 350px;
   }
 
   .features-showcase-card-body {
-    padding: 17px 16px 19px;
+    padding: 12px 14px 14px;
   }
 
   .features-showcase-card h3 {
-    font-size: 19px;
+    font-size: 16px;
   }
 
   .features-showcase-card p {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 

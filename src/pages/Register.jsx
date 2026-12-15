@@ -17,6 +17,9 @@ import {
   MdOutlineContactPhone,
   MdPictureAsPdf,
   MdGavel,
+  MdSettings,
+  MdNotificationsNone,
+  MdVerifiedUser,
 } from "react-icons/md";
 import PdfViewer from "../components/common/PdfViewer";
 import { AuthImage } from "../components/common/AuthMedia";
@@ -50,14 +53,11 @@ import Select from "../components/common/Select";
 import { useLang } from "../context/LanguageContext";
 import { getTitleError, getEmailError, getMobileError } from "../utils/validators";
 
-import homeBannerImg from "../assets/Photos/Home/Home.png";
-import loginVisualImg from "../assets/Photos/Home/login_right_side_img.png";
 import loginBackgroundLight from "../assets/Photos/Login_page/Login_BG_light.png";
 import loginBackgroundDark from "../assets/Photos/Login_page/Login_BG_dark.png";
 import loginBackgroundMobile from "../assets/Photos/Login_page/Login_BG_mobile.jpg";
-import compLogoImg from "../assets/Photos/Home/mazi_icon.png";
-import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
 import homeBrandLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
+import brandLogo from "../assets/Photos/Home/brand_logo.png";
 import "./Register.css";
 import "./Login.css";
 
@@ -738,38 +738,9 @@ function Register() {
     </div>
   );
 
-  const stepVisuals = [
-    {
-      titleMain: t("regSlide1TitleMain") || "Your New Community",
-      titleAccent: t("regSlide1TitleAccent") || "Starts Here.",
-      description: t("regSlide1Desc") || "Find your society and get started with a simple registration process.",
-    },
-    {
-      titleMain: t("regSlide2TitleMain") || "Your Account,",
-      titleAccent: t("regSlide2TitleAccent") || "Your Access",
-      description: t("regSlide2Desc") || "Set up your details and securely connect your account.",
-    },
-    {
-      titleMain: t("regSlide3TitleMain") || "Make It Feel",
-      titleAccent: t("regSlide3TitleAccent") || "Like Home",
-      description: t("regSlide3Desc") || "Add your household details and registered vehicles.",
-    },
-    {
-      titleMain: t("regSlide4TitleMain") || "Verify Your",
-      titleAccent: t("regSlide4TitleAccent") || "Identity",
-      description: t("regSlide4Desc") || "Complete your profile and provide the required documents.",
-    },
-    {
-      titleMain: t("regSlide5TitleMain") || "Choose",
-      titleAccent: t("regSlide5TitleAccent") || "Your Place",
-      description: t("regSlide5Desc") || "Select your wing, floor, and apartment to complete registration.",
-    },
-  ];
-  const currentVisual = stepVisuals[step - 1];
-
   return (
     <div
-      className="reg-root"
+      className="reg-root reg-root--ref"
       style={{
         "--auth-bg-light": `url("${loginBackgroundLight}")`,
         "--auth-bg-dark": `url("${loginBackgroundDark}")`,
@@ -777,73 +748,69 @@ function Register() {
       }}
     >
       <img className="reg-background-image" src={loginBackgroundLight} alt="" aria-hidden="true" />
-      {/* Ambient Glow */}
-      <div className="reg-glow-orb orb-1" />
-      <div className="reg-glow-orb orb-2" />
-
-      {/* Existing full-page photo is retained for legacy styles and hidden by the split layout. */}
-      <img src={homeBannerImg} alt="" className="reg-bg-photo" aria-hidden="true" />
 
       <main className="reg-layout">
-        <aside className="reg-visual-panel" key={step}>
-          <img className="reg-visual-image" src={loginVisualImg} alt="" />
-          <div className="reg-visual-overlay" />
-          <div className="login-hero-brand">
-            <Link to="/" className="login-hero-brand-link" aria-label={t("homeBrandHomeLabel") || "Home"}>
-              <img src={compLogoImg} alt={t("homeCompanyLogoAlt") || "Logo"} className="login-hero-logo-clean" />
-              <div className="login-hero-brand-divider" aria-hidden="true" />
-              <span className="login-hero-brand-copy">
-                <strong>{t("homeBrandTitle") || "SocietyStation"}</strong>
-                <small>{t("homeBrandSubtitle") || "Your Society, Smarter Living."}</small>
-              </span>
+        <aside className="reg-visual-panel">
+          <div className="reg-hero-brand">
+            <Link to="/" className="reg-hero-brand-link" aria-label={t("homeBrandHomeLabel") || "Home"}>
+              <img src={homeBrandLogo} alt="SmartEsociety" className="reg-hero-logo" />
             </Link>
           </div>
-          <div className="login-hero-copy">
-            <div className="reg-visual-kicker">
-              <HiOutlineDocumentText size={14} /> {t("regResidentOnboarding") || "RESIDENT ONBOARDING"}
-            </div>
-            <h1>
-              {currentVisual.titleMain}
+
+          <div className="reg-hero-copy">
+            <h1 className="reg-hero-heading">
+              {t("regHeroLine1") || "Join Your"}
               <br />
-              <span>{currentVisual.titleAccent}</span>
+              <span className="reg-hero-heading-accent">
+                {t("regHeroLine2") || "Community"}
+                <svg className="reg-hero-underline" viewBox="0 0 220 14" fill="none" aria-hidden="true">
+                  <path d="M3 10.5C58 3.2 146 2.2 217 8.5" stroke="#F0A51B" strokeWidth="4.5" strokeLinecap="round" />
+                </svg>
+              </span>
             </h1>
-            <p className="login-hero-description">{currentVisual.description}</p>
+            <p className="reg-hero-description">
+              {t("regHeroDesc") || "Be a part of your society and experience smarter living with SmartEsociety."}
+            </p>
           </div>
 
-          <div className="login-feature-cards">
-            <div className="login-feature-card">
-              <div className="login-feature-card-icon">
-                <HiOutlineUsers />
+          <div className="reg-feature-highlights">
+            <div className="reg-feature-item">
+              <div className="reg-feature-icon-box">
+                <HiOutlineUsers size={19} />
               </div>
-              <div className="login-feature-card-text">
-                <span className="login-feature-card-title">{t("authFeatManageResidents") || "Manage Residents"}</span>
-                <span className="login-feature-card-sub">{t("authFeatManageResidentsSub") || "Resident & Household"}</span>
-              </div>
+              <span className="reg-feature-label">{t("regFeatConnect") || "Connect with Residents"}</span>
             </div>
 
-            <div className="login-feature-card">
-              <div className="login-feature-card-icon">
-                <HiOutlineShieldCheck />
+            <div className="reg-feature-item">
+              <div className="reg-feature-icon-box">
+                <MdSettings size={19} />
               </div>
-              <div className="login-feature-card-text">
-                <span className="login-feature-card-title">{t("authFeatEnhanceSecurity") || "Enhance Security"}</span>
-                <span className="login-feature-card-sub">{t("authFeatEnhanceSecuritySub") || "Gate & Visitor Pass"}</span>
-              </div>
+              <span className="reg-feature-label">{t("regFeatManage") || "Manage Society Services"}</span>
             </div>
 
-            <div className="login-feature-card">
-              <div className="login-feature-card-icon">
-                <HiOutlineCreditCard />
+            <div className="reg-feature-item">
+              <div className="reg-feature-icon-box">
+                <MdNotificationsNone size={20} />
               </div>
-              <div className="login-feature-card-text">
-                <span className="login-feature-card-title">{t("authFeatTrackPayments") || "Track Payments"}</span>
-                <span className="login-feature-card-sub">{t("authFeatTrackPaymentsSub") || "Maintenance & Dues"}</span>
+              <span className="reg-feature-label">{t("regFeatUpdates") || "Get Latest Updates"}</span>
+            </div>
+
+            <div className="reg-feature-item">
+              <div className="reg-feature-icon-box">
+                <MdVerifiedUser size={19} />
               </div>
+              <span className="reg-feature-label">{t("regFeatSecurity") || "Live in a Secure Community"}</span>
             </div>
           </div>
         </aside>
 
       <section className={`reg-card ${visible ? "reg-visible" : ""}`}>
+        <div className="reg-card-avatar-badge" aria-hidden="true">
+          <div className="reg-card-avatar-inner">
+            <img src={brandLogo} alt="SmartEsociety" className="reg-card-brand-logo" />
+          </div>
+        </div>
+
         <div className="reg-panel-top">
           <div className="reg-top-left-actions">
             <button
@@ -852,11 +819,9 @@ function Register() {
               onClick={() => navigate("/login")}
               aria-label="Back to login"
             >
-              <FiArrowLeft size={20} />
+              <FiArrowLeft size={16} />
+              <span>{t("authBack") || "Back"}</span>
             </button>
-            <div className="reg-resident-reg-pill">
-              « {t("regPill") || "RESIDENT REGISTRATION"}
-            </div>
           </div>
 
           <div className="auth-lang-dropdown-wrap" ref={langRef}>
@@ -866,6 +831,7 @@ function Register() {
               onClick={() => setLangOpen((p) => !p)}
               aria-label="Select language"
             >
+              <HiOutlineGlobeAlt size={15} />
               <span>{LANGUAGES?.find((l) => l.code === lang)?.label || "English"}</span>
               <HiOutlineChevronDown size={13} />
             </button>
@@ -890,9 +856,6 @@ function Register() {
         </div>
 
         <div className="reg-header-titles">
-          <div className="reg-brand-logo-box">
-            <img src={homeBrandLogo} alt="SmartEsociety" className="reg-brand-logo" />
-          </div>
           <h1 className="reg-title">{t("regTitle") || "Join Your Community"}</h1>
           <p className="reg-subtitle">
             {step === 1 && (t("regStep1Sub") || "Step 1 of 5 • Choose your society")}
@@ -906,11 +869,11 @@ function Register() {
         {/* 5-Step Progress Stepper */}
         <div className="reg-steps-wizard">
           {[
-            { num: 1, label: t("regStepSociety") || "SOCIETY" },
-            { num: 2, label: t("regStepAccount") || "ACCOUNT" },
-            { num: 3, label: t("regStepHousehold") || "HOUSEHOLD" },
+            { num: 1, label: t("regStepSociety") || "Society" },
+            { num: 2, label: t("regStepAccount") || "Account" },
+            { num: 3, label: t("regStepHousehold") || "Household" },
             { num: 4, label: t("regStepKyc") || "KYC" },
-            { num: 5, label: t("regStepUnit") || "UNIT" },
+            { num: 5, label: t("regStepUnit") || "Unit" },
           ].map((s, idx) => {
             const isDone = step > s.num;
             const isActive = step === s.num;
@@ -947,7 +910,7 @@ function Register() {
             <div className="reg-fields animate-fadeIn">
               {/* Society Search Input */}
               <div className="reg-search-wrap">
-                <MdSearch className="reg-search-icon" size={20} />
+                <MdSearch className="reg-search-icon" size={19} />
                 <input
                   type="text"
                   placeholder={t("regSearchSocietyPh") || "Search society by name or location..."}
@@ -966,11 +929,11 @@ function Register() {
                 )}
               </div>
 
-              {/* Society Selection Cards Grid */}
+              {/* Society Selection Cards List (Text-only: Name, Address, Radio) */}
               <div className="reg-society-grid">
                 {filteredSocieties.length === 0 ? (
                   <div className="reg-empty-societies">
-                    <MdApartment size={32} />
+                    <MdApartment size={28} />
                     <p>{t("regNoSocietiesFound") || "No societies found matching"} "{societySearch}"</p>
                   </div>
                 ) : (
@@ -981,10 +944,15 @@ function Register() {
                         key={soc.id}
                         onClick={() => handleSelectSociety(soc.id)}
                         className={`reg-society-card ${isSelected ? "selected" : ""}`}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleSelectSociety(soc.id);
+                          }
+                        }}
                       >
-                        <div className={`reg-soc-card-icon ${isSelected ? "selected" : ""}`}>
-                          <MdApartment size={22} />
-                        </div>
                         <div className="reg-soc-card-info">
                           <h4 className="reg-soc-card-title">{soc.name}</h4>
                           {soc.address && (

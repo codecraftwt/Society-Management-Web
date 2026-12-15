@@ -4155,6 +4155,18 @@ html.light .home-footer {
   letter-spacing: 0.01em;
 }
 
+.home-footer-credit-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.home-footer-credit-link:hover {
+  color: #e5a52b;
+  text-decoration: underline;
+}
+
 .home-social-links {
   display: flex;
   align-items: center;
@@ -4776,6 +4788,7 @@ html.light .home-hero-banner {
   .home-hero-content {
     max-width: 100% !important;
   }
+
   .home-hero-demo-visual {
     position: relative !important;
     right: auto !important;
@@ -5188,8 +5201,15 @@ html:not(.light) .home-hero-demo-visual::after {
 }
 
 @keyframes heroMockupFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .home-hero-mockup-img {
@@ -5280,6 +5300,7 @@ html:not(.light) section.home-hero-banner {
 }
 
 @media (max-width: 960px) {
+
   .home-hero-banner,
   html.light section.home-hero-banner,
   html:not(.light) section.home-hero-banner {
@@ -5329,12 +5350,13 @@ html:not(.light) section.home-hero-banner {
     object-fit: contain !important;
   }
 
-  .home-hero-content-wrap > .home-hero-content {
+  .home-hero-content-wrap>.home-hero-content {
     order: 1 !important;
   }
 }
 
 @media (max-width: 600px) {
+
   .home-mainbar,
   .home-navbar--light .home-mainbar {
     height: 72px !important;
@@ -5361,7 +5383,7 @@ html:not(.light) section.home-hero-banner {
   }
 
   /* The mockup is a sibling of the text wrapper; order it before the copy. */
-  .home-hero-banner > .home-hero-demo-visual {
+  .home-hero-banner>.home-hero-demo-visual {
     order: 1 !important;
     width: 100% !important;
     height: clamp(190px, 49vw, 270px) !important;
@@ -5370,11 +5392,11 @@ html:not(.light) section.home-hero-banner {
     overflow: hidden !important;
   }
 
-  .home-hero-banner > .home-hero-content-wrap {
+  .home-hero-banner>.home-hero-content-wrap {
     order: 2 !important;
   }
 
-  .home-hero-banner > .home-hero-demo-visual .home-hero-mockup-img {
+  .home-hero-banner>.home-hero-demo-visual .home-hero-mockup-img {
     display: block !important;
     width: 100% !important;
     height: 100% !important;

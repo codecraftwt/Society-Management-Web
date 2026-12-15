@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AuthContext } from "../../context/AuthContext";
 import API from "../../services/api";
 import { toast } from "react-toastify";
-import { openAuthorizedMedia } from "../../components/common/AuthMedia";
+import { AuthIframe, AuthImage, downloadAuthorizedMedia } from "../../components/common/AuthMedia";
 import {
   MdClose,
   MdPerson,
@@ -18,16 +18,20 @@ import {
   MdBadge,
   MdCreditCard,
   MdCheckCircle,
-  MdOpenInNew,
+  MdVisibility,
   MdEdit,
   MdCheck,
   MdWarning,
+  MdArrowBack,
+  MdZoomIn,
+  MdZoomOut,
+  MdRotateRight,
+  MdRestartAlt,
+  MdFileDownload,
 } from "react-icons/md";
 import UserAvatar from "../../components/common/UserAvatar";
 
 export default function ResidentDetailsModal({ resident, onClose, onEdit, isSuperAdmin, onUpdated }) {
-  if (!resident) return null;
-
   const { user } = useContext(AuthContext);
   const isSuper = isSuperAdmin || user?.activeRole === "SUPER_ADMIN" || user?.role === "SUPER_ADMIN";
   const currentSocId = user?.society_id;
@@ -37,6 +41,19 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
   const [rejectingRow, setRejectingRow] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectLoading, setRejectLoading] = useState(false);
+  const [activeDocKey, setActiveDocKey] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [docLoading, setDocLoading] = useState(true);
+
+  const openDocViewer = (key) => {
+    setActiveDocKey(key);
+    setZoom(1);
+    setRotation(0);
+    setDocLoading(true);
+  };
+
+  if (!resident) return null;
 
   const handleRowApprove = async (row) => {
     setActionLoading(row.rowKey);
@@ -104,6 +121,17 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
   // Normalize documents
   const aadharUrl = resident.documents?.aadhar_url || resident.aadhar_url || null;
   const panUrl = resident.documents?.pan_url || resident.pan_url || null;
+  const availableDocs = [
+    { key: "aadhar", label: "Aadhaar Card", url: aadharUrl, icon: <MdBadge size={19} /> },
+    { key: "pan", label: "PAN Card", url: panUrl, icon: <MdCreditCard size={19} /> },
+  ];
+  const activeDoc = availableDocs.find((d) => d.key === activeDocKey && d.url) || null;
+  const isDocPdf = Boolean(
+    activeDoc &&
+      (activeDoc.url.toLowerCase().split("?")[0].endsWith(".pdf") ||
+        activeDoc.url.toLowerCase().includes("/raw/upload/") ||
+        activeDoc.url.toLowerCase().includes("application/pdf"))
+  );
 
   // Normalize societies
   const rawSocieties = Array.isArray(resident.societies) && resident.societies.length > 0
@@ -329,8 +357,8 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
           border: "1px solid var(--divider, rgba(255,255,255,0.1))",
           boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
           width: "100%",
-          maxWidth: 740,
-          maxHeight: "88vh",
+          maxWidth: activeDoc ? 896 : 740,
+          maxHeight: activeDoc ? "90vh" : "88vh",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
@@ -338,6 +366,289 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        {activeDoc ? (
+          <>
+            {/* KYC DOCUMENT VIEWER HEADER */}
+            <div
+              style={{
+                padding: "14px 20px",
+                borderBottom: "1px solid var(--divider, rgba(255,255,255,0.08))",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                flexWrap: "wrap",
+                background: "var(--card-bg, #181c2a)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => setActiveDocKey(null)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "7px 12px",
+                    borderRadius: 10,
+                    background: "var(--accent-soft, rgba(99,102,241,0.12))",
+                    color: "var(--accent, #a78bfa)",
+                    border: "1px solid rgba(99,102,241,0.28)",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    flexShrink: 0,
+                  }}
+                >
+                  <MdArrowBack size={16} />
+                  <span>Back to Details</span>
+                </button>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                  <div
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 10,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      background: activeDoc.key === "aadhar" ? "rgba(16,185,129,0.15)" : "rgba(99,102,241,0.15)",
+                      color: activeDoc.key === "aadhar" ? "#10b981" : "#6366f1",
+                      border: `1px solid ${activeDoc.key === "aadhar" ? "rgba(16,185,129,0.25)" : "rgba(99,102,241,0.25)"}`,
+                    }}
+                  >
+                    {activeDoc.icon}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--text-primary, #ffffff)" }}>
+                        {activeDoc.label}
+                      </h3>
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: 6,
+                          fontSize: 10,
+                          fontWeight: 700,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.05em",
+                          background: isDocPdf ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)",
+                          color: isDocPdf ? "#ef4444" : "#3b82f6",
+                          border: `1px solid ${isDocPdf ? "rgba(239,68,68,0.25)" : "rgba(59,130,246,0.25)"}`,
+                        }}
+                      >
+                        {isDocPdf ? "PDF Document" : "KYC Image"}
+                      </span>
+                    </div>
+                    <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--text-secondary, rgba(255,255,255,0.6))" }}>
+                      {resident.name || "Resident"} {resident.email ? `· ${resident.email}` : ""}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                {availableDocs.filter((d) => d.url).length > 1 && (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      padding: 4,
+                      borderRadius: 12,
+                      background: "var(--card-inner-bg, rgba(255,255,255,0.04))",
+                      border: "1px solid var(--glass-border, rgba(255,255,255,0.1))",
+                    }}
+                  >
+                    {availableDocs
+                      .filter((d) => d.url)
+                      .map((d) => {
+                        const isCur = d.key === activeDocKey;
+                        return (
+                          <button
+                            key={d.key}
+                            type="button"
+                            onClick={() => openDocViewer(d.key)}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 5,
+                              padding: "5px 10px",
+                              borderRadius: 8,
+                              fontSize: 12,
+                              fontWeight: 700,
+                              background: isCur ? "var(--accent, #6366f1)" : "transparent",
+                              color: isCur ? "#fff" : "var(--text-secondary)",
+                              border: "none",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {d.key === "aadhar" ? <MdBadge size={13} /> : <MdCreditCard size={13} />}
+                            {d.label.replace(" Card", "")}
+                          </button>
+                        );
+                      })}
+                  </div>
+                )}
+
+                <button
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 8,
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "rgba(255,255,255,0.04)",
+                    color: "var(--text-secondary, rgba(255,255,255,0.7))",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
+                >
+                  <MdClose size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* KYC DOCUMENT VIEWER BODY */}
+            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12, flex: 1, minHeight: 0, overflow: "hidden" }}>
+              {!isDocPdf && (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, flexShrink: 0 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)" }}>
+                    Inspection & Zoom Canvas
+                  </span>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      padding: 4,
+                      borderRadius: 12,
+                      background: "var(--card-inner-bg, rgba(255,255,255,0.04))",
+                      border: "1px solid var(--glass-border, rgba(255,255,255,0.1))",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      title="Zoom Out"
+                      onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                      style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer", padding: 6, borderRadius: 8, display: "flex" }}
+                    >
+                      <MdZoomOut size={17} />
+                    </button>
+                    <span style={{ fontSize: 11, fontWeight: 700, minWidth: 42, textAlign: "center", color: "var(--text-secondary)" }}>
+                      {Math.round(zoom * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      title="Zoom In"
+                      onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
+                      style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer", padding: 6, borderRadius: 8, display: "flex" }}
+                    >
+                      <MdZoomIn size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Reset Zoom"
+                      onClick={() => {
+                        setZoom(1);
+                        setRotation(0);
+                      }}
+                      style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer", padding: 6, borderRadius: 8, display: "flex" }}
+                    >
+                      <MdRestartAlt size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Rotate 90°"
+                      onClick={() => setRotation((r) => (r + 90) % 360)}
+                      style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer", padding: 6, borderRadius: 8, display: "flex" }}
+                    >
+                      <MdRotateRight size={17} />
+                    </button>
+                    <div style={{ width: 1, height: 16, background: "var(--divider, rgba(255,255,255,0.1))", margin: "0 2px" }} />
+                    <button
+                      type="button"
+                      onClick={() => downloadAuthorizedMedia(activeDoc.url, activeDoc.label || "document")}
+                      title="Download Document"
+                      style={{ color: "var(--text-primary)", border: "none", background: "none", cursor: "pointer", padding: 6, borderRadius: 8, display: "flex" }}
+                    >
+                      <MdFileDownload size={17} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div
+                style={{
+                  width: "100%",
+                  flex: 1,
+                  minHeight: 340,
+                  maxHeight: "56vh",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                  borderRadius: 14,
+                  position: "relative",
+                  background: "rgba(0,0,0,0.45)",
+                  border: "1px solid var(--glass-border, rgba(255,255,255,0.1))",
+                  padding: isDocPdf ? 0 : 16,
+                }}
+              >
+                {isDocPdf ? (
+                  <AuthIframe
+                    src={activeDoc.url}
+                    title={activeDoc.label}
+                    style={{ width: "100%", minHeight: 340, height: "100%", borderRadius: 14, border: 0, background: "#fff" }}
+                  />
+                ) : (
+                  <>
+                    {docLoading && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 8,
+                          background: "rgba(0,0,0,0.6)",
+                          zIndex: 5,
+                        }}
+                      >
+                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-indigo-500 border-t-transparent" />
+                        <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>Loading document...</span>
+                      </div>
+                    )}
+                    <AuthImage
+                      src={activeDoc.url}
+                      alt={activeDoc.label}
+                      onLoad={() => setDocLoading(false)}
+                      onError={() => setDocLoading(false)}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "50vh",
+                        objectFit: "contain",
+                        transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                        transformOrigin: "center center",
+                        transition: "transform 0.15s ease",
+                        borderRadius: 12,
+                        boxShadow: "0 14px 40px rgba(0,0,0,0.5)",
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
         {/* MODAL HEADER */}
         <div
           style={{
@@ -1175,7 +1486,7 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                 {aadharUrl && (
                   <button
                     type="button"
-                    onClick={() => openAuthorizedMedia(aadharUrl)}
+                    onClick={() => openDocViewer("aadhar")}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -1192,7 +1503,7 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                     onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.25)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.15)")}
                   >
-                    <MdOpenInNew size={12} /> View ↗
+                    <MdVisibility size={13} /> View
                   </button>
                 )}
               </div>
@@ -1245,7 +1556,7 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                 {panUrl && (
                   <button
                     type="button"
-                    onClick={() => openAuthorizedMedia(panUrl)}
+                    onClick={() => openDocViewer("pan")}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",
@@ -1262,7 +1573,7 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
                     onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.25)")}
                     onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(107,70,193,0.15)")}
                   >
-                    <MdOpenInNew size={12} /> View ↗
+                    <MdVisibility size={13} /> View
                   </button>
                 )}
               </div>
@@ -1319,6 +1630,8 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, isSupe
             </button>
           )}
         </div>
+          </>
+        )}
       </div>
 
       {/* Reject Society Registration Modal */}

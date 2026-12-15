@@ -366,7 +366,7 @@ const Home = () => {
             <div className="home-contact-items">
               <a href="tel:+919665784568" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 9665784568</span></a>
               <span className="home-contact-separator" aria-hidden="true" />
-              <a href="mailto:codecraftwt@gmail.com" className="home-contact-item"><FaEnvelope aria-hidden="true" /><span>codecraftwt@gmail.com</span></a>
+              <a href="mailto:sales@smartesociety.com" className="home-contact-item"><FaEnvelope aria-hidden="true" /><span>sales@smartesociety.com</span></a>
             </div>
             <div className="home-social-items" aria-label={t("homeConnectWithUs") || "Connect with Us"}>
               <span className="home-connect-label">{t("homeConnectWithUs") || "Connect with Us"}</span>
@@ -1073,7 +1073,34 @@ const Home = () => {
             {/* Footer Bottom Bar */}
             <div className="home-footer-bottom">
               <span className="home-footer-copyright">
-                © {new Date().getFullYear()} {t("homeFooterDesignedBy") && t("homeFooterDesignedBy") !== "homeFooterDesignedBy" ? t("homeFooterDesignedBy") : "Designed by Walstarmedia and Developed by Walstar Technologies"}
+                © {new Date().getFullYear()}{" "}
+                {(() => {
+                  const creditText =
+                    t("homeFooterDesignedBy") && t("homeFooterDesignedBy") !== "homeFooterDesignedBy"
+                      ? t("homeFooterDesignedBy")
+                      : "Designed by Walstar Media LLP and Developed by Walstar Technologies Pvt Ltd";
+                  const creditLinks = {
+                    "Walstar Media LLP": "https://walstarmedia.com/",
+                    "Walstar Technologies Pvt Ltd": "https://walstartechnologies.com/",
+                  };
+                  return creditText
+                    .split(/(Walstar Media LLP|Walstar Technologies Pvt Ltd)/g)
+                    .map((part, idx) =>
+                      creditLinks[part] ? (
+                        <a
+                          key={idx}
+                          href={creditLinks[part]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="home-footer-credit-link"
+                        >
+                          {part}
+                        </a>
+                      ) : (
+                        part
+                      )
+                    );
+                })()}
               </span>
               <div className="home-social-links">
                 <a href="https://wa.me/919665784568" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="WhatsApp"><FaWhatsapp /></a>

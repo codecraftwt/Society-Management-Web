@@ -3205,3 +3205,56 @@ html.dark .rejection-return-button {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
 }
+
+/* Final mobile spacing guard: reserve a dedicated row for the back control. */
+@media (max-width: 768px) {
+  .login-page-container {
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-bottom: 1rem !important;
+  }
+  .login-auth-card {
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .login-form-panel {
+    min-height: auto !important;
+    height: auto !important;
+    padding-top: 4.5rem !important;
+    padding-bottom: 1.35rem !important;
+    overflow: visible !important;
+  }
+  .login-content {
+    flex: none !important;
+    justify-content: flex-start !important;
+    padding-bottom: 0 !important;
+  }
+  .login-panel-top {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 3.6rem !important;
+    padding: 0.7rem 1rem 0 !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+  }
+  .login-back-button {
+    pointer-events: auto !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14) !important;
+  }
+  .login-heading-block { margin-top: 1rem !important; margin-bottom: 1.35rem !important; }
+}

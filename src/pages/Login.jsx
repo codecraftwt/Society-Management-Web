@@ -30,7 +30,7 @@ import {
   HiOutlineChevronDown,
   HiOutlineClock,
 } from "react-icons/hi2";
-import compLogoImg from "../assets/Photos/Home/mazi_icon.png";
+import compLogoImg from "../assets/Photos/Home/brand_logo.png";
 import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
 import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_logo_1.png";
 import "../home/Home.css";
