@@ -5373,11 +5373,14 @@ html:not(.light) section.home-hero-banner {
     top: 100px !important;
   }
 
-  .home-hero-banner,
-  html.light .home-hero-banner,
-  html:not(.light) .home-hero-banner {
+  section.home-hero-banner,
+  html.light section.home-hero-banner,
+  html:not(.light) section.home-hero-banner {
     margin-top: 0 !important;
-    padding-top: 1.25rem !important;
+    padding-top: 122px !important;
+    padding-bottom: 2.5rem !important;
+    height: auto !important;
+    min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
   }
@@ -5386,10 +5389,11 @@ html:not(.light) section.home-hero-banner {
   .home-hero-banner>.home-hero-demo-visual {
     order: 1 !important;
     width: 100% !important;
-    height: clamp(190px, 49vw, 270px) !important;
-    margin: 0 auto 1.5rem !important;
-    padding: 0 0.75rem !important;
-    overflow: hidden !important;
+    max-width: 460px !important;
+    height: auto !important;
+    margin: 0 auto 1.25rem !important;
+    padding: 4px 16px !important;
+    overflow: visible !important;
   }
 
   .home-hero-banner>.home-hero-content-wrap {
@@ -5399,11 +5403,12 @@ html:not(.light) section.home-hero-banner {
   .home-hero-banner>.home-hero-demo-visual .home-hero-mockup-img {
     display: block !important;
     width: 100% !important;
-    height: 100% !important;
-    max-width: 560px !important;
-    max-height: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 270px !important;
     object-fit: contain !important;
     object-position: center center !important;
+    animation: none !important;
   }
 
   .home-hero-eyebrow {
@@ -5681,11 +5686,12 @@ html.light .home-hero-banner {
     min-height: 72px !important;
   }
 
-  .home-hero-banner,
-  html.light .home-hero-banner {
-    margin-top: 100px;
-    height: calc(100dvh - 100px);
-    min-height: calc(100dvh - 100px);
+  section.home-hero-banner,
+  html.light section.home-hero-banner,
+  html:not(.light) section.home-hero-banner {
+    margin-top: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
 }
 
@@ -5794,4 +5800,88 @@ html:not(.light) .home-navbar .home-brand-logo {
   padding: 0 !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+/* Keep the hero columns inside the viewport on tablet-sized desktop screens. */
+@media (max-width: 1200px) and (min-width: 961px) {
+  .home-hero-content-wrap {
+    padding-left: clamp(1.5rem, 4vw, 3rem);
+    padding-right: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .home-hero-content {
+    max-width: 44% !important;
+  }
+
+  section.home-hero-banner .home-hero-heading {
+    font-size: clamp(2rem, 3.2vw, 2.8rem) !important;
+  }
+
+  section.home-hero-banner .home-hero-description {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .home-hero-demo-visual {
+    width: 53% !important;
+    max-width: 620px !important;
+    right: 1.5% !important;
+  }
+
+  .home-hero-mockup-img {
+    max-height: min(52vh, 500px) !important;
+  }
+}
+
+/* Narrow tablet landscape/portrait viewports need a vertical hero composition.
+   This prevents the mockup from occupying the same space as the copy at
+   widths such as 1032px, without changing desktop or mobile layouts. */
+@media (max-width: 1100px) and (min-width: 961px) {
+  section.home-hero-banner,
+  html.light section.home-hero-banner,
+  html:not(.light) section.home-hero-banner {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(3rem, 5vw, 4.5rem) !important;
+    overflow: hidden !important;
+  }
+
+  .home-hero-demo-visual {
+    position: relative !important;
+    inset: auto !important;
+    order: 1 !important;
+    width: min(78%, 680px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 auto clamp(1.5rem, 3vw, 2.5rem) !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+
+  .home-hero-mockup-img {
+    width: 100% !important;
+    max-width: 680px !important;
+    max-height: 48vh !important;
+    object-fit: contain !important;
+  }
+
+  .home-hero-content-wrap {
+    order: 2 !important;
+    width: 100% !important;
+    padding-left: clamp(2rem, 8vw, 5rem) !important;
+    padding-right: clamp(2rem, 8vw, 5rem) !important;
+  }
+
+  .home-hero-content {
+    width: min(100%, 680px) !important;
+    max-width: 680px !important;
+    margin: 0 auto !important;
+  }
+
+  section.home-hero-banner .home-hero-heading {
+    font-size: clamp(2.1rem, 3.5vw, 3rem) !important;
+  }
 }
