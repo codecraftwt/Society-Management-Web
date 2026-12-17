@@ -136,6 +136,7 @@ import AdminRules from "./pages/Admin/AdminRules";
 import MeetingMinutes from "./pages/Admin/MeetingMinutes";
 import SuperAdminRules from "./pages/SuperAdmin/SuperAdminRules";
 import ResidentRules from "./pages/Resident/ResidentRules";
+import VendorManagement from "./pages/Admin/VendorManagement";
 
 
 function App() {
@@ -264,6 +265,13 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="accounting" />}>
               <Route path="accounting" element={<Accounting />} />
+            </Route>
+            <Route element={<PermissionRoute module="vendors" />}>
+              <Route path="vendors" element={<VendorManagement />} />
+              <Route path="vendors/all" element={<VendorManagement />} />
+              <Route path="vendors/approvals" element={<VendorManagement />} />
+              <Route path="vendors/categories" element={<VendorManagement />} />
+              <Route path="vendors/:id" element={<VendorManagement />} />
             </Route>
             <Route element={<PermissionRoute module="expenses" />}>
               <Route path="expenses" element={<Accounting initialTab="expenses" />} />

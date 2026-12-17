@@ -206,6 +206,36 @@ function AdminLayoutInner() {
       group: "FINANCE & BILLS",
       module: "accounting",
     },
+    // Vendor Management navigation is temporarily hidden from the sidebar.
+    // Routes and vendor functionality remain available for later re-enabling.
+    // {
+    //   label: "Overview",
+    //   path: `${base}/vendors`,
+    //   icon: MdAccountBalance,
+    //   group: "Vendor Management",
+    //   module: "vendors",
+    // },
+    // {
+    //   label: "All Vendors",
+    //   path: `${base}/vendors/all`,
+    //   icon: MdAccountBalance,
+    //   group: "Vendor Management",
+    //   module: "vendors",
+    // },
+    // {
+    //   label: "Pending Invoice Approvals",
+    //   path: `${base}/vendors/approvals`,
+    //   icon: MdReceiptLong,
+    //   group: "Vendor Management",
+    //   module: "vendors",
+    // },
+    // {
+    //   label: "Categories",
+    //   path: `${base}/vendors/categories`,
+    //   icon: MdAccountBalance,
+    //   group: "Vendor Management",
+    //   module: "vendors",
+    // },
     {
       label: t("adminMenuManageBills") || "Billing & Invoices",
       path: `${base}/manage-bills`,
