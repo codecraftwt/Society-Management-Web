@@ -34,6 +34,11 @@ import ProfilePictureUploader from "./ProfilePictureUploader";
 import UserAvatar from "./UserAvatar";
 import GlobalModal from "./GlobalModal";
 import GlobalConfirmDialog from "./GlobalConfirmDialog";
+import {
+  cancelMyDeactivationRequest,
+  getMyDeactivationRequests,
+  submitDeactivationRequest,
+} from "../../services/accountDeactivationService";
 import "../../pages/Admin/AdminSetting.css";
 import "./SettingsSections.css";
 
@@ -229,6 +234,79 @@ export default function SettingsPanel({
   const [notifsLoading, setNotifsLoading] = useState(true);
   const [notifsSaving, setNotifsSaving] = useState(false);
   const [notifsSaved, setNotifsSaved] = useState(false);
+
+  /* ── Account Deactivation (RESIDENT / GUARD / COMMITTEE_MEMBER / ACCOUNTANT / SOCIETY_ADMIN) ── */
+  const activeRoleUpper = String(user?.activeRole || user?.role || "").toUpperCase();
+  const canRequestDeactivation = [
+    "RESIDENT",
+    "GUARD",
+    "COMMITTEE_MEMBER",
+    "ACCOUNTANT",
+    "SOCIETY_ADMIN",
+  ].includes(activeRoleUpper);
+  const isSocAdminRequester = activeRoleUpper === "SOCIETY_ADMIN";
+  const [deactRequest, setDeactRequest] = useState(null);
+  const [deactLoading, setDeactLoading] = useState(false);
+  const [deactModalOpen, setDeactModalOpen] = useState(false);
+  const [deactReason, setDeactReason] = useState("");
+  const [deactSubmitting, setDeactSubmitting] = useState(false);
+  const [deactError, setDeactError] = useState("");
+  const [deactCancelling, setDeactCancelling] = useState(false);
+
+  const loadDeactivationStatus = useCallback(async () => {
+    if (!canRequestDeactivation) return;
+    setDeactLoading(true);
+    try {
+      const data = await getMyDeactivationRequests({ society_id: user?.society_id });
+      setDeactRequest(data?.latest_request || null);
+    } catch {
+      // Non-blocking
+    } finally {
+      setDeactLoading(false);
+    }
+  }, [canRequestDeactivation, user?.society_id]);
+
+  useEffect(() => {
+    loadDeactivationStatus();
+  }, [loadDeactivationStatus]);
+
+  const handleSubmitDeactivation = async () => {
+    if (deactSubmitting) return;
+    setDeactSubmitting(true);
+    setDeactError("");
+    try {
+      const created = await submitDeactivationRequest({
+        society_id: user?.society_id,
+        reason: deactReason.trim() || undefined,
+      });
+      setDeactRequest(created);
+      setDeactModalOpen(false);
+      setDeactReason("");
+      toast.success(
+        t("deactSubmittedToast", "Account deactivation request submitted for Society Admin approval.")
+      );
+    } catch (e) {
+      setDeactError(
+        e.response?.data?.message || e.message || t("deactSubmitError", "Failed to submit deactivation request.")
+      );
+    } finally {
+      setDeactSubmitting(false);
+    }
+  };
+
+  const handleCancelDeactivation = async () => {
+    if (deactCancelling) return;
+    setDeactCancelling(true);
+    try {
+      const updated = await cancelMyDeactivationRequest({ society_id: user?.society_id });
+      setDeactRequest(updated);
+      toast.success(t("deactCancelledToast", "Account deactivation request cancelled."));
+    } catch (e) {
+      toast.error(e.response?.data?.message || e.message || "Failed to cancel request.");
+    } finally {
+      setDeactCancelling(false);
+    }
+  };
 
   const loadSettings = useCallback(async () => {
     try {
@@ -944,6 +1022,74 @@ export default function SettingsPanel({
             ))}
           </div>
         </div>
+
+        {canRequestDeactivation && (
+          <div className="set-group" style={{ marginTop: 18 }}>
+            <div className="set-group__head">
+              <h4 className="set-group__title">{t("deactSectionTitle", "Account Deactivation")}</h4>
+            </div>
+            <div
+              style={{
+                border: "1px solid var(--border-color, #e2e8f0)",
+                borderRadius: 12,
+                padding: 16,
+                background: "var(--surface-secondary, #f8fafc)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 14,
+                flexWrap: "wrap",
+              }}
+            >
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>
+                  {deactRequest?.status === "PENDING"
+                    ? t("deactStatusPendingTitle", "Deactivation Request Pending")
+                    : deactRequest?.status === "REJECTED"
+                      ? t("deactStatusRejectedTitle", "Previous Deactivation Request Rejected")
+                      : t("deactCardTitle", "Deactivate Account")}
+                </div>
+                <div style={{ fontSize: 13, color: "var(--text-secondary, #64748b)" }}>
+                  {deactLoading
+                    ? t("loading", "Loading...")
+                    : deactRequest?.status === "PENDING"
+                      ? `${t("deactSubmittedOn", "Submitted on")} ${new Date(deactRequest.created_at).toLocaleString()}${deactRequest.reason ? ` · "${deactRequest.reason}"` : ""}`
+                      : deactRequest?.status === "REJECTED"
+                        ? `${t("deactRejectedReasonLabel", "Reason")}: ${deactRequest.rejection_reason || "—"}`
+                        : t(
+                            "deactCardDesc",
+                            "Request Society Admin approval to deactivate your account. Once approved, your account becomes INACTIVE and you will lose app access."
+                          )}
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                {deactRequest?.status === "PENDING" ? (
+                  <button
+                    type="button"
+                    className="set-btn set-btn--ghost"
+                    disabled={deactCancelling}
+                    onClick={handleCancelDeactivation}
+                  >
+                    {deactCancelling ? t("cancelling", "Cancelling...") : t("deactCancelRequest", "Cancel Request")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="set-btn set-btn--danger"
+                    onClick={() => {
+                      setDeactError("");
+                      setDeactReason("");
+                      setDeactModalOpen(true);
+                    }}
+                  >
+                    <MdWarningAmber size={16} />
+                    {t("deactButton", "Deactivate Account")}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1609,6 +1755,82 @@ export default function SettingsPanel({
         loading={photoBusy}
         icon={MdDeleteOutline}
       />
+
+      {/* ── Account Deactivation Request Modal ── */}
+      <GlobalModal
+        isOpen={deactModalOpen}
+        onClose={() => !deactSubmitting && setDeactModalOpen(false)}
+        title={t("deactModalTitle", "Request Account Deletion")}
+        subtitle={
+          isSocAdminRequester
+            ? t("deactModalSubtitleSuperAdmin", "Super Admin approval is required before your account is deactivated.")
+            : t("deactModalSubtitle", "Society Admin approval is required before your account is deactivated.")
+        }
+        icon={MdWarningAmber}
+        size="sm"
+        footer={
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <button
+              type="button"
+              className="set-btn set-btn--ghost"
+              disabled={deactSubmitting}
+              onClick={() => setDeactModalOpen(false)}
+            >
+              {t("cancel", "Cancel")}
+            </button>
+            <button
+              type="button"
+              className="set-btn set-btn--danger"
+              disabled={deactSubmitting}
+              onClick={handleSubmitDeactivation}
+            >
+              {deactSubmitting ? t("submitting", "Submitting...") : t("deactSubmitBtn", "Submit Request")}
+            </button>
+          </div>
+        }
+      >
+        <div style={{ display: "grid", gap: 12 }}>
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: 10,
+              background: "rgba(239, 68, 68, 0.08)",
+              border: "1px solid rgba(239, 68, 68, 0.25)",
+              fontSize: 13,
+              lineHeight: 1.45,
+            }}
+          >
+            {isSocAdminRequester
+              ? t(
+                  "deactModalWarningSuperAdmin",
+                  "Once approved by the Super Admin, your Society Admin account will become INACTIVE and you will lose access to the application until reactivated. Your historical society records will be preserved."
+                )
+              : t(
+                  "deactModalWarning",
+                  "Once approved by the Society Admin, your account (including any linked Resident, Committee, or Accountant access) will become INACTIVE and you will lose access to the application until reactivated. Your historical society records will be preserved."
+                )}
+          </div>
+          <div className="set-f">
+            <label className="set-f__label" htmlFor="deact-reason-input">
+              {t("deactReasonOptional", "Reason (Optional)")}
+            </label>
+            <textarea
+              id="deact-reason-input"
+              className="set-f__input"
+              rows={3}
+              style={{ height: "auto", paddingTop: 10, paddingBottom: 10 }}
+              placeholder={t("deactReasonPlaceholder", "e.g., Moving out of the society")}
+              value={deactReason}
+              onChange={(e) => setDeactReason(e.target.value)}
+            />
+          </div>
+          {deactError && (
+            <div style={{ color: "#dc2626", fontSize: 13 }} role="alert">
+              {deactError}
+            </div>
+          )}
+        </div>
+      </GlobalModal>
     </div>
   );
 }

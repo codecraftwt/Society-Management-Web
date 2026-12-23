@@ -211,6 +211,7 @@ function AdminLayoutInner() {
     // {
     //   label: "Overview",
     //   path: `${base}/vendors`,
+    //   exact: true,
     //   icon: MdAccountBalance,
     //   group: "Vendor Management",
     //   module: "vendors",
@@ -223,7 +224,7 @@ function AdminLayoutInner() {
     //   module: "vendors",
     // },
     // {
-    //   label: "Pending Invoice Approvals",
+    //   label: "Vendor Invoices",
     //   path: `${base}/vendors/approvals`,
     //   icon: MdReceiptLong,
     //   group: "Vendor Management",

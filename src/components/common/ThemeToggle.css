@@ -8,7 +8,7 @@
   --btn-height: 36px;
   --thumb-size: 28px;
   --thumb-offset: 3px;
-  --toggle-accent: var(--accent, #2563eb);
+  --toggle-accent: var(--accent, #50132D);
 
   position: relative;
   display: inline-flex;

@@ -172,6 +172,23 @@ export function ThemeProvider({ children }) {
   }, []);
 
   const resetSocietyTheme = useCallback(() => {
+    if (isSuperAdminUser()) {
+      const tokens = deriveThemeTokens("#50132D", "#7A1E45");
+      setSocietyTheme({
+        primary: "#50132D",
+        accent: "#7A1E45",
+        cardStyle: "default",
+        quickLinkStyle: "default",
+        logo_url: null,
+        society_name: null,
+        configured: true,
+      });
+      localStorage.removeItem("active_society_theme");
+      if (tokens) applyDynamicTheme(tokens);
+      applyCardStyle("default");
+      applyQuickLinkStyle("default");
+      return;
+    }
     setSocietyTheme({ primary: null, accent: null, cardStyle: "default", quickLinkStyle: "default", logo_url: null, society_name: null, configured: false });
     localStorage.removeItem("active_society_theme");
     clearDynamicTheme();

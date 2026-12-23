@@ -35,11 +35,11 @@ import {
   HiOutlineChevronDown,
   HiOutlineHome
 } from "react-icons/hi2";
-import { FaWhatsapp, FaFacebookF, FaInstagram, FaXTwitter, FaYoutube, FaLinkedinIn, FaPhone, FaEnvelope, FaCar } from "react-icons/fa6";
+import { FaWhatsapp, FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn, FaPhone, FaEnvelope, FaCar } from "react-icons/fa6";
 
 /* Image imports from assets/Photos/Home */
-import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_logo_1.png";
-import smartEsocietyLogoLightImg from "../assets/Photos/Home/smartEsociety_logo_light.png";
+import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import smartEsocietyLogoLightImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
 import homeBannerImg from "../assets/Photos/Home/society-hero-residence.png";
 import featuresBgImg from "../assets/Photos/Home/Features.avif";
 import howItWorksBgImg from "../assets/Photos/Home/HowItWorks.avif";
@@ -141,7 +141,7 @@ const Home = () => {
 
   const goToApp = () => navigate("/login");
   const connectOnWhatsApp = () => {
-    window.open("https://wa.me/919665784568", "_blank", "noopener,noreferrer");
+    window.open("https://wa.me/919156461646", "_blank", "noopener,noreferrer");
   };
   const prefersReduced = useReducedMotion();
 
@@ -364,23 +364,22 @@ const Home = () => {
         <div className="home-topbar">
           <div className="home-container home-topbar-inner">
             <div className="home-contact-items">
-              <a href="tel:+919665784568" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 9665784568</span></a>
+              <a href="tel:+919156461646" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 9156461646</span></a>
+              <span className="home-contact-separator" aria-hidden="true" />
+              <a href="tel:+917507187825" className="home-contact-item"><FaPhone aria-hidden="true" /><span>+91 7507187825</span></a>
               <span className="home-contact-separator" aria-hidden="true" />
               <a href="mailto:sales@smartesociety.com" className="home-contact-item"><FaEnvelope aria-hidden="true" /><span>sales@smartesociety.com</span></a>
             </div>
             <div className="home-social-items" aria-label={t("homeConnectWithUs") || "Connect with Us"}>
               <span className="home-connect-label">{t("homeConnectWithUs") || "Connect with Us"}</span>
               <div className="home-social-icons">
-                <a href="https://wa.me/919665784568" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="WhatsApp">
+                <a href="https://wa.me/919156461646" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="WhatsApp">
                   <FaWhatsapp />
                 </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="Facebook">
+                <a href="https://www.facebook.com/smartesociety/" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="Facebook">
                   <FaFacebookF />
                 </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="X (Twitter)">
-                  <FaXTwitter />
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="Instagram">
+                <a href="https://www.instagram.com/smartesociety/" target="_blank" rel="noopener noreferrer" className="home-social-icon-btn" aria-label="Instagram">
                   <FaInstagram />
                 </a>
               </div>
@@ -1035,9 +1034,13 @@ const Home = () => {
                   {t("homeHeroSubtitle")}
                 </p>
                 <div className="home-footer-contact-list">
-                  <a href="tel:+919665784568" className="home-footer-contact-item">
+                  <a href="tel:+919156461646" className="home-footer-contact-item">
                     <FaPhone className="home-footer-contact-icon" />
-                    <span>+91 9665784568</span>
+                    <span>+91 9156461646</span>
+                  </a>
+                  <a href="tel:+917507187825" className="home-footer-contact-item">
+                    <FaPhone className="home-footer-contact-icon" />
+                    <span>+91 7507187825</span>
                   </a>
                   <a href="mailto:codecraftwt@gmail.com" className="home-footer-contact-item">
                     <FaEnvelope className="home-footer-contact-icon" />
@@ -1103,10 +1106,9 @@ const Home = () => {
                 })()}
               </span>
               <div className="home-social-links">
-                <a href="https://wa.me/919665784568" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="WhatsApp"><FaWhatsapp /></a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Facebook"><FaFacebookF /></a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="X (Twitter)"><FaXTwitter /></a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Instagram"><FaInstagram /></a>
+                <a href="https://wa.me/919156461646" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="WhatsApp"><FaWhatsapp /></a>
+                <a href="https://www.facebook.com/smartesociety/" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Facebook"><FaFacebookF /></a>
+                <a href="https://www.instagram.com/smartesociety/" target="_blank" rel="noopener noreferrer" className="home-social-icon" aria-label="Instagram"><FaInstagram /></a>
               </div>
             </div>
           </div>

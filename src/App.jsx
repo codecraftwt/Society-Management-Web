@@ -137,6 +137,7 @@ import MeetingMinutes from "./pages/Admin/MeetingMinutes";
 import SuperAdminRules from "./pages/SuperAdmin/SuperAdminRules";
 import ResidentRules from "./pages/Resident/ResidentRules";
 import VendorManagement from "./pages/Admin/VendorManagement";
+import AccountDeactivationRequests from "./pages/Admin/AccountDeactivationRequests";
 
 
 function App() {
@@ -224,6 +225,7 @@ function App() {
             <Route path="payments" element={<SocietyPayments />} />
             <Route path="manage-bills" element={<ManageBill />} />
             <Route path="tenant-management" element={<TenantManagement />} />
+            <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
             <Route path="emergency" element={<AdminEmergency />} />
             <Route path="maintenance" element={<MaintenancePage />} />
             <Route path="events" element={<EventManagement />} />
@@ -303,6 +305,9 @@ function App() {
             <Route element={<PermissionRoute module="guard" />}>
               <Route path="guard" element={<Guard />} />
             </Route>
+            <Route element={<PermissionRoute module="resident" />}>
+              <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
+            </Route>
             <Route element={<PermissionRoute module="notice" />}>
               <Route path="notice" element={<Notice />} />
             </Route>
@@ -355,9 +360,13 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="tenant_management" />}>
               <Route path="tenant-management" element={<TenantManagement />} />
+            <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
             </Route>
             <Route element={<PermissionRoute module="cleaning_staff" />}>
               <Route path="cleaning-staff" element={<CleaningStaff />} />
+            </Route>
+            <Route element={<PermissionRoute module="resident" />}>
+              <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
             </Route>
             <Route element={<PermissionRoute module="property" />}>
               <Route path="master/property-types" element={<MasterCategoryPage masterType="property" />} />
@@ -537,9 +546,13 @@ function App() {
             </Route>
             <Route element={<PermissionRoute module="tenant_management" />}>
               <Route path="tenant-management" element={<TenantManagement />} />
+            <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
             </Route>
             <Route element={<PermissionRoute module="guard" />}>
               <Route path="guard" element={<Guard />} />
+            </Route>
+            <Route element={<PermissionRoute module="resident" />}>
+              <Route path="account-deactivations" element={<AccountDeactivationRequests />} />
             </Route>
             <Route element={<PermissionRoute module="visitor_logs" />}>
               <Route path="visitor-logs" element={<VisitorLogs />} />

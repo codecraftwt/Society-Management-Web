@@ -1,6 +1,8 @@
 
 
 import { useEffect, useState, useCallback, useRef, useContext, useMemo } from "react";
+import { Link } from "react-router-dom";
+import { getAdminDeactivationRequests } from "../../services/accountDeactivationService";
 
 import { createPortal } from "react-dom";
 
@@ -6951,6 +6953,19 @@ export default function Resident() {
 
 
   const [societySearch, setSocietySearch] = useState("");
+  const [pendingDeactCount, setPendingDeactCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    getAdminDeactivationRequests({ status: "PENDING", limit: 1 })
+      .then((data) => {
+        if (active) setPendingDeactCount(Number(data?.counts?.PENDING || 0));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
 
 
@@ -8899,27 +8914,35 @@ export default function Resident() {
 
 
         {canManageResidents && (
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <Link
+              to="../account-deactivations"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shadow-sm shrink-0"
+            >
+              <MdWarning size={16} className="text-amber-500" />
+              <span>{t("deactManageBtn", "Manage Deactivations")}</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold ${
+                  pendingDeactCount > 0
+                    ? "bg-rose-500 text-white"
+                    : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+                }`}
+              >
+                {pendingDeactCount}
+              </span>
+            </Link>
 
-          <GlobalButton
-
-            variant="add"
-
-            borderDraw
-
-            icon={showForm ? MdClose : MdPersonAdd}
-
-            className="w-full sm:w-auto justify-center shrink-0"
-
-            style={{ fontWeight: 700 }}
-
-            onClick={handleOpenAddResident}
-
-          >
-
-            {showForm ? t("cancel") : t("residentAddBtn")}
-
-          </GlobalButton>
-
+            <GlobalButton
+              variant="add"
+              borderDraw
+              icon={showForm ? MdClose : MdPersonAdd}
+              className="w-full sm:w-auto justify-center shrink-0"
+              style={{ fontWeight: 700 }}
+              onClick={handleOpenAddResident}
+            >
+              {showForm ? t("cancel") : t("residentAddBtn")}
+            </GlobalButton>
+          </div>
         )}
 
       </div>

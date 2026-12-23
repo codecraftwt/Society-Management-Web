@@ -3258,3 +3258,72 @@ html.dark .rejection-return-button {
   }
   .login-heading-block { margin-top: 1rem !important; margin-bottom: 1.35rem !important; }
 }
+
+/* ── Smart eSociety #50132D Brand Theme ── */
+.login-page-container .login-hero-copy {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(80, 19, 45, 0.14) !important;
+  box-shadow: 0 12px 32px rgba(80, 19, 45, 0.10) !important;
+}
+.login-page-container .login-hero-copy h1 {
+  color: #1E1B24 !important;
+  -webkit-text-fill-color: #1E1B24 !important;
+  text-shadow: none !important;
+}
+.login-page-container .login-hero-copy h1 span {
+  color: #50132D !important;
+  -webkit-text-fill-color: #50132D !important;
+  text-shadow: none !important;
+}
+.login-page-container .login-hero-copy::after {
+  background: linear-gradient(90deg, #50132D 0%, #D4A253 100%) !important;
+}
+.login-page-container .login-hero-copy .login-hero-description {
+  color: #3F2A34 !important;
+  text-shadow: none !important;
+}
+.login-page-container .login-feature-card {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(80, 19, 45, 0.14) !important;
+  box-shadow: 0 8px 22px rgba(80, 19, 45, 0.10) !important;
+}
+.login-page-container .login-feature-card:hover {
+  background: #ffffff !important;
+  border-color: rgba(80, 19, 45, 0.28) !important;
+  transform: translateY(-2px);
+}
+.login-page-container .login-feature-card-icon {
+  background: rgba(80, 19, 45, 0.08) !important;
+  color: #50132D !important;
+}
+.login-page-container .login-feature-card-title {
+  color: #1E1B24 !important;
+}
+.login-page-container .login-heading-block h2,
+.login-page-container .login-heading-title {
+  color: #50132D !important;
+}
+.login-page-container .login-heading-block::after {
+  background: linear-gradient(90deg, #50132D 0%, #D4A253 100%) !important;
+}
+.login-page-container .login-center-logo-box {
+  border-color: rgba(80, 19, 45, 0.25) !important;
+}
+.login-page-container .login-submit-btn {
+  background: linear-gradient(135deg, #6A1B3D 0%, #50132D 100%) !important;
+  box-shadow: 0 10px 24px rgba(80, 19, 45, 0.28) !important;
+  border-color: rgba(212, 162, 83, 0.35) !important;
+}
+.login-page-container .login-submit-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #50132D 0%, #3B0D20 100%) !important;
+}
+.login-page-container .login-input-wrap:focus-within,
+.login-page-container input:focus {
+  border-color: #50132D !important;
+  box-shadow: 0 0 0 3px rgba(80, 19, 45, 0.14) !important;
+}
+.login-page-container .login-register-link,
+.login-page-container .login-forgot-link,
+.login-page-container .login-form-card a {
+  color: #50132D !important;
+}

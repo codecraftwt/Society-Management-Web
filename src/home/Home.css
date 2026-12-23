@@ -9,11 +9,11 @@
    Design Tokens & Root Variables
    -------------------------------------------------------------------------- */
 .home-page {
-  --home-primary: #1d4ed8;
-  --home-primary-hover: #1e40af;
-  --home-primary-light: #eff6ff;
-  --home-accent: #0284c7;
-  --home-accent-cyan: #38bdf8;
+  --home-primary: #50132D;
+  --home-primary-hover: #3B0D20;
+  --home-primary-light: #FDF7F9;
+  --home-accent: #7A1E45;
+  --home-accent-cyan: #D4A253;
   --home-purple: #7c3aed;
   --home-emerald: #10b981;
 
@@ -5884,4 +5884,183 @@ html:not(.light) .home-navbar .home-brand-logo {
   section.home-hero-banner .home-hero-heading {
     font-size: clamp(2.1rem, 3.5vw, 3rem) !important;
   }
+}
+
+/* ── Smart eSociety #50132D Brand Theme Overrides ── */
+.home-page .home-login-btn {
+  background: linear-gradient(135deg, #6A1B3D, #50132D) !important;
+  border-color: rgba(80, 19, 45, 0.25) !important;
+  box-shadow: 0 8px 20px rgba(80, 19, 45, 0.22) !important;
+}
+.home-page .home-login-btn:hover {
+  background: linear-gradient(135deg, #50132D, #3B0D20) !important;
+}
+.home-page .home-nav-link--active,
+html.light .home-page .home-nav-link--active {
+  color: #50132D !important;
+}
+.home-page .home-nav-link--active::after,
+html.light .home-page .home-nav-link--active::after {
+  background: #50132D !important;
+}
+.home-page .home-brand-comp-logo {
+  height: 44px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+.home-page .home-navbar--dark .home-brand-logo {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 5px 12px;
+  border-radius: 12px;
+}
+.home-page .home-footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.home-page .home-footer-logo-img {
+  height: 46px !important;
+  width: auto !important;
+}
+
+/* ── Complete Home Page #50132D Brand Theme ── */
+html.light .home-page {
+  background: radial-gradient(circle at 85% 15%, rgba(80, 19, 45, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 10% 30%, rgba(212, 162, 83, 0.05) 0%, transparent 50%),
+    #FCFBFC !important;
+}
+.home-page .home-contact-item svg {
+  color: #50132D !important;
+}
+.home-page .home-contact-item:hover {
+  color: #50132D !important;
+}
+.home-page .home-social-icon-btn {
+  color: #50132D !important;
+  border-color: rgba(80, 19, 45, 0.2) !important;
+}
+.home-page .home-social-icon-btn:hover {
+  background: #50132D !important;
+  color: #ffffff !important;
+  border-color: #50132D !important;
+}
+.home-page .home-btn-nav-cta {
+  background: linear-gradient(135deg, #6A1B3D, #50132D) !important;
+  border-color: rgba(80, 19, 45, 0.25) !important;
+  box-shadow: 0 8px 20px rgba(80, 19, 45, 0.22) !important;
+}
+.home-page .home-btn-nav-cta:hover {
+  background: linear-gradient(135deg, #50132D, #3B0D20) !important;
+}
+.home-page .lang-trigger {
+  border-color: rgba(80, 19, 45, 0.22) !important;
+  color: #50132D !important;
+}
+.home-page .lang-trigger:hover {
+  border-color: #50132D !important;
+  background: rgba(80, 19, 45, 0.06) !important;
+}
+.home-page .lang-globe,
+.home-page .lang-chevron {
+  color: #50132D !important;
+}
+.home-page .lang-option--active {
+  color: #50132D !important;
+  background: rgba(80, 19, 45, 0.08) !important;
+}
+.home-page .home-hero-eyebrow {
+  color: #50132D !important;
+  border-color: rgba(80, 19, 45, 0.28) !important;
+  background: rgba(80, 19, 45, 0.06) !important;
+}
+.home-page .home-hero-eyebrow-dot {
+  background: #50132D !important;
+  box-shadow: 0 0 0 4px rgba(80, 19, 45, 0.14) !important;
+}
+.home-page .home-hero-heading,
+html.light .home-page .home-hero-heading,
+.home-page .home-hero-heading-line1,
+.home-page .home-hero-heading-line2 {
+  color: #1E1B24 !important;
+}
+.home-page .home-hero-heading-line2 {
+  color: #50132D !important;
+}
+.home-page .home-btn-hero-primary {
+  background: linear-gradient(135deg, #6A1B3D 0%, #50132D 100%) !important;
+  border-color: rgba(212, 162, 83, 0.35) !important;
+  box-shadow: 0 12px 28px rgba(80, 19, 45, 0.28) !important;
+}
+.home-page .home-btn-hero-primary:hover {
+  background: linear-gradient(135deg, #50132D 0%, #3B0D20 100%) !important;
+}
+.home-page .home-btn-hero-secondary {
+  border-color: rgba(80, 19, 45, 0.35) !important;
+  color: #50132D !important;
+}
+.home-page .home-btn-hero-secondary:hover {
+  background: rgba(80, 19, 45, 0.06) !important;
+  border-color: #50132D !important;
+}
+.home-page .home-smarter-badge {
+  color: #50132D !important;
+  background: rgba(80, 19, 45, 0.08) !important;
+  border-color: rgba(80, 19, 45, 0.2) !important;
+}
+.home-page .home-smarter-badge-icon {
+  color: #50132D !important;
+}
+.home-page .home-smarter-title {
+  color: #1E1B24 !important;
+}
+.home-page .home-smarter-blue-text {
+  color: #50132D !important;
+  background: none !important;
+  -webkit-text-fill-color: #50132D !important;
+}
+.home-page .home-smarter-curve-svg path {
+  stroke: #50132D !important;
+}
+.home-page .home-smarter-cta-btn {
+  background: linear-gradient(135deg, #6A1B3D 0%, #50132D 100%) !important;
+  box-shadow: 0 10px 24px rgba(80, 19, 45, 0.25) !important;
+}
+.home-page .home-smarter-cta-btn:hover {
+  background: linear-gradient(135deg, #50132D 0%, #3B0D20 100%) !important;
+}
+.home-page .home-section-title {
+  color: #1E1B24 !important;
+}
+.home-page .home-role-card-icon-chip {
+  background: rgba(80, 19, 45, 0.1) !important;
+  color: #50132D !important;
+}
+.home-page .home-cta-btn-primary {
+  color: #50132D !important;
+}
+.home-page .home-footer,
+.home-page .home-footer-bg {
+  background: linear-gradient(160deg, #1E0711 0%, #2D0B19 55%, #19050E 100%) !important;
+}
+.home-page .home-footer-contact-icon {
+  color: #D4A253 !important;
+}
+.home-page .home-footer-social-icon:hover,
+.home-page .home-social-icon:hover {
+  background: #50132D !important;
+  border-color: #D4A253 !important;
+  color: #ffffff !important;
+}
+html:not(.light) .home-page .home-hero-heading,
+html:not(.light) .home-page .home-hero-heading-line1,
+html:not(.light) .home-page .home-smarter-title,
+html:not(.light) .home-page .home-section-title {
+  color: #f8fafc !important;
+}
+html:not(.light) .home-page .home-hero-heading-line2,
+html:not(.light) .home-page .home-smarter-blue-text {
+  color: #F2A8C2 !important;
+  -webkit-text-fill-color: #F2A8C2 !important;
 }

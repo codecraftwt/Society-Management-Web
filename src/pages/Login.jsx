@@ -30,9 +30,9 @@ import {
   HiOutlineChevronDown,
   HiOutlineClock,
 } from "react-icons/hi2";
-import compLogoImg from "../assets/Photos/Home/brand_logo.png";
-import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
-import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_logo_1.png";
+import compLogoImg from "../assets/Photos/Home/icon.png";
+import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
 import "../home/Home.css";
 import {
   MdHome,
@@ -533,8 +533,23 @@ function Login() {
           <img src={loginHeroImg} alt="" className="login-hero-image" />
           <div className="login-hero-shade" aria-hidden="true" />
           <div className="login-hero-brand">
-            <Link to="/" className="login-hero-brand-link" aria-label={t("homeBrandHomeLabel") || "Home"}>
-              <img src={maziHorizontalLogo} alt="SmartEsociety" className="login-hero-logo-clean" />
+            <Link
+              to="/"
+              className="login-hero-brand-link"
+              aria-label={t("homeBrandHomeLabel") || "Home"}
+              style={{
+                background: "rgba(255, 255, 255, 0.95)",
+                padding: "10px 18px",
+                borderRadius: 14,
+                boxShadow: "0 10px 26px rgba(15, 23, 42, 0.18)",
+              }}
+            >
+              <img
+                src={maziHorizontalLogo}
+                alt="Smart eSociety"
+                className="login-hero-logo-clean"
+                style={{ width: 215, height: "auto", maxHeight: "none", filter: "none" }}
+              />
             </Link>
           </div>
           <div className="login-hero-copy">

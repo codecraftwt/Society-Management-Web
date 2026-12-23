@@ -7639,3 +7639,51 @@ section.reg-card.reg-visible {
     font-size: 9.5px !important;
   }
 }
+
+/* ── Smart eSociety #50132D Brand Theme ── */
+.reg-root.reg-root--ref .reg-hero-heading {
+  color: #1E1B24 !important;
+}
+.reg-root.reg-root--ref .reg-hero-heading-accent {
+  color: #50132D !important;
+}
+.reg-root.reg-root--ref .reg-hero-description {
+  color: #3F2A34 !important;
+}
+.reg-root.reg-root--ref .reg-feature-item {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(80, 19, 45, 0.14) !important;
+  box-shadow: 0 8px 22px rgba(80, 19, 45, 0.10) !important;
+}
+.reg-root.reg-root--ref .reg-feature-item:hover {
+  background: #ffffff !important;
+  border-color: rgba(80, 19, 45, 0.28) !important;
+}
+.reg-root.reg-root--ref .reg-feature-icon-box {
+  background: rgba(80, 19, 45, 0.08) !important;
+  color: #50132D !important;
+}
+.reg-root.reg-root--ref .reg-feature-label {
+  color: #1E1B24 !important;
+}
+.reg-root .reg-submit-btn,
+.reg-root .reg-btn-primary {
+  background: linear-gradient(135deg, #6A1B3D 0%, #50132D 100%) !important;
+  border-color: rgba(212, 162, 83, 0.35) !important;
+  box-shadow: 0 10px 24px rgba(80, 19, 45, 0.25) !important;
+}
+.reg-root .reg-submit-btn:hover:not(:disabled),
+.reg-root .reg-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #50132D 0%, #3B0D20 100%) !important;
+}
+.reg-root .reg-step-circle--active,
+.reg-root.reg-root--ref .reg-step-dot--active {
+  background: #50132D !important;
+  border-color: #50132D !important;
+}
+.reg-root input:focus,
+.reg-root select:focus,
+.reg-root textarea:focus {
+  border-color: #50132D !important;
+  box-shadow: 0 0 0 3px rgba(80, 19, 45, 0.14) !important;
+}

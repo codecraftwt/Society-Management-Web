@@ -763,3 +763,110 @@ html:not(.light) .features-showcase-cta {
   mask-image: none !important;
   -webkit-mask-image: none !important;
 }
+
+/* ── Smart eSociety #50132D Brand Theme ── */
+.features-showcase-eyebrow {
+  color: #50132D !important;
+  border-color: rgba(80, 19, 45, 0.28) !important;
+  background: rgba(80, 19, 45, 0.06) !important;
+}
+.features-showcase-eyebrow span {
+  color: #D4A253 !important;
+}
+.features-showcase-title,
+html.light .features-showcase-title {
+  color: #1E1B24 !important;
+}
+html:not(.light) .features-showcase-title {
+  color: #f8fafc !important;
+}
+.features-showcase-card {
+  display: flex !important;
+  flex-direction: column !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(80, 19, 45, 0.12) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 18px 42px rgba(80, 19, 45, 0.08),
+    0 4px 12px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+.features-showcase-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(80, 19, 45, 0.24) !important;
+  box-shadow:
+    0 24px 52px rgba(80, 19, 45, 0.13),
+    0 6px 16px rgba(15, 23, 42, 0.06) !important;
+}
+html:not(.light) .features-showcase-card,
+html:not(.light) .features-showcase-card:hover {
+  background: #141824 !important;
+  border-color: rgba(242, 168, 194, 0.16) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45) !important;
+}
+.features-showcase-visual {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px 20px 12px !important;
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FAF5F7 65%, #F3E9EE 100%) !important;
+  border-bottom: 1px solid rgba(80, 19, 45, 0.08) !important;
+}
+html:not(.light) .features-showcase-visual {
+  background: radial-gradient(circle at 50% 35%, #1F2436 0%, #161A28 70%, #111420 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+.features-showcase-image,
+.features-showcase-visual img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+.features-showcase-overlay {
+  display: none !important;
+}
+.features-showcase-card-body {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  flex: 0 0 auto !important;
+  padding: 18px 24px 22px !important;
+  gap: 8px !important;
+  background: #ffffff !important;
+  border-radius: 0 0 26px 26px !important;
+}
+html:not(.light) .features-showcase-card-body {
+  background: #141824 !important;
+}
+.features-showcase-card h3 {
+  color: #50132D !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+  text-shadow: none !important;
+}
+html:not(.light) .features-showcase-card h3 {
+  color: #F4B6CB !important;
+}
+.features-showcase-card p {
+  color: #475569 !important;
+  font-size: 14.5px !important;
+  font-weight: 450 !important;
+  line-height: 1.55 !important;
+  -webkit-line-clamp: 2 !important;
+}
+html:not(.light) .features-showcase-card p {
+  color: #CBD5E1 !important;
+}
+.features-showcase-cta {
+  display: none !important;
+}

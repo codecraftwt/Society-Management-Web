@@ -56,8 +56,8 @@ import { getTitleError, getEmailError, getMobileError } from "../utils/validator
 import loginBackgroundLight from "../assets/Photos/Login_page/Login_BG_light.png";
 import loginBackgroundDark from "../assets/Photos/Login_page/Login_BG_dark.png";
 import loginBackgroundMobile from "../assets/Photos/Login_page/Login_BG_mobile.jpg";
-import homeBrandLogo from "../assets/Photos/Home/smartEsociety_logo_1.png";
-import brandLogo from "../assets/Photos/Home/brand_logo.png";
+import homeBrandLogo from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import brandLogo from "../assets/Photos/Home/icon.png";
 import "./Register.css";
 import "./Login.css";
 
@@ -752,8 +752,18 @@ function Register() {
       <main className="reg-layout">
         <aside className="reg-visual-panel">
           <div className="reg-hero-brand">
-            <Link to="/" className="reg-hero-brand-link" aria-label={t("homeBrandHomeLabel") || "Home"}>
-              <img src={homeBrandLogo} alt="SmartEsociety" className="reg-hero-logo" />
+            <Link
+              to="/"
+              className="reg-hero-brand-link"
+              aria-label={t("homeBrandHomeLabel") || "Home"}
+              style={{
+                background: "rgba(255, 255, 255, 0.95)",
+                padding: "10px 18px",
+                borderRadius: 14,
+                boxShadow: "0 10px 26px rgba(15, 23, 42, 0.18)",
+              }}
+            >
+              <img src={homeBrandLogo} alt="Smart eSociety" className="reg-hero-logo" />
             </Link>
           </div>
 

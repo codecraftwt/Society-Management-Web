@@ -61,7 +61,7 @@ function groupMenuItems(menu) {
 }
 
 /* ── Active Route Detection ── */
-function isPathActive(locationPath, itemPath, base) {
+function isPathActive(locationPath, itemPath, base, exact = false) {
   if (!itemPath) return false;
 
   /* A menu item may carry a deep link such as "/guard/settings?section=profile",
@@ -85,6 +85,8 @@ function isPathActive(locationPath, itemPath, base) {
   if (item === bse) {
     return loc === bse;
   }
+
+  if (exact) return loc === item;
 
   return loc === item || loc.startsWith(item + "/");
 }
@@ -256,7 +258,7 @@ export default function Sidebar({
   /* ── Render Navigation Link ── */
   const renderNavLink = (item, isMobileDrawer = false, isSub = false) => {
     const { label, path, icon: Icon, children } = item;
-    const active = isPathActive(location.pathname, path, base);
+    const active = isPathActive(location.pathname, path, base, item.exact);
 
     // Collapsed desktop mode
     if (collapsed && !isMobileDrawer) {

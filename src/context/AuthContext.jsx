@@ -202,11 +202,14 @@ export const AuthProvider = ({ children }) => {
 
       const message =
         payload?.message ||
+        payload?.reason ||
         "Your access has been removed by the primary resident. Please connect to the admin or owner of the house.";
       const title = payload?.title || "Access Revoked";
 
+      // Immediately clear session & auth storage so the user is logged out at once
+      logout();
+
       const handleOk = () => {
-        logout();
         window.location.href = "/login";
       };
 
