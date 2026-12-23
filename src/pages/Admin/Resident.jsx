@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { getAdminDeactivationRequests } from "../../services/accountDeactivationService";
+import RegistrationLinkModal from "../../components/admin/RegistrationLinkModal";
 
 import { createPortal } from "react-dom";
 
@@ -30,7 +31,7 @@ import {
 
   MdVisibility, MdVisibilityOff, MdGroups, MdCalculate,
 
-  MdEmail, MdOpenInNew, MdOutlineLocationOn, MdLock,
+  MdEmail, MdOpenInNew, MdOutlineLocationOn, MdLock, MdLink,
 
 } from "react-icons/md";
 
@@ -6954,6 +6955,7 @@ export default function Resident() {
 
   const [societySearch, setSocietySearch] = useState("");
   const [pendingDeactCount, setPendingDeactCount] = useState(0);
+  const [regLinkModalOpen, setRegLinkModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -8915,6 +8917,15 @@ export default function Resident() {
 
         {canManageResidents && (
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <GlobalButton
+              variant="secondary"
+              icon={MdLink}
+              className="w-full sm:w-auto justify-center shrink-0"
+              onClick={() => setRegLinkModalOpen(true)}
+            >
+              {t("invGenerateBtn", "Generate Registration Link")}
+            </GlobalButton>
+
             <Link
               to="../account-deactivations"
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shadow-sm shrink-0"
@@ -12149,6 +12160,12 @@ export default function Resident() {
         document.body
 
       )}
+
+      <RegistrationLinkModal
+        open={regLinkModalOpen}
+        onClose={() => setRegLinkModalOpen(false)}
+        societyName={user?.society_name || user?.Society?.name || ""}
+      />
 
     </div>
 

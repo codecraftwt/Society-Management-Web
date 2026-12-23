@@ -7641,6 +7641,24 @@ section.reg-card.reg-visible {
 }
 
 /* ── Smart eSociety #50132D Brand Theme ── */
+.reg-root.reg-root--ref .reg-form-panel {
+  width: 100% !important;
+  max-width: 640px !important;
+}
+@media (max-width: 1024px) {
+  .reg-root.reg-root--ref .reg-form-panel {
+    max-width: 100% !important;
+  }
+}
+.reg-root.reg-root--ref .reg-hero-copy {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(80, 19, 45, 0.14) !important;
+  border-radius: 20px !important;
+  padding: 20px 24px !important;
+  box-shadow: 0 12px 32px rgba(80, 19, 45, 0.10) !important;
+}
 .reg-root.reg-root--ref .reg-hero-heading {
   color: #1E1B24 !important;
 }
@@ -7666,22 +7684,58 @@ section.reg-card.reg-visible {
 .reg-root.reg-root--ref .reg-feature-label {
   color: #1E1B24 !important;
 }
+.reg-root.reg-root--ref .reg-submit-btn,
+.reg-root.reg-root--ref .reg-btn-primary,
+.reg-root.reg-root--ref .reg-btn-check,
 .reg-root .reg-submit-btn,
-.reg-root .reg-btn-primary {
+.reg-root .reg-btn-primary,
+.reg-root .reg-btn-check {
   background: linear-gradient(135deg, #6A1B3D 0%, #50132D 100%) !important;
   border-color: rgba(212, 162, 83, 0.35) !important;
   box-shadow: 0 10px 24px rgba(80, 19, 45, 0.25) !important;
+  color: #ffffff !important;
 }
+.reg-root.reg-root--ref .reg-submit-btn:hover:not(:disabled),
+.reg-root.reg-root--ref .reg-btn-primary:hover:not(:disabled),
+.reg-root.reg-root--ref .reg-btn-check:hover:not(:disabled),
 .reg-root .reg-submit-btn:hover:not(:disabled),
-.reg-root .reg-btn-primary:hover:not(:disabled) {
+.reg-root .reg-btn-primary:hover:not(:disabled),
+.reg-root .reg-btn-check:hover:not(:disabled) {
   background: linear-gradient(135deg, #50132D 0%, #3B0D20 100%) !important;
 }
 .reg-root .reg-step-circle--active,
-.reg-root.reg-root--ref .reg-step-dot--active {
+.reg-root.reg-root--ref .reg-step-dot--active,
+.reg-root.reg-root--ref .reg-step-dot.reg-active {
   background: #50132D !important;
   border-color: #50132D !important;
+  color: #ffffff !important;
 }
-.reg-root input:focus,
+.reg-root.reg-root--ref .reg-step-dot.reg-done,
+.reg-root.reg-root--ref .reg-step-line.reg-done {
+  background: #059669 !important;
+  border-color: #059669 !important;
+}
+.reg-root.reg-root--ref .reg-step-label.active,
+.reg-root.reg-root--ref .reg-footer-link,
+.reg-root .reg-footer-link {
+  color: #50132D !important;
+}
+.reg-root.reg-root--ref .reg-input-wrap,
+.reg-root .reg-input-wrap {
+  min-width: 0 !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.reg-root.reg-root--ref .reg-input-wrap:focus-within,
+.reg-root .reg-input-wrap:focus-within {
+  border-color: #50132D !important;
+  box-shadow: 0 0 0 3px rgba(80, 19, 45, 0.14) !important;
+}
+.reg-root.reg-root--ref .reg-input-wrap input:focus,
+.reg-root .reg-input-wrap input:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
 .reg-root select:focus,
 .reg-root textarea:focus {
   border-color: #50132D !important;

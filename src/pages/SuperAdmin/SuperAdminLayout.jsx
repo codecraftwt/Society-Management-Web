@@ -38,6 +38,8 @@ import API from "../../services/api";
 import GlobalButton from "../../components/common/GlobalButton";
 import SOSModal from "../../components/emergency/SOSModal";
 import { useRoleTheme } from "../../context/ThemeContext";
+import brandIcon from "../../assets/Photos/Home/icon.png";
+import smartEsocietyLogo from "../../assets/Photos/Home/smartEsociety_new_logo.png";
 import "./SuperAdmin.css";
 
 function SuperAdminLayoutInner() {
@@ -300,6 +302,7 @@ function SuperAdminLayoutInner() {
         menu={menu}
         brandTitle={null}
         brandSubtitle={t("sbViewSuperAdmin")}
+        brandLogo={brandIcon}
         base={base}
         drawerExtra={mobileDrawerActions}
         defaultOpenGroups={["FINANCE & ASSETS", "OPERATIONS & SECURITY"]}
@@ -311,6 +314,29 @@ function SuperAdminLayoutInner() {
           title={null}
           subtitle={null}
           showNotificationBell={false}
+          leftActions={
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={smartEsocietyLogo}
+                alt="SmarteSociety"
+                className="h-8 sm:h-9 w-auto object-contain shrink-0"
+              />
+              <span
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide shrink-0"
+                style={{
+                  background: "var(--accent-soft)",
+                  color: "var(--accent)",
+                  border: "1px solid rgba(var(--accent-rgb), 0.18)",
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                />
+                Super Admin
+              </span>
+            </div>
+          }
           actions={
             <>
               <button

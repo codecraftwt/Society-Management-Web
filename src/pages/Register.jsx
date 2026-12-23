@@ -86,11 +86,12 @@ const fileToBase64 = (file) =>
     reader.onerror = (error) => reject(error);
   });
 
-function Register() {
+function Register({ invitationContext = null }) {
   const navigate = useNavigate();
   const { t, lang, changeLang, LANGUAGES } = useLang();
-  // 5 Step Flow
-  const [step, setStep] = useState(1);
+  const isInvitedFlow = Boolean(invitationContext?.society?.id && invitationContext?.societySlug);
+  // 5 Step Flow (starts at Step 2 when society is locked via invitation link)
+  const [step, setStep] = useState(isInvitedFlow ? 2 : 1);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef(null);
 
@@ -193,13 +194,18 @@ function Register() {
     return () => window.clearInterval(timer);
   }, [registrationOtpSent, registrationEmailVerified]);
 
-  // Load public societies on mount
+  // Load public societies or lock to invited society on mount
   useEffect(() => {
     requestAnimationFrame(() => setVisible(true));
+    if (isInvitedFlow && invitationContext?.society?.id) {
+      setSocieties([invitationContext.society]);
+      handleSelectSociety(invitationContext.society.id);
+      return;
+    }
     API.get("/public/societies")
       .then((res) => setSocieties(res.data || []))
       .catch((err) => console.error("Failed to load societies:", err));
-  }, []);
+  }, [isInvitedFlow, invitationContext?.society?.id]);
 
   // Filtered Societies for Step 1
   const filteredSocieties = useMemo(() => {
@@ -345,12 +351,17 @@ function Register() {
     }
     setOtpLoading(true);
     try {
-      await API.post("/auth/send-registration-otp", {
-        email,
-        name: formData.name,
-        phone: formData.mobile,
-        society_id: formData.society_id || undefined,
-      });
+      await API.post(
+        "/auth/send-registration-otp",
+        {
+          email,
+          name: formData.name,
+          phone: formData.mobile,
+          society_slug: invitationContext?.societySlug,
+          registration_token: invitationContext?.registrationToken || undefined,
+        },
+        { withCredentials: true }
+      );
       setRegistrationOtpSent(true);
       setRegistrationOtpSeconds(120);
       setRegistrationResendCooldown(30);
@@ -376,12 +387,10 @@ function Register() {
         name: formData.name.trim().replace(/\s+/g, " "),
         email: formData.email.trim(),
         phone: formData.mobile,
-        password:
-          useExistingAccount && (!formData.password || formData.password === "••••••••")
-            ? "__LINKED_EXISTING_USER__"
-            : formData.password,
+        password: formData.password,
         use_existing_account: useExistingAccount,
-        society_id: Number(formData.society_id),
+        society_slug: invitationContext?.societySlug,
+        registration_token: invitationContext?.registrationToken,
         flat_id: Number(formData.flat_id),
         resident_type: "OWNER",
         occupant_count: Number(formData.occupant_count) || 1,
@@ -393,7 +402,7 @@ function Register() {
         accepted_rule_version_ids: finalVersionIds,
       };
 
-      await API.post("/auth/register", payload);
+      await API.post("/auth/register", payload, { withCredentials: true });
       toast.success("Registration submitted successfully!");
       setShowRulesModal(false);
       setRegistrationSubmitted(true);
@@ -422,10 +431,16 @@ function Register() {
     }
     setOtpLoading(true);
     try {
-      await API.post("/auth/verify-registration-otp", {
-        email: formData.email.trim().toLowerCase(),
-        otp: registrationOtp.trim(),
-      });
+      await API.post(
+        "/auth/verify-registration-otp",
+        {
+          email: formData.email.trim().toLowerCase(),
+          otp: registrationOtp.trim(),
+          society_slug: invitationContext?.societySlug,
+          registration_token: invitationContext?.registrationToken || undefined,
+        },
+        { withCredentials: true }
+      );
       setRegistrationEmailVerified(true);
       registrationVerifiedRef.current = true;
       setRegistrationOtpSent(false);
@@ -467,12 +482,15 @@ function Register() {
 
     setEmailCheckState({ status: "checking", user: null, message: "Checking email availability..." });
     try {
-      const res = await API.get("/auth/check-email", {
-        params: {
+      const res = await API.post(
+        "/auth/check-email",
+        {
           email: emailToTest,
-          society_id: formData.society_id || undefined,
+          society_slug: invitationContext?.societySlug,
+          registration_token: invitationContext?.registrationToken || undefined,
         },
-      });
+        { withCredentials: true }
+      );
       const data = res.data;
       if (!data.exists) {
         setEmailCheckState({
@@ -513,7 +531,7 @@ function Register() {
       ...prev,
       name: existingUser.name || prev.name,
       mobile: existingUser.phone || prev.mobile,
-      password: "••••••••", // Preloaded saved account password
+      password: "", // Require actual password verification for multi-society linking
       occupant_count: existingUser.occupant_count != null ? existingUser.occupant_count : prev.occupant_count,
       vehicle_count: existingUser.vehicle_count != null ? existingUser.vehicle_count : prev.vehicle_count,
       emergency_name: existingUser.emergency_contact?.name || prev.emergency_name,
@@ -738,6 +756,41 @@ function Register() {
     </div>
   );
 
+  if (!isInvitedFlow) {
+    return (
+      <div
+        className="reg-root reg-root--ref"
+        style={{
+          "--auth-bg-light": `url("${loginBackgroundLight}")`,
+          "--auth-bg-dark": `url("${loginBackgroundDark}")`,
+          "--auth-bg-mobile": `url("${loginBackgroundMobile}")`,
+        }}
+      >
+        <img className="reg-background-image" src={loginBackgroundLight} alt="" aria-hidden="true" />
+        <main className="reg-layout" style={{ alignItems: "center", justifyContent: "center" }}>
+          <section className="reg-form-card" style={{ maxWidth: 500, width: "100%", padding: "36px 30px", textAlign: "center" }}>
+            <img src={brandLogo} alt="SmartEsociety" className="reg-card-brand-logo" style={{ margin: "0 auto 14px" }} />
+            <h1 className="reg-title" style={{ marginBottom: 10 }}>
+              {t("regInviteOnlyTitle", "Invitation Link Required")}
+            </h1>
+            <p className="reg-subtitle" style={{ marginBottom: 22, lineHeight: 1.6 }}>
+              {t(
+                "regInviteOnlyDesc",
+                "Resident registration is available exclusively through a society-specific invitation link. Please request an official registration link from your Society Admin."
+              )}
+            </p>
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <button type="button" className="reg-btn-primary" onClick={() => navigate("/login")}>
+                <FiArrowLeft size={16} />
+                <span>{t("regBackToLogin", "Back to Login")}</span>
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div
       className="reg-root reg-root--ref"
@@ -823,15 +876,17 @@ function Register() {
 
         <div className="reg-panel-top">
           <div className="reg-top-left-actions">
-            <button
-              type="button"
-              className="reg-back-btn"
-              onClick={() => navigate("/login")}
-              aria-label="Back to login"
-            >
-              <FiArrowLeft size={16} />
-              <span>{t("authBack") || "Back"}</span>
-            </button>
+            {!isInvitedFlow && (
+              <button
+                type="button"
+                className="reg-back-btn"
+                onClick={() => navigate("/login")}
+                aria-label="Back to login"
+              >
+                <FiArrowLeft size={16} />
+                <span>{t("authBack") || "Back"}</span>
+              </button>
+            )}
           </div>
 
           <div className="auth-lang-dropdown-wrap" ref={langRef}>
@@ -867,24 +922,52 @@ function Register() {
 
         <div className="reg-header-titles">
           <h1 className="reg-title">{t("regTitle") || "Join Your Community"}</h1>
+          {isInvitedFlow && invitationContext?.society?.name && (
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                marginTop: 6,
+                marginBottom: 4,
+                padding: "5px 12px",
+                borderRadius: 999,
+                background: "rgba(80, 19, 45, 0.08)",
+                border: "1px solid rgba(80, 19, 45, 0.2)",
+                color: "#50132D",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+              }}
+            >
+              <span>{invitationContext.society.name}</span>
+            </div>
+          )}
           <p className="reg-subtitle">
-            {step === 1 && (t("regStep1Sub") || "Step 1 of 5 • Choose your society")}
-            {step === 2 && (t("regStep2Sub") || "Step 2 of 5 • Personal & login details")}
-            {step === 3 && (t("regStep3Sub") || "Step 3 of 5 • Household & vehicles")}
-            {step === 4 && (t("regStep4Sub") || "Step 4 of 5 • Profile photo & KYC verification")}
-            {step === 5 && (t("regStep5Sub") || "Step 5 of 5 • Select wing, floor & unit")}
+            {!isInvitedFlow && step === 1 && (t("regStep1Sub") || "Step 1 of 5 • Choose your society")}
+            {step === 2 && (isInvitedFlow ? (t("regInvStep1Sub", "Step 1 of 4 • Personal & login details")) : (t("regStep2Sub") || "Step 2 of 5 • Personal & login details"))}
+            {step === 3 && (isInvitedFlow ? (t("regInvStep2Sub", "Step 2 of 4 • Household & vehicles")) : (t("regStep3Sub") || "Step 3 of 5 • Household & vehicles"))}
+            {step === 4 && (isInvitedFlow ? (t("regInvStep3Sub", "Step 3 of 4 • Profile photo & KYC verification")) : (t("regStep4Sub") || "Step 4 of 5 • Profile photo & KYC verification"))}
+            {step === 5 && (isInvitedFlow ? (t("regInvStep4Sub", "Step 4 of 4 • Select wing, floor & unit")) : (t("regStep5Sub") || "Step 5 of 5 • Select wing, floor & unit"))}
           </p>
         </div>
 
-        {/* 5-Step Progress Stepper */}
+        {/* Step Progress Stepper */}
         <div className="reg-steps-wizard">
-          {[
-            { num: 1, label: t("regStepSociety") || "Society" },
-            { num: 2, label: t("regStepAccount") || "Account" },
-            { num: 3, label: t("regStepHousehold") || "Household" },
-            { num: 4, label: t("regStepKyc") || "KYC" },
-            { num: 5, label: t("regStepUnit") || "Unit" },
-          ].map((s, idx) => {
+          {(isInvitedFlow
+            ? [
+                { num: 2, display: 1, label: t("regStepAccount") || "Account" },
+                { num: 3, display: 2, label: t("regStepHousehold") || "Household" },
+                { num: 4, display: 3, label: t("regStepKyc") || "KYC" },
+                { num: 5, display: 4, label: t("regStepUnit") || "Unit" },
+              ]
+            : [
+                { num: 1, display: 1, label: t("regStepSociety") || "Society" },
+                { num: 2, display: 2, label: t("regStepAccount") || "Account" },
+                { num: 3, display: 3, label: t("regStepHousehold") || "Household" },
+                { num: 4, display: 4, label: t("regStepKyc") || "KYC" },
+                { num: 5, display: 5, label: t("regStepUnit") || "Unit" },
+              ]
+          ).map((s, idx, arr) => {
             const isDone = step > s.num;
             const isActive = step === s.num;
             return (
@@ -896,12 +979,12 @@ function Register() {
                   onClick={() => isDone && setStep(s.num)}
                   style={{ cursor: isDone ? "pointer" : "default" }}
                 >
-                  {isDone ? <FiCheck size={13} strokeWidth={3} /> : s.num}
+                  {isDone ? <FiCheck size={13} strokeWidth={3} /> : s.display}
                 </div>
                 <span className={`reg-step-label ${isActive ? "active" : isDone ? "done" : ""}`}>
                   {s.label}
                 </span>
-                {idx < 4 && (
+                {idx < arr.length - 1 && (
                   <div
                     className={`reg-step-line ${step > s.num ? "reg-done" : ""}`}
                   />
@@ -1160,7 +1243,7 @@ function Register() {
                     <input
                       type={showPassword ? "text" : "password"}
                       name="password"
-                      placeholder={useExistingAccount ? "Saved password" : (t("regPasswordPh") || "Create a secure password")}
+                      placeholder={useExistingAccount ? "Enter your existing account password" : (t("regPasswordPh") || "Create a secure password")}
                       value={formData.password}
                       onChange={handleChange}
                       onFocus={() => setPwFocused(true)}
@@ -1236,9 +1319,11 @@ function Register() {
                 <button type="button" onClick={() => goToStep(3)} className="reg-btn-primary">
                   <span>{t("regContinueToHousehold") || "Continue to Household Details"}</span> <FiArrowRight size={16} />
                 </button>
-                <button type="button" onClick={() => setStep(1)} className="reg-btn-secondary">
-                  <FiArrowLeft size={14} /> <span>{t("regBackToSociety") || "Back to Society Selection"}</span>
-                </button>
+                {!isInvitedFlow && (
+                  <button type="button" onClick={() => setStep(1)} className="reg-btn-secondary">
+                    <FiArrowLeft size={14} /> <span>{t("regBackToSociety") || "Back to Society Selection"}</span>
+                  </button>
+                )}
               </div>
               {renderFooterSignIn()}
             </div>
@@ -1882,7 +1967,7 @@ function Register() {
               </h2>
 
               <p style={{ fontSize: "0.92rem", color: "#64748b", margin: "0 0 20px", lineHeight: 1.55 }}>
-                Your account and policy acknowledgements have been submitted. Once verified by your society committee, you will receive an approval confirmation.
+                {t("regSuccessAwaitMsg", "Your registration request has been submitted successfully. Please wait for Society Admin approval. You can access SmartEsociety on Web and Mobile after your account is approved.")}
               </p>
 
               {/* Registration Info Summary Box */}

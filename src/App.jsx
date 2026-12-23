@@ -11,6 +11,8 @@ import { LanguageProvider } from "./context/LanguageContext";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import SocietyRegister from "./pages/SocietyRegister";
+import ResidentRegister from "./pages/ResidentRegister";
 import RegistrationPending from "./pages/RegistrationPending";
 import ForgetPassword from "./pages/auth/ForgetPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -172,7 +174,8 @@ function App() {
             </PublicRoute>
           }
         />
-        <Route path="/register" element={<LanguageProvider role="home"><Register /></LanguageProvider>} />
+        <Route path="/register" element={<LanguageProvider role="home"><SocietyRegister /></LanguageProvider>} />
+        <Route path="/:society_slug/resident-registration" element={<LanguageProvider role="home"><ResidentRegister /></LanguageProvider>} />
         <Route path="/registration-pending" element={<RegistrationPending />} />
         <Route path="/forgot-password" element={<ForgetPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />

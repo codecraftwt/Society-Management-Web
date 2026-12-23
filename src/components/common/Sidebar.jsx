@@ -95,6 +95,7 @@ export default function Sidebar({
   menu = [],
   brandTitle = "SocietyControl",
   brandSubtitle = "Control Panel",
+  brandLogo = null,
   base = "",
   drawerExtra = null,
   defaultOpenGroups = [],
@@ -169,7 +170,7 @@ export default function Sidebar({
   };
 
   const { societyTheme } = useTheme();
-  const currentLogo = resolveMediaUrl(
+  const currentLogo = brandLogo || resolveMediaUrl(
     societyTheme?.logo_url || user?.society_logo || user?.society_logo_url || user?.society?.logo_url || null
   ) || null;
 
@@ -181,7 +182,11 @@ export default function Sidebar({
         <div className="flex items-center justify-center mb-6 shrink-0 relative group/tooltip">
           <button
             onClick={toggleCollapsed}
-            className="flex items-center justify-center w-10 h-10 rounded-xl bg-linear-to-br from-blue-600/20 to-indigo-600/10 border border-blue-500/25 text-accent hover:text-primary transition-all overflow-hidden p-1"
+            className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all overflow-hidden ${
+              currentLogo
+                ? "bg-transparent border-0 p-0.5 hover:opacity-90"
+                : "bg-linear-to-br from-blue-600/20 to-indigo-600/10 border border-blue-500/25 text-accent hover:text-primary p-1"
+            }`}
             aria-label={t("sbExpand")}
             title={t("sbExpand")}
           >
@@ -211,7 +216,7 @@ export default function Sidebar({
     return (
       <div className={`flex items-center justify-between gap-2 px-1 shrink-0 border-b border-glass-border ${isMobileDrawer ? "mb-2 pb-3" : "mb-6 pb-4"}`}>
         <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-600/25 to-indigo-600/15 border border-blue-500/30 flex items-center justify-center text-accent shrink-0 shadow-sm overflow-hidden p-1">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${currentLogo ? "bg-transparent border-0 p-0.5" : "bg-linear-to-br from-blue-600/25 to-indigo-600/15 border border-blue-500/30 text-accent shadow-sm p-1"}`}>
             {currentLogo ? (
               <img
                 src={currentLogo}

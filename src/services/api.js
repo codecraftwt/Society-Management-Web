@@ -62,6 +62,7 @@ API.interceptors.response.use(
     const data = error.response?.data;
     const isInactiveOrRevoked =
       data?.code === "ACCOUNT_INACTIVE" ||
+      data?.code === "SOCIETY_INACTIVE" ||
       data?.code === "ACCESS_REVOKED";
 
     if ((status === 401 || isInactiveOrRevoked) && localStorage.getItem("token")) {
@@ -73,7 +74,12 @@ API.interceptors.response.use(
       window.location.href = "/login";
       return Promise.reject(error);
     }
-    if (status === 403 && !error.config?.silentForbidden && !error.config?._silentForbidden) {
+    if (
+      status === 403 &&
+      data?.code !== "SOCIETY_INACTIVE" &&
+      !error.config?.silentForbidden &&
+      !error.config?._silentForbidden
+    ) {
       const msg = data?.message || "You do not have permission to perform this action.";
       customAlert.showUnauthorized(msg);
     }

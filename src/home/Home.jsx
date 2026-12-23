@@ -39,7 +39,8 @@ import { FaWhatsapp, FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn, FaPhone,
 
 /* Image imports from assets/Photos/Home */
 import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
-import smartEsocietyLogoLightImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import smartEsocietyLogoDarkImg from "../assets/Photos/Home/smartEsociety_new_logo_dark.png";
+import smartEsocietyLogoLightImg from "../assets/Photos/Home/smartEsociety_new_logo_dark.png";
 import homeBannerImg from "../assets/Photos/Home/society-hero-residence.png";
 import featuresBgImg from "../assets/Photos/Home/Features.avif";
 import howItWorksBgImg from "../assets/Photos/Home/HowItWorks.avif";
@@ -51,7 +52,7 @@ import guardImg from "../assets/Photos/Home/Guard.png";
 import securityGuardImg from "../assets/Photos/Home/Guard1.png";
 import accountantImg from "../assets/Photos/Home/Accountant.png";
 import societyHeroCampusImg from "../assets/Photos/Home/society-hero-campus.png";
-import heroDevicesMockup from "../assets/Photos/Home/hero-devices-mockup.png";
+import heroDevicesMockup from "../assets/Photos/Home/hero-devices-mockup-new.png";
 import heroBgLight from "../assets/Photos/Home/Home bg img light theme.png";
 import heroBgDark from "../assets/Photos/Home/Home bg dark theme.png";
 import securityFeatureImg from "../assets/Photos/Home/features/security.png";
@@ -392,7 +393,7 @@ const Home = () => {
               {/* Brand Identity */}
               <Link to="/" className="home-brand-logo" aria-label={t("homeBrandHomeLabel")}>
                 <img
-                  src={smartEsocietyLogoImg}
+                  src={isDark ? smartEsocietyLogoDarkImg : smartEsocietyLogoImg}
                   alt="SmartEsociety"
                   className="home-brand-comp-logo"
                 />

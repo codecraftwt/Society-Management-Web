@@ -173,10 +173,10 @@ export function ThemeProvider({ children }) {
 
   const resetSocietyTheme = useCallback(() => {
     if (isSuperAdminUser()) {
-      const tokens = deriveThemeTokens("#50132D", "#7A1E45");
+      const tokens = deriveThemeTokens("#A33262", "#BD4B7B");
       setSocietyTheme({
-        primary: "#50132D",
-        accent: "#7A1E45",
+        primary: "#A33262",
+        accent: "#BD4B7B",
         cardStyle: "default",
         quickLinkStyle: "default",
         logo_url: null,

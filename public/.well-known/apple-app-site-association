@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["BCW8M3365Y.com.smartesociety"],
+        "components": [
+          {
+            "/": "/*/resident-registration",
+            "?": { "token": "?*" }
+          }
+        ]
+      }
+    ]
+  }
+}

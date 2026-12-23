@@ -201,6 +201,114 @@ function ApprovalPendingModal({ onClose, t = (k, fb) => fb || k }) {
   );
 }
 
+function SocietyDeactivatedModal({ details, onClose }) {
+  const phone = details?.support_phone || "+919156461646";
+  const displayPhone = phone === "+919156461646" ? "+91 91564 61646" : phone;
+  const waDigits = phone.replace(/\D/g, "");
+  return (
+    <div className="approval-pending-overlay" role="status" aria-live="polite">
+      <div className="approval-pending-card animate-scaleIn" style={{ maxWidth: 440 }}>
+        <div
+          className="approval-pending-icon-wrap"
+          aria-hidden="true"
+          style={{
+            background: "rgba(80, 19, 45, 0.08)",
+            color: "#50132D",
+            border: "1px solid rgba(80, 19, 45, 0.16)",
+          }}
+        >
+          <Hi2LockClosed size={26} />
+        </div>
+        <span
+          className="approval-pending-badge"
+          style={{
+            background: "rgba(80, 19, 45, 0.08)",
+            color: "#50132D",
+            borderColor: "rgba(80, 19, 45, 0.18)",
+          }}
+        >
+          SOCIETY NOTICE
+        </span>
+        <h2 className="approval-pending-title" style={{ color: "#1e293b" }}>
+          Society Plan Deactivated
+        </h2>
+        <p className="approval-pending-desc" style={{ color: "#475569", lineHeight: 1.6 }}>
+          Your society plan has been deactivated. Please contact the Admin team to reactivate your society account and restore access.
+        </p>
+
+        <div
+          style={{
+            width: "100%",
+            borderRadius: 14,
+            background: "#f8fafc",
+            border: "1px solid #e2e8f0",
+            padding: "14px 16px",
+            marginBottom: 18,
+            textAlign: "left",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "#64748b",
+              marginBottom: 8,
+            }}
+          >
+            Admin &amp; Support Contact
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+            <a
+              href={`tel:${phone}`}
+              style={{
+                fontSize: 15,
+                fontWeight: 700,
+                color: "#50132D",
+                textDecoration: "none",
+              }}
+            >
+              {displayPhone}
+            </a>
+            <a
+              href={`https://wa.me/${waDigits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                padding: "6px 12px",
+                borderRadius: 999,
+                background: "rgba(80, 19, 45, 0.08)",
+                color: "#50132D",
+                border: "1px solid rgba(80, 19, 45, 0.18)",
+                textDecoration: "none",
+              }}
+            >
+              WhatsApp Admin
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="approval-pending-btn"
+          onClick={onClose}
+          style={{
+            background: "linear-gradient(135deg, #6A1B3D 0%, #50132D 100%)",
+            color: "#ffffff",
+            border: "none",
+          }}
+        >
+          <HiOutlineArrowLeft size={16} />
+          <span>Back to Login</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Login() {
   const navigate = useNavigate();
   const { login, switchRole } = useContext(AuthContext);
@@ -228,9 +336,14 @@ function Login() {
   const [multiSocietyPrompt, setMultiSocietyPrompt] = useState(null);
   const [rejection, setRejection] = useState(null);
   const [approvalPending, setApprovalPending] = useState(false);
+  const [societyDeactivated, setSocietyDeactivated] = useState(null);
 
   useEffect(() => {
     try {
+      const reason = sessionStorage.getItem("auth_logout_reason") || "";
+      if (/deactivated|SOCIETY_INACTIVE/i.test(reason)) {
+        setSocietyDeactivated({ support_phone: "+919156461646" });
+      }
       sessionStorage.removeItem("auth_logout_reason");
     } catch (_) { }
   }, []);
@@ -307,6 +420,10 @@ function Login() {
         });
       } else if (data?.code === "APPROVAL_PENDING") {
         setApprovalPending(true);
+      } else if (data?.code === "SOCIETY_INACTIVE") {
+        setSocietyDeactivated({
+          support_phone: data.support_phone || "+919156461646",
+        });
       } else {
         toast.error(data?.message || "Login failed");
       }
@@ -652,6 +769,12 @@ function Login() {
             )}
             {approvalPending && (
               <ApprovalPendingModal t={t} onClose={() => setApprovalPending(false)} />
+            )}
+            {societyDeactivated && (
+              <SocietyDeactivatedModal
+                details={societyDeactivated}
+                onClose={() => setSocietyDeactivated(null)}
+              />
             )}
 
             {/* Panel Chooser Modal (Residents with Committee or Accountant role) */}
@@ -1401,7 +1524,7 @@ function Login() {
                 document.body
               )}
 
-            {!approvalPending && !rejection && (
+            {!approvalPending && !rejection && !societyDeactivated && (
               <form className="form" onSubmit={handleLogin}>
                 <div className="login-center-logo-box">
                   <img src={compLogoImg} alt="SmartEsociety community" className="login-center-logo-img" />

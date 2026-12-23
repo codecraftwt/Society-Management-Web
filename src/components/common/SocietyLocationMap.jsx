@@ -417,6 +417,17 @@ export default function SocietyLocationMap({
   const mapRef = useRef(null);
   const [layer, setLayer] = useState("road");
   const [useFallbackLeaflet, setUseFallbackLeaflet] = useState(!isGoogleMapsConfigured());
+
+  useEffect(() => {
+    const prevAuthFailure = window.gm_authFailure;
+    window.gm_authFailure = () => {
+      setUseFallbackLeaflet(true);
+      if (typeof prevAuthFailure === "function") prevAuthFailure();
+    };
+    return () => {
+      window.gm_authFailure = prevAuthFailure;
+    };
+  }, []);
   const activeLayer = LAYERS.find((l) => l.id === layer) || LAYERS[0];
 
   const handleReady = useCallback(() => {

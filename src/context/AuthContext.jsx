@@ -206,21 +206,21 @@ export const AuthProvider = ({ children }) => {
         "Your access has been removed by the primary resident. Please connect to the admin or owner of the house.";
       const title = payload?.title || "Access Revoked";
 
-      // Immediately clear session & auth storage so the user is logged out at once
-      logout();
+      // Store reason for /login, clear auth storage, and redirect immediately
+      // without calling setUser(null) on the still-mounted protected layout
+      // (which can trigger "Rendered fewer hooks than expected" in layouts).
+      try {
+        sessionStorage.setItem("auth_logout_reason", message);
+        if (payload?.code) {
+          sessionStorage.setItem("auth_logout_code", payload.code);
+        }
+      } catch (_) {}
 
-      const handleOk = () => {
-        window.location.href = "/login";
-      };
-
-      customAlert.show({
-        type: ALERT_TYPES?.UNAUTHORIZED || "unauthorized",
-        title,
-        message,
-        confirmText: "OK",
-        onConfirm: handleOk,
-        onCancel: handleOk,
-      });
+      localStorage.clear();
+      resetEmergencyAlertStore();
+      setAvailableSocieties([]);
+      disconnectSocket();
+      window.location.replace("/login");
     };
 
     socket.on("access_revoked", handleAccessRevoked);

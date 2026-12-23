@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { MdMoreVert, MdManageAccounts, MdDelete, MdPalette, MdPlace, MdSecurity } from "react-icons/md";
+import { MdMoreVert, MdManageAccounts, MdDelete, MdPalette, MdPlace, MdSecurity, MdBlock, MdCheckCircle } from "react-icons/md";
 import { BiSolidEdit } from "react-icons/bi";
 
 /**
@@ -19,8 +19,10 @@ export default function SocietyActionMenu({
   onCustomizeTheme,
   onSetLocation,
   onManagePermissions,
+  onToggleStatus,
   onDelete,
   hasAdmin,
+  isActive = true,
   t,
 }) {
   const [open, setOpen] = useState(false);
@@ -133,6 +135,18 @@ export default function SocietyActionMenu({
             >
               <MdSecurity size={15} />
               Manage Permissions
+            </button>
+          )}
+
+          {onToggleStatus && (
+            <button
+              role="menuitem"
+              className="sa-action-item"
+              onClick={handleItem(onToggleStatus)}
+              style={{ color: isActive ? "#d97706" : "#059669" }}
+            >
+              {isActive ? <MdBlock size={15} /> : <MdCheckCircle size={15} />}
+              {isActive ? "Deactivate Society" : "Activate Society"}
             </button>
           )}
 

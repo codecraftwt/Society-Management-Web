@@ -167,23 +167,73 @@ export async function reverseGeocodeGoogle(lat, lng) {
   const apiKey = getWebGoogleMapsKey();
   const nLat = Number(lat);
   const nLng = Number(lng);
-  if (!apiKey || !Number.isFinite(nLat) || !Number.isFinite(nLng)) return null;
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return null;
 
-  const res = await fetch(
-    `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${nLat},${nLng}`)}&key=${encodeURIComponent(apiKey)}`
-  );
-  if (!res.ok) return null;
+  // 1. Try Google Maps JS Geocoder if already loaded in browser
+  try {
+    if (typeof window !== "undefined" && window.google?.maps?.Geocoder) {
+      const geocoder = new window.google.maps.Geocoder();
+      const jsResult = await new Promise((resolve) => {
+        geocoder.geocode({ location: { lat: nLat, lng: nLng } }, (results, status) => {
+          if (status === "OK" && Array.isArray(results) && results[0]?.formatted_address) {
+            const first = results[0];
+            resolve({
+              title: first.formatted_address.split(",")[0] || "Pinned Location",
+              formattedAddress: first.formatted_address,
+            });
+          } else {
+            resolve(null);
+          }
+        });
+      });
+      if (jsResult) return jsResult;
+    }
+  } catch {
+    // fall through to HTTP / Nominatim
+  }
 
-  const data = await res.json();
-  const first = Array.isArray(data?.results) ? data.results[0] : null;
-  if (!first?.formatted_address) return null;
+  // 2. Try Google Geocoding REST API
+  if (apiKey) {
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${nLat},${nLng}`)}&key=${encodeURIComponent(apiKey)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const first = Array.isArray(data?.results) ? data.results[0] : null;
+        if (first?.formatted_address) {
+          const premise = first.address_components?.find((c) =>
+            c.types?.some((t) => ["premise", "point_of_interest", "establishment", "sublocality_level_1", "neighborhood"].includes(t))
+          );
+          return {
+            title: premise?.long_name || first.formatted_address.split(",")[0] || "Pinned Location",
+            formattedAddress: first.formatted_address,
+          };
+        }
+      }
+    } catch {
+      // fall through to Nominatim
+    }
+  }
 
-  const premise = first.address_components?.find((c) =>
-    c.types?.some((t) => ["premise", "point_of_interest", "establishment", "sublocality_level_1", "neighborhood"].includes(t))
-  );
+  // 3. Fallback to OpenStreetMap Nominatim reverse geocoding
+  try {
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(nLat)}&lon=${encodeURIComponent(nLng)}`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (nomRes.ok) {
+      const nomData = await nomRes.json();
+      if (nomData?.display_name) {
+        return {
+          title: nomData.name || nomData.display_name.split(",")[0] || "Pinned Location",
+          formattedAddress: nomData.display_name,
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
 
-  return {
-    title: premise?.long_name || first.formatted_address.split(",")[0] || "Pinned Location",
-    formattedAddress: first.formatted_address,
-  };
+  return null;
 }

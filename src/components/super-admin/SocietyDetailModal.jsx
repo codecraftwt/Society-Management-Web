@@ -8,7 +8,7 @@ import {
   MdPark, MdLocalParking, MdPestControl, MdCampaign,
   MdDirectionsCar, MdHealthAndSafety, MdOutlineInbox, MdDescription,
   MdAccountBalanceWallet, MdReceiptLong, MdAttachMoney, MdCalendarToday,
-  MdLocationOn, MdEdit, MdClose, MdShield, MdVerified,
+  MdLocationOn, MdEdit, MdClose, MdShield, MdVerified, MdBlock,
 } from "react-icons/md";
 import { FaBuilding } from "react-icons/fa";
 import { FiUser, FiUsers, FiLock, FiShield, FiBriefcase } from "react-icons/fi";
@@ -53,7 +53,7 @@ function SectionTitle({ icon: Icon, label, count = null, color = "var(--accent)"
   );
 }
 
-export default function SocietyDetailModal({ society, onClose, onEditAdmin, onManage, onSetLocation, t }) {
+export default function SocietyDetailModal({ society, onClose, onEditAdmin, onManage, onSetLocation, onToggleStatus, t }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [detail, setDetail] = useState(null);
@@ -86,6 +86,7 @@ export default function SocietyDetailModal({ society, onClose, onEditAdmin, onMa
 
   const d = detail;
   const s = d || society || {};
+  const isInactive = (d?.status || society?.status) === "INACTIVE";
   const isAssigned = d ? (d.admins?.length > 0) : !!society?.societyAdmins;
   const admin = d?.admins?.[0] || society?.societyAdmins || null;
   const created = d?.created_at;
@@ -101,6 +102,7 @@ export default function SocietyDetailModal({ society, onClose, onEditAdmin, onMa
     <GlobalModal
       isOpen={!!society}
       onClose={onClose}
+      className="sa-root"
       title={s.name || ""}
       subtitle={s.address || t("saSocDetailNoAddr", "No address")}
       icon={MdApartment}
@@ -198,6 +200,7 @@ export default function SocietyDetailModal({ society, onClose, onEditAdmin, onMa
                   <div className="sd-admin-mail">
                     <FiUser size={13} />
                     {admin.email}
+                    {admin.phone ? ` • ${admin.phone}` : ""}
                   </div>
                 </div>
                 <div className="sd-admin-actions">
@@ -318,10 +321,45 @@ export default function SocietyDetailModal({ society, onClose, onEditAdmin, onMa
               {t("close", "Close")}
             </GlobalButton>
             <span className="sd-spacer" />
+            {onToggleStatus && (
+              isInactive ? (
+                <GlobalButton
+                  variant="primary"
+                  icon={MdCheckCircle}
+                  style={{
+                    background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                    borderColor: "#059669",
+                    color: "#ffffff",
+                    boxShadow: "0 8px 20px rgba(5, 150, 105, 0.28)",
+                  }}
+                  onClick={onToggleStatus}
+                >
+                  Activate Society
+                </GlobalButton>
+              ) : (
+                <GlobalButton
+                  variant="danger"
+                  icon={MdBlock}
+                  onClick={onToggleStatus}
+                >
+                  Deactivate Society
+                </GlobalButton>
+              )
+            )}
             <GlobalButton variant="secondary" icon={MdLocationOn} onClick={onSetLocation}>
               {t("asLocationTab", "Society Location")}
             </GlobalButton>
-            <GlobalButton variant="primary" borderDraw icon={MdOutlineInbox} onClick={onManage}>
+            <GlobalButton
+              variant="primary"
+              borderDraw
+              icon={MdOutlineInbox}
+              style={{
+                background: "linear-gradient(135deg, #A33262, #BD4B7B)",
+                borderColor: "#A33262",
+                boxShadow: "0 8px 20px rgba(163, 50, 98, 0.25)",
+              }}
+              onClick={onManage}
+            >
               {t("saManageBtn")}
             </GlobalButton>
           </div>

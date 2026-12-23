@@ -7617,3 +7617,19 @@ html.light .as-tab.active {
   100% { transform: translateX(300%); }
 }
 @import "leaflet/dist/leaflet.css";
+
+/* Hide default browser / webkit scrollbars while keeping scroll behavior active */
+html,
+body,
+*:not(.sel-menu-scroll) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*:not(.sel-menu-scroll)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
