@@ -37,15 +37,18 @@ import AppHeader from "../../components/common/AppHeader";
 import API from "../../services/api";
 import GlobalButton from "../../components/common/GlobalButton";
 import SOSModal from "../../components/emergency/SOSModal";
-import { useRoleTheme } from "../../context/ThemeContext";
+import { useRoleTheme, useTheme } from "../../context/ThemeContext";
 import brandIcon from "../../assets/Photos/Home/icon.png";
 import smartEsocietyLogo from "../../assets/Photos/Home/smartEsociety_new_logo.png";
+import smartEsocietyLogoDark from "../../assets/Photos/Home/smartEsociety_new_logo_dark.png";
 import "./SuperAdmin.css";
 
 function SuperAdminLayoutInner() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useLang();
+  const { theme } = useTheme();
+  const isDarkMode = theme === "dark";
   useRoleTheme();
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -317,7 +320,7 @@ function SuperAdminLayoutInner() {
           leftActions={
             <div className="flex items-center gap-3 min-w-0">
               <img
-                src={smartEsocietyLogo}
+                src={isDarkMode ? smartEsocietyLogoDark : smartEsocietyLogo}
                 alt="SmarteSociety"
                 className="h-8 sm:h-9 w-auto object-contain shrink-0"
               />

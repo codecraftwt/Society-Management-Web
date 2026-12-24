@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { flushSync } from "react-dom";
 import API from "../services/api";
 import { getSocket } from "../services/socket";
 import {
@@ -93,8 +94,73 @@ export function ThemeProvider({ children }) {
     clearDynamicTheme();
   }, [societyTheme]);
 
-  const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const toggleTheme = (event) => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    const applyNext = () => {
+      localStorage.setItem("theme", nextTheme);
+      root.classList.remove("light", "dark");
+      root.classList.add(nextTheme);
+      setTheme(nextTheme);
+    };
+
+    if (
+      typeof document !== "undefined" &&
+      typeof document.startViewTransition === "function" &&
+      !reducedMotion
+    ) {
+      const rect = event?.currentTarget?.getBoundingClientRect?.();
+      const x =
+        typeof event?.clientX === "number" && event.clientX > 0
+          ? event.clientX
+          : rect
+          ? rect.left + rect.width / 2
+          : window.innerWidth - 40;
+      const y =
+        typeof event?.clientY === "number" && event.clientY > 0
+          ? event.clientY
+          : rect
+          ? rect.top + rect.height / 2
+          : window.innerHeight - 40;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(() => {
+        flushSync(applyNext);
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 900,
+              easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    root.classList.add("theme-transitioning");
+    applyNext();
+    window.setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, 400);
+  };
 
   const applySocietyTheme = useCallback((themeData) => {
     if (isSuperAdminUser()) {

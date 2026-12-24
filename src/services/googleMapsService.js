@@ -69,57 +69,97 @@ export function loadGoogleMapsJsApi() {
 export async function autocompletePlacesNew(query, { lat = null, lng = null } = {}) {
   const apiKey = getWebGoogleMapsKey();
   const input = String(query || "").trim();
-  if (!apiKey || input.length < 2) return [];
+  if (input.length < 2) return [];
 
-  const body = {
-    input,
-    includedRegionCodes: ["in"],
-    languageCode: "en",
-  };
-
-  if (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
-    body.locationBias = {
-      circle: {
-        center: { latitude: Number(lat), longitude: Number(lng) },
-        radius: 50000.0,
-      },
-    };
-  }
-
-  const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": apiKey,
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Places Autocomplete failed (${res.status})`);
-  }
-
-  const data = await res.json();
-  const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
-
-  return suggestions
-    .map((s) => s?.placePrediction)
-    .filter((p) => p && p.placeId)
-    .map((p) => {
-      const mainText = p.structuredFormat?.mainText?.text || p.text?.text || "";
-      const secondaryText = p.structuredFormat?.secondaryText?.text || "";
-      const fullText = p.text?.text || [mainText, secondaryText].filter(Boolean).join(", ");
-      return {
-        id: `gplace-${p.placeId}`,
-        placeId: p.placeId,
-        title: mainText || fullText,
-        subtitle: secondaryText,
-        label: fullText,
-        lat: null,
-        lng: null,
-        source: "google_places",
+  // 1. Try Google Places API (New) REST
+  if (apiKey) {
+    try {
+      const body = {
+        input,
+        includedRegionCodes: ["in"],
+        languageCode: "en",
       };
-    });
+
+      if (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
+        body.locationBias = {
+          circle: {
+            center: { latitude: Number(lat), longitude: Number(lng) },
+            radius: 50000.0,
+          },
+        };
+      }
+
+      const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": apiKey,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
+        const mapped = suggestions
+          .map((s) => s?.placePrediction)
+          .filter((p) => p && p.placeId)
+          .map((p) => {
+            const mainText = p.structuredFormat?.mainText?.text || p.text?.text || "";
+            const secondaryText = p.structuredFormat?.secondaryText?.text || "";
+            const fullText = p.text?.text || [mainText, secondaryText].filter(Boolean).join(", ");
+            return {
+              id: `gplace-${p.placeId}`,
+              placeId: p.placeId,
+              title: mainText || fullText,
+              subtitle: secondaryText,
+              label: fullText,
+              lat: null,
+              lng: null,
+              source: "google_places",
+            };
+          });
+        if (mapped.length > 0) return mapped;
+      }
+    } catch {
+      // fall through to JS / Nominatim fallback
+    }
+  }
+
+  // 2. Fallback to OpenStreetMap Nominatim search so suggestions still work if Places REST is restricted
+  try {
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=6&q=${encodeURIComponent(input)}`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (nomRes.ok) {
+      const items = await nomRes.json();
+      if (Array.isArray(items)) {
+        return items
+          .filter((r) => r?.lat && r?.lon)
+          .map((r, idx) => {
+            const full = r.display_name || "";
+            const parts = full.split(",").map((s) => s.trim()).filter(Boolean);
+            const title = r.name || parts[0] || full;
+            const subtitle = parts.slice(1).join(", ");
+            return {
+              id: `nom-${r.place_id || idx}`,
+              placeId: null,
+              title,
+              subtitle,
+              label: full,
+              lat: Number(r.lat),
+              lng: Number(r.lon),
+              source: "nominatim",
+            };
+          });
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  return [];
 }
 
 /**

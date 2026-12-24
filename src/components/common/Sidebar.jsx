@@ -184,9 +184,18 @@ export default function Sidebar({
             onClick={toggleCollapsed}
             className={`flex items-center justify-center w-10 h-10 rounded-xl transition-all overflow-hidden ${
               currentLogo
-                ? "bg-transparent border-0 p-0.5 hover:opacity-90"
+                ? "p-1 hover:opacity-95"
                 : "bg-linear-to-br from-blue-600/20 to-indigo-600/10 border border-blue-500/25 text-accent hover:text-primary p-1"
             }`}
+            style={
+              currentLogo
+                ? {
+                    background: "#FFFFFF",
+                    border: "1px solid rgba(212, 162, 83, 0.35)",
+                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.16)",
+                  }
+                : undefined
+            }
             aria-label={t("sbExpand")}
             title={t("sbExpand")}
           >
@@ -216,7 +225,18 @@ export default function Sidebar({
     return (
       <div className={`flex items-center justify-between gap-2 px-1 shrink-0 border-b border-glass-border ${isMobileDrawer ? "mb-2 pb-3" : "mb-6 pb-4"}`}>
         <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${currentLogo ? "bg-transparent border-0 p-0.5" : "bg-linear-to-br from-blue-600/25 to-indigo-600/15 border border-blue-500/30 text-accent shadow-sm p-1"}`}>
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${currentLogo ? "p-1" : "bg-linear-to-br from-blue-600/25 to-indigo-600/15 border border-blue-500/30 text-accent shadow-sm p-1"}`}
+            style={
+              currentLogo
+                ? {
+                    background: "#FFFFFF",
+                    border: "1px solid rgba(212, 162, 83, 0.35)",
+                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.16)",
+                  }
+                : undefined
+            }
+          >
             {currentLogo ? (
               <img
                 src={currentLogo}

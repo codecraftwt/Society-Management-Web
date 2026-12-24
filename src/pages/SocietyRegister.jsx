@@ -21,6 +21,7 @@ import "../components/common/SocietyLocationSettings.css";
 import API from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useLang } from "../context/LanguageContext";
+import { useTheme } from "../context/ThemeContext";
 import SocietyLocationMap from "../components/common/SocietyLocationMap";
 import {
   autocompletePlacesNew,
@@ -32,6 +33,7 @@ import loginBackgroundLight from "../assets/Photos/Login_page/Login_BG_light.png
 import loginBackgroundDark from "../assets/Photos/Login_page/Login_BG_dark.png";
 import loginBackgroundMobile from "../assets/Photos/Login_page/Login_BG_mobile.jpg";
 import homeBrandLogo from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import homeBrandLogoDark from "../assets/Photos/Home/smartEsociety_new_logo_dark.png";
 import brandLogo from "../assets/Photos/Home/icon.png";
 import "./Register.css";
 import "./Login.css";
@@ -48,6 +50,49 @@ export default function SocietyRegister() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t } = useLang();
+  const { theme } = useTheme();
+  const isDarkTheme = theme === "dark";
+  const ui = isDarkTheme
+    ? {
+        cardBg: "rgba(11, 25, 44, 0.90)",
+        cardBorder: "1px solid rgba(243, 179, 64, 0.28)",
+        cardShadow: "0 24px 60px rgba(0, 0, 0, 0.55)",
+        textPrimary: "#F8FAFC",
+        textMuted: "#CBD5E1",
+        accent: "#F3B340",
+        accentSoft: "rgba(243, 179, 64, 0.14)",
+        accentBorder: "rgba(243, 179, 64, 0.35)",
+        groupBg: "rgba(15, 23, 42, 0.55)",
+        groupBorder: "1px solid rgba(243, 179, 64, 0.20)",
+        inputBg: "rgba(15, 23, 42, 0.78)",
+        backBg: "rgba(255, 255, 255, 0.08)",
+        backBorder: "1px solid rgba(255, 255, 255, 0.16)",
+        primaryBg: "linear-gradient(135deg, #F3B340 0%, #E0991F 100%)",
+        primaryText: "#0B192C",
+        primaryShadow: "0 12px 28px rgba(243, 179, 64, 0.28)",
+        stepInactiveBg: "rgba(255, 255, 255, 0.10)",
+        stepInactiveText: "#94A3B8",
+      }
+    : {
+        cardBg: "rgba(255, 255, 255, 0.97)",
+        cardBorder: "1px solid rgba(80, 19, 45, 0.15)",
+        cardShadow: "0 24px 60px rgba(15, 23, 42, 0.18)",
+        textPrimary: "#1E1B24",
+        textMuted: "#475569",
+        accent: "#A33262",
+        accentSoft: "rgba(163, 50, 98, 0.08)",
+        accentBorder: "rgba(163, 50, 98, 0.22)",
+        groupBg: "rgba(248, 250, 252, 0.85)",
+        groupBorder: "1px solid rgba(226, 232, 240, 0.9)",
+        inputBg: "#FFFFFF",
+        backBg: "#F1F5F9",
+        backBorder: "1px solid #E2E8F0",
+        primaryBg: "linear-gradient(135deg, #A33262 0%, #7A1E45 100%)",
+        primaryText: "#FFFFFF",
+        primaryShadow: "0 10px 24px rgba(163, 50, 98, 0.28)",
+        stepInactiveBg: "#E2E8F0",
+        stepInactiveText: "#64748B",
+      };
 
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
@@ -103,8 +148,19 @@ export default function SocietyRegister() {
   const handlePickSuggestion = async (item) => {
     setSuggestions([]);
     const fallbackLabel = item?.label || item?.title || "";
-    setForm((prev) => ({ ...prev, address: fallbackLabel || prev.address }));
+    setForm((prev) => ({
+      ...prev,
+      address: fallbackLabel || prev.address,
+      ...(item?.lat != null && item?.lng != null
+        ? { latitude: Number(item.lat), longitude: Number(item.lng) }
+        : {}),
+    }));
     setPlaceQuery(fallbackLabel);
+    if (item?.lat != null && item?.lng != null) {
+      setFlyCount((c) => c + 1);
+      return;
+    }
+    if (!item?.placeId) return;
     try {
       const details = await getPlaceDetailsNew(item.placeId);
       if (details) {
@@ -267,65 +323,64 @@ export default function SocietyRegister() {
               to="/"
               className="reg-hero-brand-link"
               style={{
-                background: "rgba(255, 255, 255, 0.96)",
+                background: isDarkTheme ? "rgba(11, 25, 44, 0.78)" : "rgba(255, 255, 255, 0.96)",
+                border: isDarkTheme ? "1px solid rgba(243, 179, 64, 0.28)" : "1px solid rgba(80, 19, 45, 0.10)",
                 padding: "10px 18px",
                 borderRadius: 14,
-                boxShadow: "0 10px 26px rgba(15, 23, 42, 0.14)",
+                boxShadow: isDarkTheme ? "0 12px 28px rgba(0, 0, 0, 0.35)" : "0 10px 26px rgba(15, 23, 42, 0.14)",
               }}
             >
-              <img src={homeBrandLogo} alt="Smart eSociety" className="reg-hero-logo" />
+              <img
+                src={isDarkTheme ? homeBrandLogoDark : homeBrandLogo}
+                alt="Smart eSociety"
+                className="reg-hero-logo"
+              />
             </Link>
           </div>
 
-          <div
-            className="reg-hero-copy"
-            style={{
-              background: "rgba(255, 255, 255, 0.84)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              border: "1px solid rgba(80, 19, 45, 0.14)",
-              borderRadius: 20,
-              padding: "20px 24px",
-              boxShadow: "0 12px 32px rgba(80, 19, 45, 0.10)",
-            }}
-          >
+          <div className="reg-hero-copy">
             <h2 className="reg-hero-heading">
-              Launch Your{" "}
-              <span className="reg-hero-heading-accent">Smart Society</span>
+              {t("socRegHeroTitle1", "Launch Your")}{" "}
+              <span className="reg-hero-heading-accent">{t("socRegHeroTitle2", "Smart Society")}</span>
             </h2>
             <p className="reg-hero-description">
-              Register your residential community in minutes and enjoy a full-featured 30-day free trial with instant admin access.
+              {t(
+                "socRegHeroDesc",
+                "Register your residential community in minutes and enjoy a full-featured 30-day free trial with instant admin access."
+              )}
             </p>
           </div>
 
           <div className="reg-feature-highlights">
             <div className="reg-feature-item">
               <div className="reg-feature-icon-box"><HiOutlineBuildingOffice2 size={18} /></div>
-              <span className="reg-feature-label">30-Day Free Trial</span>
+              <span className="reg-feature-label">{t("socRegFeatTrial", "30-Day Free Trial")}</span>
             </div>
             <div className="reg-feature-item">
               <div className="reg-feature-icon-box"><FiMapPin size={18} /></div>
-              <span className="reg-feature-label">Map & Geofence</span>
+              <span className="reg-feature-label">{t("socRegFeatMap", "Map & Geofence")}</span>
             </div>
             <div className="reg-feature-item">
               <div className="reg-feature-icon-box"><FiUser size={18} /></div>
-              <span className="reg-feature-label">Invite-Only Residents</span>
+              <span className="reg-feature-label">{t("socRegFeatInvite", "Invite-Only Residents")}</span>
             </div>
             <div className="reg-feature-item">
               <div className="reg-feature-icon-box"><FiLock size={18} /></div>
-              <span className="reg-feature-label">Instant Dashboard</span>
+              <span className="reg-feature-label">{t("socRegFeatDash", "Instant Dashboard")}</span>
             </div>
           </div>
         </aside>
 
-        {/* Crisp White Card */}
+        {/* Main Registration Card */}
         <section
-          className="w-full max-w-[590px] rounded-[24px] border border-[#50132D]/15 shadow-2xl p-5 sm:p-6 flex flex-col"
+          className="w-full max-w-[590px] rounded-[24px] p-5 sm:p-6 flex flex-col"
           style={{
-            background: "rgba(255, 255, 255, 0.97)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            color: "#1E1B24",
+            background: ui.cardBg,
+            border: ui.cardBorder,
+            boxShadow: ui.cardShadow,
+            backdropFilter: "blur(18px)",
+            WebkitBackdropFilter: "blur(18px)",
+            color: ui.textPrimary,
           }}
         >
           {/* Compact Top Bar + Centered Brand Icon */}
@@ -333,7 +388,12 @@ export default function SocietyRegister() {
             <button
               type="button"
               onClick={() => (step === 2 ? setStep(1) : navigate("/login"))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#1E1B24] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-opacity hover:opacity-90 shrink-0"
+              style={{
+                background: ui.backBg,
+                border: ui.backBorder,
+                color: ui.textPrimary,
+              }}
             >
               <FiArrowLeft size={14} />
               <span>{step === 2 ? "Back" : (t("authBack", "Back"))}</span>
@@ -343,8 +403,10 @@ export default function SocietyRegister() {
               className="w-12 h-12 rounded-2xl flex items-center justify-center p-1.5 shrink-0"
               style={{
                 background: "linear-gradient(145deg, #ffffff 0%, #fdf2f6 100%)",
-                border: "1.5px solid rgba(163, 50, 98, 0.22)",
-                boxShadow: "0 8px 20px rgba(163, 50, 98, 0.16)",
+                border: `1.5px solid ${ui.accentBorder}`,
+                boxShadow: isDarkTheme
+                  ? "0 8px 20px rgba(0, 0, 0, 0.40)"
+                  : "0 8px 20px rgba(163, 50, 98, 0.16)",
               }}
             >
               <img
@@ -357,18 +419,18 @@ export default function SocietyRegister() {
             <span
               className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold border shrink-0"
               style={{
-                background: "rgba(163, 50, 98, 0.08)",
-                borderColor: "rgba(163, 50, 98, 0.22)",
-                color: "#A33262",
+                background: ui.accentSoft,
+                borderColor: ui.accentBorder,
+                color: ui.accent,
               }}
             >
-              30-Day Free Trial
+              {t("socRegTrialBadge", "30-Day Free Trial")}
             </span>
           </div>
 
           {/* Title */}
           <div className="text-center mb-2">
-            <h1 className="text-xl font-extrabold text-[#1E1B24] tracking-tight">
+            <h1 className="text-xl font-extrabold tracking-tight" style={{ color: ui.textPrimary }}>
               {t("socRegTitle", "Register Your Society")}
             </h1>
           </div>
@@ -379,41 +441,41 @@ export default function SocietyRegister() {
               type="button"
               onClick={() => setStep(1)}
               className="flex items-center gap-2 text-xs font-bold"
-              style={{ color: step >= 1 ? "#A33262" : "#94a3b8", background: "transparent" }}
+              style={{ color: step >= 1 ? ui.accent : ui.stepInactiveText, background: "transparent" }}
             >
               <span
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0"
                 style={{
-                  background: step > 1 ? "#059669" : "#A33262",
-                  color: "#ffffff",
+                  background: step > 1 ? "#059669" : ui.accent,
+                  color: step > 1 ? "#ffffff" : ui.primaryText,
                 }}
               >
                 {step > 1 ? <FiCheck size={13} /> : "1"}
               </span>
-              <span>Society &amp; Admin</span>
+              <span>{t("socRegStep1", "Society & Admin")}</span>
             </button>
 
             <div
               className="h-[2px] w-12 rounded-full transition-colors"
-              style={{ background: step === 2 ? "#A33262" : "#e2e8f0" }}
+              style={{ background: step === 2 ? ui.accent : ui.stepInactiveBg }}
             />
 
             <button
               type="button"
               onClick={() => { if (step === 2) return; handleNextStep(); }}
               className="flex items-center gap-2 text-xs font-bold"
-              style={{ color: step === 2 ? "#A33262" : "#94a3b8", background: "transparent" }}
+              style={{ color: step === 2 ? ui.accent : ui.stepInactiveText, background: "transparent" }}
             >
               <span
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0"
                 style={{
-                  background: step === 2 ? "#A33262" : "#e2e8f0",
-                  color: step === 2 ? "#ffffff" : "#64748b",
+                  background: step === 2 ? ui.accent : ui.stepInactiveBg,
+                  color: step === 2 ? ui.primaryText : ui.stepInactiveText,
                 }}
               >
                 2
               </span>
-              <span>Address &amp; Map</span>
+              <span>{t("socRegStep2", "Address & Map")}</span>
             </button>
           </div>
 
@@ -421,66 +483,75 @@ export default function SocietyRegister() {
           <form onSubmit={handleSubmit} className="space-y-3">
             {step === 1 && (
               <div className="space-y-3 animate-fadeIn">
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2">
-                  <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#A33262" }}>
-                    Society Information
+                <div
+                  className="rounded-2xl p-3 space-y-2"
+                  style={{ background: ui.groupBg, border: ui.groupBorder }}
+                >
+                  <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: ui.accent }}>
+                    {t("socRegInfoSection", "Society Information")}
                   </span>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Society Name *
+                    <label className="block text-xs font-semibold mb-1" style={{ color: ui.textMuted }}>
+                      {t("socRegSocNameLabel", "Society Name *")}
                     </label>
-                    <div className="reg-input-wrap bg-white">
+                    <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                       <HiOutlineBuildingOffice2 className="reg-icon-left" size={18} />
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Ayodhya Park Co-op Housing Society"
+                        placeholder={t("socRegSocNamePh", "e.g. Green Meadows Society")}
                         value={form.society_name}
                         onChange={(e) => setForm((p) => ({ ...p, society_name: e.target.value }))}
                         className="reg-input"
+                        style={{ color: ui.textPrimary }}
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2.5">
-                  <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#A33262" }}>
-                    Society Admin Account
+                <div
+                  className="rounded-2xl p-3 space-y-2.5"
+                  style={{ background: ui.groupBg, border: ui.groupBorder }}
+                >
+                  <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: ui.accent }}>
+                    {t("socRegAdminSection", "Society Admin Account")}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Society Admin Name *
+                      <label className="block text-xs font-semibold mb-1" style={{ color: ui.textMuted }}>
+                        {t("socRegAdminNameLabel", "Society Admin Name *")}
                       </label>
-                      <div className="reg-input-wrap bg-white">
+                      <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                         <FiUser className="reg-icon-left" size={17} />
                         <input
                           type="text"
                           required
-                          placeholder="Full name"
+                          placeholder={t("socRegAdminNamePh", "Full name")}
                           value={form.admin_name}
                           onChange={(e) => setForm((p) => ({ ...p, admin_name: e.target.value }))}
                           className="reg-input"
+                          style={{ color: ui.textPrimary }}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Admin Contact Number *
+                      <label className="block text-xs font-semibold mb-1" style={{ color: ui.textMuted }}>
+                        {t("socRegAdminPhoneLabel", "Admin Contact Number *")}
                       </label>
-                      <div className="reg-input-wrap bg-white">
+                      <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                         <FiPhone className="reg-icon-left" size={17} />
                         <input
                           type="tel"
                           required
                           maxLength={10}
-                          placeholder="10-digit mobile number"
+                          placeholder={t("socRegAdminPhonePh", "10-digit mobile number")}
                           value={form.admin_phone}
                           onChange={(e) =>
                             setForm((p) => ({ ...p, admin_phone: e.target.value.replace(/\D/g, "") }))
                           }
                           className="reg-input"
+                          style={{ color: ui.textPrimary }}
                         />
                       </div>
                     </div>
@@ -488,35 +559,37 @@ export default function SocietyRegister() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Admin Email *
+                      <label className="block text-xs font-semibold mb-1" style={{ color: ui.textMuted }}>
+                        {t("socRegAdminEmailLabel", "Admin Email *")}
                       </label>
-                      <div className="reg-input-wrap bg-white">
+                      <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                         <FiMail className="reg-icon-left" size={17} />
                         <input
                           type="email"
                           required
-                          placeholder="admin@society.com"
+                          placeholder={t("socRegAdminEmailPh", "admin@society.com")}
                           value={form.admin_email}
                           onChange={(e) => setForm((p) => ({ ...p, admin_email: e.target.value }))}
                           className="reg-input"
+                          style={{ color: ui.textPrimary }}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Password *
+                      <label className="block text-xs font-semibold mb-1" style={{ color: ui.textMuted }}>
+                        {t("socRegPasswordLabel", "Password *")}
                       </label>
-                      <div className="reg-input-wrap bg-white">
+                      <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                         <FiLock className="reg-icon-left" size={17} />
                         <input
                           type={showPassword ? "text" : "password"}
                           required
-                          placeholder="8+ chars password"
+                          placeholder={t("socRegPasswordPh", "8+ chars password")}
                           value={form.password}
                           onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
                           className="reg-input pr-10"
+                          style={{ color: ui.textPrimary }}
                         />
                         <button
                           type="button"
@@ -538,11 +611,12 @@ export default function SocietyRegister() {
                       return (
                         <span
                           key={r.key}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium"
+                          style={
                             ok
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-100 text-slate-500"
-                          }`}
+                              ? { background: "rgba(16, 185, 129, 0.16)", color: isDarkTheme ? "#34D399" : "#065F46" }
+                              : { background: ui.stepInactiveBg, color: ui.stepInactiveText }
+                          }
                         >
                           <FiCheck size={11} />
                           {r.label}
@@ -557,12 +631,12 @@ export default function SocietyRegister() {
                   onClick={handleNextStep}
                   className="w-full py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-all hover:opacity-95"
                   style={{
-                    background: "linear-gradient(135deg, #A33262 0%, #7A1E45 100%)",
-                    color: "#ffffff",
-                    boxShadow: "0 10px 24px rgba(163, 50, 98, 0.28)",
+                    background: ui.primaryBg,
+                    color: ui.primaryText,
+                    boxShadow: ui.primaryShadow,
                   }}
                 >
-                  <span>Continue to Address &amp; Map</span>
+                  <span>{t("socRegContinueBtn", "Continue to Address & Map")}</span>
                   <FiArrowRight size={16} />
                 </button>
               </div>
@@ -572,52 +646,63 @@ export default function SocietyRegister() {
               <div className="space-y-2.5 animate-fadeIn">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-slate-700">
-                      Society Address &amp; Map Search *
+                    <label className="text-xs font-semibold" style={{ color: ui.textMuted }}>
+                      {t("socRegAddrLabel", "Society Address & Map Search *")}
                     </label>
                     <button
                       type="button"
                       onClick={handleUseCurrentLocation}
                       className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-                      style={{ color: "#A33262", background: "transparent" }}
+                      style={{ color: ui.accent, background: "transparent" }}
                     >
                       <MdMyLocation size={14} />
-                      <span>Use Current Location</span>
+                      <span>{t("socRegUseCurrentLoc", "Use Current Location")}</span>
                     </button>
                   </div>
 
                   <div className="relative">
-                    <div className="reg-input-wrap">
+                    <div className="reg-input-wrap" style={{ background: ui.inputBg }}>
                       <MdSearch className="reg-icon-left" size={18} />
                       <input
                         type="text"
                         required
-                        placeholder="Type society address or search area on map..."
+                        placeholder={t("socRegAddrPh", "Type society address or search area on map...")}
                         value={form.address}
                         onChange={(e) => handlePlaceSearch(e.target.value)}
                         className="reg-input"
+                        style={{ color: ui.textPrimary }}
                       />
                     </div>
                     {(suggestions.length > 0 || searchingPlaces) && (
                       <div
-                        className="absolute left-0 right-0 top-full mt-1 rounded-xl bg-white border border-slate-200 shadow-2xl max-h-48 overflow-y-auto"
-                        style={{ zIndex: 2000 }}
+                        className="absolute left-0 right-0 top-full mt-1 rounded-xl shadow-2xl max-h-48 overflow-y-auto"
+                        style={{
+                          zIndex: 2000,
+                          background: isDarkTheme ? "#0F1F38" : "#FFFFFF",
+                          border: ui.cardBorder,
+                        }}
                       >
                         {searchingPlaces && (
-                          <div className="px-3.5 py-2.5 text-xs text-slate-500">Searching places...</div>
+                          <div className="px-3.5 py-2.5 text-xs" style={{ color: ui.textMuted }}>
+                            Searching places...
+                          </div>
                         )}
                         {suggestions.map((s) => (
                           <button
                             key={s.id || s.placeId}
                             type="button"
                             onClick={() => handlePickSuggestion(s)}
-                            className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-rose-50/60 border-b border-slate-100 last:border-0 transition-colors"
+                            className="w-full text-left px-3.5 py-2.5 text-xs border-b last:border-0 transition-colors"
+                            style={{
+                              borderColor: isDarkTheme ? "rgba(255,255,255,0.08)" : "#F1F5F9",
+                              background: "transparent",
+                            }}
                           >
-                            <div className="font-semibold text-slate-900">
+                            <div className="font-semibold" style={{ color: ui.textPrimary }}>
                               {s.title || s.label}
                             </div>
                             {s.subtitle && (
-                              <div className="text-slate-500 mt-0.5">{s.subtitle}</div>
+                              <div className="mt-0.5" style={{ color: ui.textMuted }}>{s.subtitle}</div>
                             )}
                           </button>
                         ))}
@@ -626,8 +711,12 @@ export default function SocietyRegister() {
                   </div>
 
                   <div
-                    className="set-loc__map w-full rounded-xl overflow-hidden border border-[#A33262]/20 shadow-sm relative"
-                    style={{ height: 225, minHeight: 225 }}
+                    className="set-loc__map w-full rounded-xl overflow-hidden shadow-sm relative"
+                    style={{
+                      height: 225,
+                      minHeight: 225,
+                      border: `1px solid ${ui.accentBorder}`,
+                    }}
                   >
                     <SocietyLocationMap
                       latitude={form.latitude}
@@ -637,19 +726,24 @@ export default function SocietyRegister() {
                       onMove={handleMapMove}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Click or drag the red pin to fine-tune location</span>
+                  <div className="flex items-center justify-between text-[11px]" style={{ color: ui.textMuted }}>
+                    <span>{t("socRegMapHint", "Click or drag the red pin to fine-tune location")}</span>
                     {form.latitude != null && form.longitude != null && (
-                      <span className="font-mono text-slate-600">
+                      <span className="font-mono" style={{ color: ui.textPrimary }}>
                         {Number(form.latitude).toFixed(4)}, {Number(form.longitude).toFixed(4)}
                       </span>
                     )}
                   </div>
 
                   {/* Compact Geofence Radius Setting */}
-                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 space-y-1.5">
+                  <div
+                    className="rounded-2xl px-3 py-2.5 space-y-1.5"
+                    style={{ background: ui.groupBg, border: ui.groupBorder }}
+                  >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-700">Geofence Radius</span>
+                      <span className="text-xs font-bold" style={{ color: ui.textPrimary }}>
+                        {t("socRegRadiusLabel", "Geofence Radius")}
+                      </span>
                       <div className="flex items-center gap-1 flex-wrap">
                         {[25, 50, 100, 150, 200].map((preset) => {
                           const active = form.location_radius === preset;
@@ -664,14 +758,14 @@ export default function SocietyRegister() {
                               style={
                                 active
                                   ? {
-                                      background: "#A33262",
-                                      color: "#ffffff",
-                                      borderColor: "#A33262",
+                                      background: ui.accent,
+                                      color: ui.primaryText,
+                                      borderColor: ui.accent,
                                     }
                                   : {
-                                      background: "#ffffff",
-                                      color: "#64748b",
-                                      borderColor: "#e2e8f0",
+                                      background: ui.inputBg,
+                                      color: ui.textMuted,
+                                      borderColor: isDarkTheme ? "rgba(255,255,255,0.16)" : "#e2e8f0",
                                     }
                               }
                             >
@@ -682,8 +776,8 @@ export default function SocietyRegister() {
                         <span
                           className="ml-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold"
                           style={{
-                            background: "rgba(163, 50, 98, 0.12)",
-                            color: "#A33262",
+                            background: ui.accentSoft,
+                            color: ui.accent,
                           }}
                         >
                           {form.location_radius}m
@@ -701,7 +795,7 @@ export default function SocietyRegister() {
                         setForm((prev) => ({ ...prev, location_radius: Number(e.target.value) }))
                       }
                       className="w-full h-1.5 rounded-lg cursor-pointer"
-                      style={{ accentColor: "#A33262" }}
+                      style={{ accentColor: ui.accent }}
                     />
                   </div>
                 </div>
@@ -710,37 +804,43 @@ export default function SocietyRegister() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 inline-flex items-center gap-1.5"
+                    className="px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
+                    style={{
+                      background: ui.backBg,
+                      border: ui.backBorder,
+                      color: ui.textPrimary,
+                    }}
                   >
                     <FiArrowLeft size={15} />
-                    <span>Back</span>
+                    <span>{t("authBack", "Back")}</span>
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
                     className="flex-1 py-3.5 rounded-xl text-sm font-bold transition-all disabled:opacity-60 hover:opacity-95"
                     style={{
-                      background: "linear-gradient(135deg, #A33262 0%, #7A1E45 100%)",
-                      color: "#ffffff",
-                      boxShadow: "0 10px 24px rgba(163, 50, 98, 0.28)",
+                      background: ui.primaryBg,
+                      color: ui.primaryText,
+                      boxShadow: ui.primaryShadow,
                     }}
                   >
                     {submitting
-                      ? "Creating Society & Activating Trial..."
-                      : "Register Society & Start 30-Day Free Trial"}
+                      ? t("socRegSubmittingBtn", "Creating Society & Activating Trial...")
+                      : t("socRegSubmitBtn", "Register Society & Start 30-Day Free Trial")}
                   </button>
                 </div>
               </div>
             )}
 
-            <div className="text-center text-xs text-slate-500 pt-1">
-              Already have an account?{" "}
+            <div className="text-center text-xs pt-1" style={{ color: ui.textMuted }}>
+              {t("socRegHaveAccount", "Already have an account?")}{" "}
               <button
                 type="button"
-                className="font-bold text-[#50132D] hover:underline"
+                className="font-bold hover:underline"
+                style={{ color: isDarkTheme ? "#F3B340" : "#50132D", background: "transparent" }}
                 onClick={() => navigate("/login")}
               >
-                Sign in
+                {t("socRegSignIn", "Sign in")}
               </button>
             </div>
           </form>

@@ -5731,34 +5731,94 @@ html.light .home-navbar--light .home-nav-link--active::after,
 }
 
 .home-navbar .lang-dropdown {
-  border: 1px solid rgba(37, 99, 235, 0.24) !important;
+  border: 1px solid rgba(80, 19, 45, 0.16) !important;
   border-radius: 14px !important;
   background: #FFFFFF !important;
-  box-shadow: 0 16px 34px rgba(18, 63, 122, 0.16) !important;
+  box-shadow: 0 16px 34px rgba(80, 19, 45, 0.14) !important;
   padding: 6px !important;
 }
 
 .home-navbar .lang-option {
   border-radius: 10px !important;
-  color: #334155 !important;
+  color: #1E1B24 !important;
   transition: background 0.18s ease, color 0.18s ease !important;
 }
 
+.home-navbar .lang-opt-native {
+  color: #1E1B24 !important;
+}
+
+.home-navbar .lang-opt-en,
+.home-navbar .lang-opt-flag {
+  color: #64748B !important;
+}
+
 .home-navbar .lang-option:hover {
-  background: #EFF6FF !important;
-  color: #123F7A !important;
+  background: rgba(80, 19, 45, 0.06) !important;
+  color: #50132D !important;
 }
 
 .home-navbar .lang-option--active,
 .home-navbar .lang-option[aria-selected="true"] {
-  background: #DBEAFE !important;
-  color: #123F7A !important;
+  background: rgba(80, 19, 45, 0.10) !important;
+  color: #50132D !important;
   font-weight: 700 !important;
+}
+
+.home-navbar .lang-option--active .lang-opt-native,
+.home-navbar .lang-option[aria-selected="true"] .lang-opt-native {
+  color: #50132D !important;
 }
 
 .home-navbar .lang-opt-check,
 .home-navbar .lang-option--active svg {
-  color: #2563EB !important;
+  color: #50132D !important;
+}
+
+html:not(.light) .home-navbar .lang-dropdown {
+  background: rgba(11, 25, 44, 0.96) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(243, 179, 64, 0.30) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55) !important;
+}
+
+html:not(.light) .home-navbar .lang-option {
+  color: #F8FAFC !important;
+}
+
+html:not(.light) .home-navbar .lang-opt-native {
+  color: #F8FAFC !important;
+}
+
+html:not(.light) .home-navbar .lang-opt-en,
+html:not(.light) .home-navbar .lang-opt-flag {
+  color: #94A3B8 !important;
+}
+
+html:not(.light) .home-navbar .lang-option:hover {
+  background: rgba(243, 179, 64, 0.12) !important;
+  color: #F3B340 !important;
+}
+
+html:not(.light) .home-navbar .lang-option:hover .lang-opt-native {
+  color: #F3B340 !important;
+}
+
+html:not(.light) .home-navbar .lang-option--active,
+html:not(.light) .home-navbar .lang-option[aria-selected="true"] {
+  background: rgba(243, 179, 64, 0.18) !important;
+  color: #F3B340 !important;
+}
+
+html:not(.light) .home-navbar .lang-option--active .lang-opt-native,
+html:not(.light) .home-navbar .lang-option[aria-selected="true"] .lang-opt-native {
+  color: #F3B340 !important;
+}
+
+html:not(.light) .home-navbar .lang-opt-check,
+html:not(.light) .home-navbar .lang-option--active svg {
+  color: #F3B340 !important;
 }
 
 /* WhatsApp contact CTA */
@@ -5964,7 +6024,10 @@ html.light .home-page {
   background: rgba(80, 19, 45, 0.06) !important;
 }
 .home-page .lang-globe,
-.home-page .lang-chevron {
+.home-page .lang-chevron,
+html.light .home-page .home-nav-actions .lang-globe,
+html.light .home-page .home-nav-actions .lang-chevron,
+.home-navbar--light .home-nav-actions .lang-globe {
   color: #50132D !important;
 }
 .home-page .lang-option--active {
@@ -6227,4 +6290,137 @@ html:not(.light) .home-page .home-smarter-curve-svg path {
 html:not(.light) .home-page .home-role-card-icon-chip {
   background: rgba(243, 179, 64, 0.16) !important;
   color: #F3B340 !important;
+}
+
+/* ==========================================================================
+   HERO MOBILE APP STORE BADGES (Google Play + App Store)
+   ========================================================================== */
+.home-hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.home-hero-cta-group .home-btn-hero-primary {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 1.2rem !important;
+  font-size: 0.86rem !important;
+  border-radius: 14px !important;
+  gap: 0.5rem !important;
+}
+
+.home-hero-cta-group .home-whatsapp-icon {
+  font-size: 1.05rem !important;
+}
+
+.home-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 0.95rem 0 0.55rem;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+  user-select: none;
+}
+
+.home-store-icon-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(80, 19, 45, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-store-icon-pill--soon {
+  background: rgba(80, 19, 45, 0.08);
+  color: #50132D;
+}
+
+.home-store-badge--live {
+  background: rgba(255, 255, 255, 0.94);
+  color: #1E1B24;
+  border: 1.5px solid rgba(80, 19, 45, 0.28);
+  box-shadow: 0 8px 20px rgba(80, 19, 45, 0.08);
+  cursor: pointer;
+}
+
+.home-store-badge--live:hover {
+  background: #FFFFFF;
+  border-color: #50132D;
+  box-shadow: 0 12px 26px rgba(80, 19, 45, 0.14), 0 0 0 3px rgba(80, 19, 45, 0.08);
+}
+
+.home-store-badge--soon {
+  background: rgba(255, 255, 255, 0.94);
+  color: #1E1B24;
+  border: 1.5px solid rgba(80, 19, 45, 0.28);
+  box-shadow: 0 8px 20px rgba(80, 19, 45, 0.08);
+  cursor: default;
+}
+
+.home-store-badge--soon:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF;
+  border-color: #50132D;
+  box-shadow: 0 12px 26px rgba(80, 19, 45, 0.14), 0 0 0 3px rgba(80, 19, 45, 0.08);
+}
+
+.home-store-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.home-store-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  text-align: left;
+  padding-right: 0.1rem;
+}
+
+.home-store-kicker {
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  opacity: 0.80;
+}
+
+.home-store-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+html:not(.light) .home-page .home-store-badge--live {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(243, 179, 64, 0.16) 100%);
+  border-color: rgba(243, 179, 64, 0.65);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html:not(.light) .home-page .home-store-badge--soon {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #E2E8F0;
+}
+
+html:not(.light) .home-page .home-store-badge--soon:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(243, 179, 64, 0.18) 100%);
+  border-color: #F3B340;
+  color: #FFFFFF;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), 0 0 0 3px rgba(243, 179, 64, 0.18);
+}
+
+html:not(.light) .home-page .home-store-icon-pill--soon {
+  background: rgba(243, 179, 64, 0.16);
+  color: #F3B340;
 }

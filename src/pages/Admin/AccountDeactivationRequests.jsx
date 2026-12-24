@@ -3,10 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   MdArrowBack,
+  MdAssignment,
   MdBlock,
+  MdCancel,
   MdCheck,
+  MdCheckCircle,
   MdClose,
+  MdHourglassEmpty,
   MdPersonOff,
+  MdRefresh,
   MdVisibility,
   MdWarningAmber,
 } from "react-icons/md";
@@ -17,6 +22,7 @@ import GlobalTable from "../../components/common/GlobalTable";
 import GlobalModal from "../../components/common/GlobalModal";
 import GlobalConfirmDialog from "../../components/common/GlobalConfirmDialog";
 import GlobalButton from "../../components/common/GlobalButton";
+import Select from "../../components/common/Select";
 import UserAvatar from "../../components/common/UserAvatar";
 import {
   approveDeactivationRequest,
@@ -157,10 +163,13 @@ export default function AccountDeactivationRequests() {
             <MdPersonOff size={22} color="#fff" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold" style={{ letterSpacing: "-0.02em" }}>
+            <h2
+              className="text-lg font-semibold"
+              style={{ letterSpacing: "-0.02em", color: "var(--text-primary)" }}
+            >
               {t("deactAdminTitle", "Account Deactivation Requests")}
             </h2>
-            <p className="text-secondary text-xs mt-0.5">
+            <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
               {t(
                 "deactAdminSubtitle",
                 "Review deactivation requests from existing Residents, Tenants, and Guards."
@@ -184,12 +193,14 @@ export default function AccountDeactivationRequests() {
         </div>
       )}
 
-      {/* KPI Stat Cards matching Resident Directory */}
+      {/* KPI Stat Cards matching Resident Directory & Dynamic Theme */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           label={t("deactFilterPending", "Pending Review")}
           value={counts.PENDING || 0}
-          tone="amber"
+          icon={MdHourglassEmpty}
+          tone="warning"
+          variant="sheen"
           interactive
           selected={statusFilter === "PENDING"}
           onClick={() => { setStatusFilter("PENDING"); setPage(1); }}
@@ -197,7 +208,9 @@ export default function AccountDeactivationRequests() {
         <StatCard
           label={t("deactFilterApproved", "Approved")}
           value={counts.APPROVED || 0}
-          tone="green"
+          icon={MdCheckCircle}
+          tone="success"
+          variant="sheen"
           interactive
           selected={statusFilter === "APPROVED"}
           onClick={() => { setStatusFilter("APPROVED"); setPage(1); }}
@@ -205,7 +218,9 @@ export default function AccountDeactivationRequests() {
         <StatCard
           label={t("deactFilterRejected", "Rejected")}
           value={counts.REJECTED || 0}
-          tone="red"
+          icon={MdCancel}
+          tone="danger"
+          variant="sheen"
           interactive
           selected={statusFilter === "REJECTED"}
           onClick={() => { setStatusFilter("REJECTED"); setPage(1); }}
@@ -213,7 +228,9 @@ export default function AccountDeactivationRequests() {
         <StatCard
           label={t("deactFilterAll", "All Requests")}
           value={counts.ALL || 0}
-          tone="blue"
+          icon={MdAssignment}
+          tone="brand"
+          variant="sheen"
           interactive
           selected={statusFilter === "ALL"}
           onClick={() => { setStatusFilter("ALL"); setPage(1); }}
@@ -221,32 +238,55 @@ export default function AccountDeactivationRequests() {
       </div>
 
       {/* Main Directory Card */}
-      <div className="card-theme rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {["ALL", "RESIDENT", "TENANT", "GUARD", "COMMITTEE_MEMBER", "ACCOUNTANT", "SOCIETY_ADMIN"].map((r) => {
-              const active = roleFilter === r;
-              return (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => { setRoleFilter(r); setPage(1); }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
-                  }`}
-                >
-                  {r === "ALL" ? t("all", "All Roles") : r}
-                </button>
-              );
-            })}
+      <div
+        className="card-theme rounded-2xl p-4 sm:p-5 space-y-4"
+        style={{ border: "1px solid var(--glass-border)" }}
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div style={{ minWidth: 175 }}>
+              <Select
+                value={statusFilter}
+                onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+                aria-label={t("status", "Status")}
+              >
+                <option value="PENDING">{t("deactFilterPending", "Pending Review")}</option>
+                <option value="APPROVED">{t("deactFilterApproved", "Approved")}</option>
+                <option value="REJECTED">{t("deactFilterRejected", "Rejected")}</option>
+                <option value="ALL">{t("deactFilterAll", "All Requests")}</option>
+              </Select>
+            </div>
+            <div style={{ minWidth: 185 }}>
+              <Select
+                value={roleFilter}
+                onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+                aria-label={t("role", "Role")}
+              >
+                <option value="ALL">{t("all", "All Roles")}</option>
+                <option value="RESIDENT">Resident</option>
+                <option value="TENANT">Tenant</option>
+                <option value="GUARD">Guard</option>
+                <option value="COMMITTEE_MEMBER">Committee Member</option>
+                <option value="ACCOUNTANT">Accountant</option>
+                <option value="SOCIETY_ADMIN">Society Admin</option>
+              </Select>
+            </div>
           </div>
-          <ExpandableSearch
-            value={search}
-            onChange={(val) => { setSearch(val); setPage(1); }}
-            placeholder={t("deactSearchPlaceholder", "Search user name, email, or phone...")}
-          />
+          <div className="flex items-center gap-2 justify-end">
+            <ExpandableSearch
+              value={search}
+              onChange={(val) => { setSearch(val); setPage(1); }}
+              placeholder={t("deactSearchPlaceholder", "Search user name, email, or phone...")}
+            />
+            <GlobalButton
+              variant="secondary"
+              size="sm"
+              icon={MdRefresh}
+              loading={loading}
+              onClick={load}
+              title={t("refresh", "Refresh")}
+            />
+          </div>
         </div>
 
         <GlobalTable
@@ -254,15 +294,27 @@ export default function AccountDeactivationRequests() {
             {
               key: "user",
               header: t("user", "User"),
-              render: (r) => (
-                <div className="flex items-center gap-2.5">
-                  <UserAvatar user={r.user} size={36} />
-                  <div>
-                    <div className="font-semibold text-sm">{r.user?.name || `User #${r.user_id}`}</div>
-                    <div className="text-xs text-secondary">{r.user?.email || r.user?.phone || "—"}</div>
+              render: (r) => {
+                const displayName = r.user?.name || `User #${r.user_id}`;
+                return (
+                  <div className="flex items-center gap-2.5">
+                    <UserAvatar
+                      name={displayName}
+                      src={r.user?.profile_image || r.user?.avatar_url}
+                      size={38}
+                      radius={10}
+                    />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm truncate" style={{ color: "var(--text-primary)" }}>
+                        {displayName}
+                      </div>
+                      <div className="text-xs truncate" style={{ color: "var(--text-secondary)" }}>
+                        {r.user?.email || r.user?.phone || "—"}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ),
+                );
+              },
             },
             {
               key: "role",
@@ -408,38 +460,56 @@ export default function AccountDeactivationRequests() {
       >
         {detailTarget && (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-800/40">
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">
+            <div
+              className="p-4 rounded-xl"
+              style={{
+                background: "var(--card-inner-bg)",
+                border: "1px solid var(--glass-border)",
+              }}
+            >
+              <div
+                className="text-xs font-bold uppercase tracking-wider mb-3"
+                style={{ color: "var(--accent)" }}
+              >
                 {t("deactUserInfo", "User & Request Information")}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div><span className="text-xs text-secondary block">{t("name", "Name")}</span><strong>{detailTarget.user?.name || "—"}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("role", "Role")}</span><strong>{detailTarget.role_at_request}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("email", "Email")}</span><strong>{detailTarget.user?.email || "—"}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("phone", "Phone")}</span><strong>{detailTarget.user?.phone || "—"}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("society", "Society")}</span><strong>{detailTarget.society?.name || `Society #${detailTarget.society_id}`}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("flatUnit", "Flat / Unit")}</span><strong>{detailTarget.flat_unit || "—"}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("deactRequestedOn", "Requested On")}</span><strong>{detailTarget.created_at ? new Date(detailTarget.created_at).toLocaleString() : "—"}</strong></div>
-                <div><span className="text-xs text-secondary block">{t("status", "Status")}</span><strong>{detailTarget.status}</strong></div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm" style={{ color: "var(--text-primary)" }}>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("name", "Name")}</span><strong>{detailTarget.user?.name || "—"}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("role", "Role")}</span><strong>{detailTarget.role_at_request}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("email", "Email")}</span><strong>{detailTarget.user?.email || "—"}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("phone", "Phone")}</span><strong>{detailTarget.user?.phone || "—"}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("society", "Society")}</span><strong>{detailTarget.society?.name || `Society #${detailTarget.society_id}`}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("flatUnit", "Flat / Unit")}</span><strong>{detailTarget.flat_unit || "—"}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("deactRequestedOn", "Requested On")}</span><strong>{detailTarget.created_at ? new Date(detailTarget.created_at).toLocaleString() : "—"}</strong></div>
+                <div><span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("status", "Status")}</span><strong>{detailTarget.status}</strong></div>
                 <div className="sm:col-span-2">
-                  <span className="text-xs text-secondary block">{t("deactUserReason", "User Reason")}</span>
+                  <span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("deactUserReason", "User Reason")}</span>
                   <div className="mt-0.5">{detailTarget.reason || t("deactNoReason", "No reason provided")}</div>
                 </div>
                 {detailTarget.rejection_reason && (
                   <div className="sm:col-span-2">
-                    <span className="text-xs text-secondary block">{t("deactRejectionReason", "Rejection Reason")}</span>
+                    <span className="text-xs block" style={{ color: "var(--text-secondary)" }}>{t("deactRejectionReason", "Rejection Reason")}</span>
                     <div className="mt-0.5 text-rose-600 dark:text-rose-400 font-medium">{detailTarget.rejection_reason}</div>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-800/40">
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">
+            <div
+              className="p-4 rounded-xl"
+              style={{
+                background: "var(--card-inner-bg)",
+                border: "1px solid var(--glass-border)",
+              }}
+            >
+              <div
+                className="text-xs font-bold uppercase tracking-wider mb-3"
+                style={{ color: "var(--accent)" }}
+              >
                 {t("deactObligationCheck", "Outstanding Obligations Check")}
               </div>
               {detailLoading ? (
-                <div className="text-sm text-secondary">{t("loading", "Checking obligations...")}</div>
+                <div className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("loading", "Checking obligations...")}</div>
               ) : hasBlocking ? (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-medium">
@@ -454,15 +524,19 @@ export default function AccountDeactivationRequests() {
                   {obligations.map((ob, idx) => (
                     <div
                       key={`${ob.type}-${ob.reference_id}-${idx}`}
-                      className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60"
+                      className="p-3 rounded-lg"
+                      style={{
+                        background: "var(--card-bg)",
+                        border: "1px solid var(--glass-border)",
+                      }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <strong className="text-sm">{ob.title}</strong>
+                        <strong className="text-sm" style={{ color: "var(--text-primary)" }}>{ob.title}</strong>
                         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">
                           {ob.category}
                         </span>
                       </div>
-                      <div className="text-xs text-secondary mt-1">{ob.detail}</div>
+                      <div className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{ob.detail}</div>
                     </div>
                   ))}
                 </div>
@@ -525,12 +599,21 @@ export default function AccountDeactivationRequests() {
         }
       >
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-secondary" htmlFor="deact-rejection-reason">
+          <label
+            className="block text-xs font-semibold"
+            style={{ color: "var(--text-secondary)" }}
+            htmlFor="deact-rejection-reason"
+          >
             {t("deactRejectionReasonLabel", "Rejection Reason *")}
           </label>
           <textarea
             id="deact-rejection-reason"
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-xl p-3 text-sm focus:outline-none transition"
+            style={{
+              background: "var(--card-inner-bg)",
+              border: "1px solid var(--glass-border)",
+              color: "var(--text-primary)",
+            }}
             rows={4}
             autoFocus
             placeholder={t("deactRejectionPlaceholder", "Explain why this deactivation request is being rejected...")}

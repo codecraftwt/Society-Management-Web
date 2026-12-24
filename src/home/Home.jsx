@@ -37,6 +37,36 @@ import {
 } from "react-icons/hi2";
 import { FaWhatsapp, FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn, FaPhone, FaEnvelope, FaCar } from "react-icons/fa6";
 
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.smartesociety&hl=en_IN";
+const APP_STORE_URL = ""; // Add App Store URL here when live
+
+const handlePlayStoreClick = (e) => {
+  if (typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "")) {
+    e.preventDefault();
+    const fallback = encodeURIComponent(PLAY_STORE_URL);
+    window.location.href = `intent://details?id=com.smartesociety&hl=en_IN#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${fallback};end`;
+  }
+};
+
+function GooglePlayLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="home-store-svg" aria-hidden="true">
+      <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.335V3.149c0-.517.224-.995.61-1.335z" />
+      <path fill="#34A853" d="M17.295 8.502L13.793 12l-10.183-10.186c.357-.31.868-.395 1.374-.108l12.311 6.796z" />
+      <path fill="#FBBC05" d="M21.028 10.562c.83.458.83 1.658 0 2.116l-3.733 2.06L13.793 12l3.502-3.498 3.733 2.06z" />
+      <path fill="#EA4335" d="M13.793 12l3.502 3.498-12.311 6.796c-.506.287-1.017.202-1.374-.108L13.793 12z" />
+    </svg>
+  );
+}
+
+function AppleLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="home-store-svg" fill="currentColor" aria-hidden="true">
+      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+    </svg>
+  );
+}
+
 /* Image imports from assets/Photos/Home */
 import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
 import smartEsocietyLogoDarkImg from "../assets/Photos/Home/smartEsociety_new_logo_dark.png";
@@ -573,19 +603,67 @@ const Home = () => {
                       <HiOutlineArrowRight className="home-btn-arrow-icon" aria-hidden="true" />
                     </motion.button>
 
-                    <motion.button
+                    <motion.a
+                      href={PLAY_STORE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handlePlayStoreClick}
                       initial={{ opacity: 0, scale: 0.88, y: 15 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{ duration: 0.55, delay: 0.84, ease: [0.34, 1.56, 0.64, 1] }}
+                      transition={{ duration: 0.55, delay: 0.8, ease: [0.34, 1.56, 0.64, 1] }}
                       whileHover={{ scale: 1.04, translateY: -2 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => scrollToSection("features")}
-                      className="home-btn-hero-secondary"
-                      aria-label={t("homeExploreFeatures") || "Explore Features"}
+                      className="home-store-badge home-store-badge--live"
+                      aria-label="Get Smart eSociety on Google Play"
                     >
-                      <span>{t("homeDiscoverFeatures") || "Discover Features"}</span>
-                      <HiOutlineArrowRight className="home-btn-arrow-icon" aria-hidden="true" />
-                    </motion.button>
+                      <span className="home-store-icon-pill">
+                        <GooglePlayLogo />
+                      </span>
+                      <div className="home-store-text">
+                        <span className="home-store-kicker">GET IT ON</span>
+                        <span className="home-store-name">Google Play</span>
+                      </div>
+                    </motion.a>
+
+                    {APP_STORE_URL ? (
+                      <motion.a
+                        href={APP_STORE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        initial={{ opacity: 0, scale: 0.88, y: 15 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.88, ease: [0.34, 1.56, 0.64, 1] }}
+                        whileHover={{ scale: 1.04, translateY: -2 }}
+                        whileTap={{ scale: 0.97 }}
+                        className="home-store-badge home-store-badge--live"
+                        aria-label="Download Smart eSociety on the App Store"
+                      >
+                        <span className="home-store-icon-pill">
+                          <AppleLogo />
+                        </span>
+                        <div className="home-store-text">
+                          <span className="home-store-kicker">DOWNLOAD ON</span>
+                          <span className="home-store-name">App Store</span>
+                        </div>
+                      </motion.a>
+                    ) : (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.88, y: 15 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.88, ease: [0.34, 1.56, 0.64, 1] }}
+                        className="home-store-badge home-store-badge--soon"
+                        aria-label="App Store link coming soon"
+                        title="iOS App Store link coming soon"
+                      >
+                        <span className="home-store-icon-pill home-store-icon-pill--soon">
+                          <AppleLogo />
+                        </span>
+                        <div className="home-store-text">
+                          <span className="home-store-kicker">COMING SOON</span>
+                          <span className="home-store-name">App Store</span>
+                        </div>
+                      </motion.div>
+                    )}
                   </div>
 
                   <p className="home-hero-subnote">

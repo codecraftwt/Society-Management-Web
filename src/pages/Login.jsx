@@ -33,6 +33,8 @@ import {
 import compLogoImg from "../assets/Photos/Home/icon.png";
 import maziHorizontalLogo from "../assets/Photos/Home/smartEsociety_new_logo.png";
 import smartEsocietyLogoImg from "../assets/Photos/Home/smartEsociety_new_logo.png";
+import smartEsocietyLogoDarkImg from "../assets/Photos/Home/smartEsociety_new_logo_dark.png";
+import { useTheme } from "../context/ThemeContext";
 import "../home/Home.css";
 import {
   MdHome,
@@ -313,6 +315,8 @@ function Login() {
   const navigate = useNavigate();
   const { login, switchRole } = useContext(AuthContext);
   const { t, lang, changeLang, LANGUAGES } = useLang();
+  const { theme } = useTheme();
+  const isDarkTheme = theme === "dark";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -655,14 +659,15 @@ function Login() {
               className="login-hero-brand-link"
               aria-label={t("homeBrandHomeLabel") || "Home"}
               style={{
-                background: "rgba(255, 255, 255, 0.95)",
+                background: isDarkTheme ? "rgba(11, 25, 44, 0.78)" : "rgba(255, 255, 255, 0.95)",
+                border: isDarkTheme ? "1px solid rgba(243, 179, 64, 0.28)" : "1px solid rgba(80, 19, 45, 0.10)",
                 padding: "10px 18px",
                 borderRadius: 14,
-                boxShadow: "0 10px 26px rgba(15, 23, 42, 0.18)",
+                boxShadow: isDarkTheme ? "0 12px 28px rgba(0, 0, 0, 0.35)" : "0 10px 26px rgba(15, 23, 42, 0.18)",
               }}
             >
               <img
-                src={maziHorizontalLogo}
+                src={isDarkTheme ? smartEsocietyLogoDarkImg : maziHorizontalLogo}
                 alt="Smart eSociety"
                 className="login-hero-logo-clean"
                 style={{ width: 215, height: "auto", maxHeight: "none", filter: "none" }}
@@ -1612,7 +1617,9 @@ function Login() {
 
                 <div className="login-form-links">
                   <span>{t("authNoAccount") || "New to the community?"}</span>
-                  <Link to="/register">{t("authCreateAccount") || "Create an account"}</Link>
+                  <Link to="/register" className="login-register-link">
+                    {t("authRegisterSociety", "Register New Society")}
+                  </Link>
                 </div>
 
                 {/* Security Encryption Footer */}

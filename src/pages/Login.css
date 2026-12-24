@@ -3343,6 +3343,92 @@ html:not(.light) .login-page-container .field input:-webkit-autofill:focus {
 }
 .login-page-container .login-register-link,
 .login-page-container .login-forgot-link,
-.login-page-container .login-form-card a {
+.login-page-container .login-form-card a,
+.login-page-container .login-form-links a {
   color: #50132D !important;
+  font-weight: 700 !important;
+}
+
+/* ── Home Dark Theme Alignment (#0B192C + #F3B340 Gold) ── */
+html:not(.light) .login-page-container .login-hero-copy {
+  background: rgba(11, 25, 44, 0.78) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(243, 179, 64, 0.25) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42) !important;
+}
+html:not(.light) .login-page-container .login-hero-copy h1 {
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+}
+html:not(.light) .login-page-container .login-hero-copy h1 span {
+  color: #F3B340 !important;
+  -webkit-text-fill-color: #F3B340 !important;
+}
+html:not(.light) .login-page-container .login-hero-copy::after {
+  background: linear-gradient(90deg, #F3B340 0%, #E0991F 100%) !important;
+}
+html:not(.light) .login-page-container .login-hero-copy .login-hero-description {
+  color: #CBD5E1 !important;
+}
+html:not(.light) .login-page-container .login-feature-card {
+  background: rgba(11, 25, 44, 0.82) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(243, 179, 64, 0.24) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35) !important;
+}
+html:not(.light) .login-page-container .login-feature-card:hover {
+  background: rgba(15, 34, 60, 0.94) !important;
+  border-color: rgba(243, 179, 64, 0.55) !important;
+}
+html:not(.light) .login-page-container .login-feature-card-icon {
+  background: rgba(243, 179, 64, 0.14) !important;
+  color: #F3B340 !important;
+}
+html:not(.light) .login-page-container .login-feature-card-title {
+  color: #F8FAFC !important;
+}
+html:not(.light) .login-page-container .login-form-card {
+  background: rgba(11, 25, 44, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(243, 179, 64, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+html:not(.light) .login-page-container .login-heading-block h2,
+html:not(.light) .login-page-container .login-heading-title {
+  color: #FFFFFF !important;
+}
+html:not(.light) .login-page-container .login-heading-block::after {
+  background: linear-gradient(90deg, #F3B340 0%, #E0991F 100%) !important;
+}
+html:not(.light) .login-page-container .login-center-logo-box {
+  border-color: rgba(243, 179, 64, 0.40) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+html:not(.light) .login-page-container .login-input-wrap,
+html:not(.light) .login-page-container .field {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html:not(.light) .login-page-container .login-input-wrap:focus-within,
+html:not(.light) .login-page-container .field:focus-within {
+  border-color: #F3B340 !important;
+  box-shadow: 0 0 0 3px rgba(243, 179, 64, 0.18) !important;
+}
+html:not(.light) .login-page-container .login-submit-btn {
+  background: linear-gradient(135deg, #F3B340 0%, #E0991F 100%) !important;
+  color: #0B192C !important;
+  border: none !important;
+  font-weight: 800 !important;
+  box-shadow: 0 12px 28px rgba(243, 179, 64, 0.28) !important;
+}
+html:not(.light) .login-page-container .login-submit-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #F7C15C 0%, #E5A52B 100%) !important;
+}
+html:not(.light) .login-page-container .login-register-link,
+html:not(.light) .login-page-container .login-forgot-link,
+html:not(.light) .login-page-container .login-form-card a,
+html:not(.light) .login-page-container .login-form-links a {
+  color: #F3B340 !important;
 }

@@ -6877,6 +6877,11 @@ export default function Resident() {
 
   const isSuperAdmin = user?.activeRole === "SUPER_ADMIN";
 
+  const activeRoleUpper = String(user?.activeRole || user?.role || "").toUpperCase();
+
+  const canManageDeactivations =
+    activeRoleUpper === "SOCIETY_ADMIN" || activeRoleUpper === "SUPER_ADMIN";
+
   const canManageResidents =
 
     hasPermission(user, "resident", "create") ||
@@ -6958,6 +6963,10 @@ export default function Resident() {
   const [regLinkModalOpen, setRegLinkModalOpen] = useState(false);
 
   useEffect(() => {
+    if (!canManageDeactivations) {
+      setPendingDeactCount(0);
+      return undefined;
+    }
     let active = true;
     getAdminDeactivationRequests({ status: "PENDING", limit: 1 })
       .then((data) => {
@@ -6967,7 +6976,7 @@ export default function Resident() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canManageDeactivations]);
 
 
 
@@ -8921,34 +8930,68 @@ export default function Resident() {
               variant="secondary"
               icon={MdLink}
               className="w-full sm:w-auto justify-center shrink-0"
+              style={{
+                height: 40,
+                borderRadius: 12,
+                paddingLeft: 14,
+                paddingRight: 16,
+                fontWeight: 600,
+                borderColor: "var(--glass-border)",
+                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+              }}
               onClick={() => setRegLinkModalOpen(true)}
             >
               {t("invGenerateBtn", "Generate Registration Link")}
             </GlobalButton>
 
-            <Link
-              to="../account-deactivations"
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shadow-sm shrink-0"
-            >
-              <MdWarning size={16} className="text-amber-500" />
-              <span>{t("deactManageBtn", "Manage Deactivations")}</span>
-              <span
-                className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold ${
-                  pendingDeactCount > 0
-                    ? "bg-rose-500 text-white"
-                    : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
-                }`}
+            {canManageDeactivations && (
+              <Link
+                to="../account-deactivations"
+                className="inline-flex items-center justify-center gap-2 px-3.5 text-sm font-semibold transition-all shrink-0 w-full sm:w-auto hover:opacity-90"
+                style={{
+                  height: 40,
+                  borderRadius: 12,
+                  background: "var(--card-bg)",
+                  color: "var(--text-primary)",
+                  border: "1px solid var(--glass-border)",
+                  boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+                  textDecoration: "none",
+                }}
               >
-                {pendingDeactCount}
-              </span>
-            </Link>
+                <span
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-lg shrink-0"
+                  style={{
+                    background: "rgba(245, 158, 11, 0.14)",
+                    color: "#d97706",
+                  }}
+                >
+                  <MdWarning size={14} />
+                </span>
+                <span>{t("deactManageBtn", "Manage Deactivations")}</span>
+                <span
+                  className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold"
+                  style={{
+                    background: pendingDeactCount > 0 ? "var(--accent, #50132D)" : "var(--card-inner-bg)",
+                    color: pendingDeactCount > 0 ? "#ffffff" : "var(--text-secondary)",
+                  }}
+                >
+                  {pendingDeactCount}
+                </span>
+              </Link>
+            )}
 
             <GlobalButton
               variant="add"
               borderDraw
               icon={showForm ? MdClose : MdPersonAdd}
               className="w-full sm:w-auto justify-center shrink-0"
-              style={{ fontWeight: 700 }}
+              style={{
+                height: 40,
+                borderRadius: 12,
+                paddingLeft: 16,
+                paddingRight: 18,
+                fontWeight: 700,
+              }}
               onClick={handleOpenAddResident}
             >
               {showForm ? t("cancel") : t("residentAddBtn")}
